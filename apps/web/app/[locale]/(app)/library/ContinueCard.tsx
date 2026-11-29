@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '../../../../i18n/navigation';
 import type { SurahSummary } from '../../../lib/types';
 import { getLastPracticed } from '../../../lib/storage';
-import { formatPracticedAt } from '../../../lib/classify';
+import { usePracticedAt } from '../../../hooks/usePracticedAt';
 import { useLocalStorageState } from '../../../hooks/useLocalStorageState';
 import { ArrowRightIcon, BookmarkIcon, StarIcon } from '../../../components/icons/ArrowRightIcon';
 import { css, cx } from '../../../../styled-system/css';
@@ -64,6 +64,7 @@ const trackClass = css({
 export function ContinueCard({ surahs }: Props) {
   const [last] = useLocalStorageState(getLastPracticed, null);
   const t = useTranslations('library.continue');
+  const practicedAt = usePracticedAt();
 
   if (!last) {
     return (
@@ -102,7 +103,7 @@ export function ContinueCard({ surahs }: Props) {
         {t('progress', {
           ayah: last.ayahNumber,
           total: ayahCount,
-          date: formatPracticedAt(last.practicedAt)
+          date: practicedAt(last.practicedAt)
         })}
       </p>
       <div className={barClass} aria-hidden="true">

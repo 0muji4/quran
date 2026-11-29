@@ -13,7 +13,7 @@ import { RecorderBars } from './RecorderBars';
 import { ScoringErrorCard } from './ScoringErrorCard';
 import { recorderStatusMessage } from './recorderStatus';
 import { notifyRecordingStarted } from './recordingEvents';
-import { formatPracticedAt } from '../../../lib/classify';
+import { usePracticedAt } from '../../../hooks/usePracticedAt';
 import {
   getRecentAttempts,
   recordAttempt,
@@ -67,6 +67,7 @@ export function RecorderPanel({ surah, ayah }: Props) {
   const t = useTranslations('practice.recorder');
   const liveStatusT = useTranslations('practice.recorder.liveStatus');
   const scoringErrorT = useTranslations('practice.scoringError');
+  const practicedAt = usePracticedAt();
   // The footer ("Last attempt: N / 100") reflects the most recent
   // completed scoring for this ayah, refreshed on mount and after each
   // new attempt lands.
@@ -344,7 +345,7 @@ export function RecorderPanel({ surah, ayah }: Props) {
         <p className={captionClass} data-testid="last-attempt">
           {t.rich('lastAttempt', {
             score: lastAttempt.score,
-            when: formatPracticedAt(lastAttempt.createdAt),
+            when: practicedAt(lastAttempt.createdAt),
             span: (chunks) => <span className={lastScoreClass}>{chunks}</span>
           })}
         </p>

@@ -73,18 +73,23 @@ export const pickSuggestion = (
   return surahs.find((s) => s.id === SUGGESTED_FALLBACK_ID) ?? surahs[0];
 };
 
-export const formatPracticedAt = (iso: string): string => {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  const now = new Date();
+// How long ago a practice was, in the unit the UI names it by. A week or
+// more is shown as a date.
+export type Elapsed =
+  | { unit: 'justNow' }
+  | { unit: 'minutesAgo' | 'hoursAgo' | 'daysAgo'; count: number }
+  | { unit: 'yesterday' }
+  | { unit: 'date' };
+
+export const elapsedSince = (date: Date, now: Date): Elapsed => {
   const diffMs = now.getTime() - date.getTime();
   const diffMin = Math.floor(diffMs / 60_000);
   const diffHour = Math.floor(diffMs / 3_600_000);
   const diffDay = Math.floor(diffMs / 86_400_000);
-  if (diffMin < 1) return 'just now';
-  if (diffMin < 60) return `${diffMin} min ago`;
-  if (diffHour < 24) return `${diffHour}h ago`;
-  if (diffDay === 1) return 'yesterday';
-  if (diffDay < 7) return `${diffDay} days ago`;
-  return date.toLocaleDateString();
+  if (diffMin < 1) return { unit: 'justNow' };
+  if (diffMin < 60) return { unit: 'minutesAgo', count: diffMin };
+  if (diffHour < 24) return { unit: 'hoursAgo', count: diffHour };
+  if (diffDay === 1) return { unit: 'yesterday' };
+  if (diffDay < 7) return { unit: 'daysAgo', count: diffDay };
+  return { unit: 'date' };
 };
