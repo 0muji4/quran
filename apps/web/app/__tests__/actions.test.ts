@@ -9,6 +9,8 @@ import {
   signInAction,
   signOutAction,
   signUpAction,
+  updateEmailAction,
+  updatePasswordAction,
   getPreferencesAction,
   updatePreferencesAction
 } from '../actions';
@@ -451,13 +453,41 @@ describe('Server Actions', () => {
         ok: false,
         status: 409,
         json: async () => ({
-          error: 'this account is scheduled for deletion — sign in to restore it'
+          error: 'this account is scheduled for deletion — sign in to restore it',
+          code: 'account_pending_deletion'
         })
       } as Response);
 
       const result = await signUpAction({ email: 'a@b.co', password: 'hunter2hunter2' });
 
       expect(result).toEqual({ ok: false, error: 'pending_deletion' });
+    });
+
+    it('updateEmailAction returns the code of a refusal', async () => {
+      vi.mocked(fetch).mockResolvedValue({
+        ok: false,
+        status: 422,
+        json: async () => ({
+          error: 'current password is incorrect',
+          code: 'current_password_incorrect'
+        })
+      } as Response);
+
+      const result = await updateEmailAction({ currentPassword: 'x', newEmail: 'b@c.co' });
+
+      expect(result).toEqual({ ok: false, code: 'current_password_incorrect' });
+    });
+
+    it('counts a refusal without a known code as a server error', async () => {
+      vi.mocked(fetch).mockResolvedValue({
+        ok: false,
+        status: 502,
+        json: async () => ({ error: 'Bad Gateway' })
+      } as Response);
+
+      const result = await updatePasswordAction({ currentPassword: 'x', newPassword: 'y' });
+
+      expect(result).toEqual({ ok: false, code: 'server_error' });
     });
 
     it('signInAction persists cookies on success', async () => {

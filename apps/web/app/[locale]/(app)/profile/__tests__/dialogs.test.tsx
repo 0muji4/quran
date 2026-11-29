@@ -68,6 +68,39 @@ describe('ChangeEmailButton', () => {
   });
 });
 
+describe('ChangeEmailButton errors', () => {
+  const submit = () => {
+    render(<ChangeEmailButton currentEmail="a@test.dev" />, { wrapper: IntlWrapper });
+    open('Change email');
+    type('New email', 'b@test.dev');
+    type('Current password', 'secret');
+    fireEvent.click(screen.getByRole('button', { name: 'Update email' }));
+  };
+
+  it('names the error the BFF reports', async () => {
+    actions.updateEmailAction.mockResolvedValue({ ok: false, code: 'current_password_incorrect' });
+    submit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your current password is incorrect.'
+    );
+  });
+
+  it("falls back to the dialog's own message for an error it does not name", async () => {
+    actions.updateEmailAction.mockResolvedValue({ ok: false, code: 'server_error' });
+    submit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to update email');
+  });
+
+  it("shows the dialog's own message, not the thrown one, when the request fails", async () => {
+    actions.updateEmailAction.mockRejectedValue(new Error('fetch failed'));
+    submit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to update email');
+  });
+});
+
 describe('UpdatePasswordButton', () => {
   it('wipes every password field on reopen', async () => {
     render(<UpdatePasswordButton />, { wrapper: IntlWrapper });
@@ -142,7 +175,7 @@ describe('EditProfileButton', () => {
   });
 
   it('sends only the changed fields', async () => {
-    actions.updateProfileAction.mockResolvedValue(undefined);
+    actions.updateProfileAction.mockResolvedValue({ ok: true, value: {} });
     render(<EditProfileButton {...props} />, { wrapper: IntlWrapper });
 
     open('Edit profile');

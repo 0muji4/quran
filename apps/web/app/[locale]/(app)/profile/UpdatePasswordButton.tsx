@@ -6,6 +6,7 @@ import { updatePasswordAction } from '../../../actions';
 import { AppDialog } from '../../../components/AppDialog';
 import { TextField } from '../../../components/AppField';
 import { ErrorPanel } from '../../../components/ErrorPanel';
+import { useProfileError } from './useProfileError';
 import { css, cx } from '../../../../styled-system/css';
 import { appButton } from '../../../../styled-system/recipes';
 import { actionsClass, formClass } from './dialogStyles';
@@ -23,6 +24,7 @@ const triggerClass = cx(
 // here are UX guards, not security boundaries).
 export function UpdatePasswordButton() {
   const t = useTranslations('profile.password');
+  const errorMessage = useProfileError();
   const tDialog = useTranslations('profile.dialog');
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
@@ -64,10 +66,14 @@ export function UpdatePasswordButton() {
 
     startTransition(async () => {
       try {
-        await updatePasswordAction({ currentPassword: current, newPassword: next });
+        const result = await updatePasswordAction({ currentPassword: current, newPassword: next });
+        if (!result.ok) {
+          setError(errorMessage(result.code, t('failed')));
+          return;
+        }
         setOpen(false);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t('failed'));
+      } catch {
+        setError(t('failed'));
       }
     });
   };

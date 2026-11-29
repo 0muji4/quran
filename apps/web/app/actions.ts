@@ -3,7 +3,12 @@
 import type { AyahRecord, SurahSummary } from './lib/types';
 import type { Attempt, BestScoreEntry, BestScores, LastPracticed } from './lib/storage-types';
 import type { BffSuggestionResponse } from './lib/classify';
-import type { ScoringResult, SignedUploadUrl } from '@quran-project/shared-ts';
+import {
+  isApiErrorCode,
+  type ApiErrorCode,
+  type ScoringResult,
+  type SignedUploadUrl
+} from '@quran-project/shared-ts';
 import 'server-only';
 import { bffFetch } from './lib/bff-fetch';
 import { clearAuthCookies, setAuthCookies } from './lib/auth-cookies';
@@ -550,14 +555,22 @@ const persistAuthSession = async (payload: AuthSuccessPayload): Promise<AuthSess
   return payload.user;
 };
 
-const readErrorMessage = async (response: Response): Promise<string> => {
-  const payload = (await response.json().catch(() => null)) as unknown;
-  if (payload && typeof payload === 'object' && 'error' in (payload as Record<string, unknown>)) {
-    const message = (payload as Record<string, unknown>).error;
-    if (typeof message === 'string') return message;
-  }
-  return response.statusText;
+// The code of a BFF error response (#704). A body without a known code, such
+// as one from a proxy in front of the BFF, counts as a server error.
+const readErrorCode = async (response: Response): Promise<ApiErrorCode> => {
+  const payload = (await response.json().catch(() => null)) as { code?: unknown } | null;
+  return isApiErrorCode(payload?.code) ? payload.code : 'server_error';
 };
+
+/**
+ * A profile change either succeeds or fails with the BFF's error code, which
+ * the dialog names in the page's language. A Server Action's thrown message
+ * does not reach the browser in production, so a failure the BFF reports is
+ * returned, not thrown; only an unexpected failure, such as a network error,
+ * throws.
+ */
+export type ProfileActionResult<T = undefined> =
+  { ok: true; value: T } | { ok: false; code: ApiErrorCode };
 
 export const signUpAction = async (input: {
   email: string;
@@ -583,10 +596,10 @@ export const signUpAction = async (input: {
         // the ADR-0024 §4 grace window); the form branches on the code
         // to steer the user to sign-in for the latter.
         if (response.status === 409) {
-          const message = await readErrorMessage(response);
-          const code: SignUpErrorCode = message.includes('scheduled for deletion')
-            ? 'pending_deletion'
-            : 'email_in_use';
+          const code: SignUpErrorCode =
+            (await readErrorCode(response)) === 'account_pending_deletion'
+              ? 'pending_deletion'
+              : 'email_in_use';
           logger.warn('signUpAction: conflict', { code });
           span.setStatus({ code: SpanStatusCode.OK });
           return { ok: false as const, error: code };
@@ -736,7 +749,7 @@ export const signOutAction = async (): Promise<void> => {
 // success; we then clear the HttpOnly auth cookies so the very next
 // navigation lands in the signed-out shell. The 30-day grace window
 // is the server's job — this client just stops the current session.
-export const deleteAccountAction = async (): Promise<void> => {
+export const deleteAccountAction = async (): Promise<ProfileActionResult> => {
   return tracer.startActiveSpan(
     'ServerAction: deleteAccountAction',
     { kind: SpanKind.CLIENT },
@@ -749,18 +762,15 @@ export const deleteAccountAction = async (): Promise<void> => {
           headers: jsonHeaders
         });
         if (!response.ok) {
-          const payload = (await response.json().catch(() => null)) as unknown;
-          const message =
-            typeof payload === 'object' &&
-            payload &&
-            'error' in (payload as Record<string, unknown>)
-              ? (payload as Record<string, unknown>).error
-              : response.statusText;
-          throw new Error(typeof message === 'string' ? message : 'Failed to delete account');
+          const code = await readErrorCode(response);
+          logger.warn('deleteAccountAction refused', { code });
+          span.setStatus({ code: SpanStatusCode.ERROR, message: code });
+          return { ok: false as const, code };
         }
         await clearAuthCookies();
         logger.info('deleteAccountAction completed');
         span.setStatus({ code: SpanStatusCode.OK });
+        return { ok: true as const, value: undefined };
       } catch (error) {
         span.recordException(error as Error);
         span.setStatus({ code: SpanStatusCode.ERROR, message: (error as Error).message });
@@ -775,15 +785,14 @@ export const deleteAccountAction = async (): Promise<void> => {
 
 // Server-action wrapper around `POST /auth/me/email`. The BFF returns
 // the refreshed user shape so the modal can update its local view
-// without a separate /auth/me round-trip. Throws on non-2xx so the
-// modal surfaces the BFF error message inline (incl. 409 "email
-// already in use" and 422 "current password is incorrect" — distinct
-// from 401 so this re-verification failure isn't mistaken for an
-// expired access token).
+// without a separate /auth/me round-trip. A refusal comes back as its
+// code, such as email_in_use or current_password_incorrect (422, distinct
+// from 401 so this re-verification failure isn't mistaken for an expired
+// access token).
 export const updateEmailAction = async (input: {
   currentPassword: string;
   newEmail: string;
-}): Promise<AuthSessionUser> => {
+}): Promise<ProfileActionResult<AuthSessionUser>> => {
   return tracer.startActiveSpan(
     'ServerAction: updateEmailAction',
     { kind: SpanKind.CLIENT },
@@ -796,10 +805,16 @@ export const updateEmailAction = async (input: {
           headers: jsonHeaders,
           body: JSON.stringify(input)
         });
+        if (!response.ok) {
+          const code = await readErrorCode(response);
+          logger.warn('updateEmailAction refused', { code });
+          span.setStatus({ code: SpanStatusCode.ERROR, message: code });
+          return { ok: false as const, code };
+        }
         const payload = await parseJson<{ user: AuthSessionUser }>(response);
         logger.info('updateEmailAction completed', { userId: payload.user.id });
         span.setStatus({ code: SpanStatusCode.OK });
-        return payload.user;
+        return { ok: true as const, value: payload.user };
       } catch (error) {
         span.recordException(error as Error);
         span.setStatus({ code: SpanStatusCode.ERROR, message: (error as Error).message });
@@ -812,15 +827,14 @@ export const updateEmailAction = async (input: {
   );
 };
 
-// Server-action wrapper around `POST /auth/me/password`. Returns
-// void on success (BFF returns 204) and throws on non-2xx so the
-// modal can surface the BFF error inline. The current-password is
+// Server-action wrapper around `POST /auth/me/password`. The BFF returns
+// 204 on success; a refusal comes back as its code. The current-password is
 // re-verified server-side; this client check exists only to keep
 // the request body well-formed.
 export const updatePasswordAction = async (input: {
   currentPassword: string;
   newPassword: string;
-}): Promise<void> => {
+}): Promise<ProfileActionResult> => {
   return tracer.startActiveSpan(
     'ServerAction: updatePasswordAction',
     { kind: SpanKind.CLIENT },
@@ -834,17 +848,14 @@ export const updatePasswordAction = async (input: {
           body: JSON.stringify(input)
         });
         if (!response.ok) {
-          const payload = (await response.json().catch(() => null)) as unknown;
-          const message =
-            typeof payload === 'object' &&
-            payload &&
-            'error' in (payload as Record<string, unknown>)
-              ? (payload as Record<string, unknown>).error
-              : response.statusText;
-          throw new Error(typeof message === 'string' ? message : 'Failed to update password');
+          const code = await readErrorCode(response);
+          logger.warn('updatePasswordAction refused', { code });
+          span.setStatus({ code: SpanStatusCode.ERROR, message: code });
+          return { ok: false as const, code };
         }
         logger.info('updatePasswordAction completed');
         span.setStatus({ code: SpanStatusCode.OK });
+        return { ok: true as const, value: undefined };
       } catch (error) {
         span.recordException(error as Error);
         span.setStatus({ code: SpanStatusCode.ERROR, message: (error as Error).message });
@@ -857,14 +868,12 @@ export const updatePasswordAction = async (input: {
   );
 };
 
-// Server-action wrapper around `PATCH /auth/me`. Throws on non-2xx
-// so the modal can show the BFF's error message without separately
-// having to inspect a status code; the only caller today is the web
-// Edit profile modal, which catches and surfaces the message.
+// Server-action wrapper around `PATCH /auth/me`. A refusal comes back as
+// its code; the only caller today is the web Edit profile modal.
 export const updateProfileAction = async (input: {
   displayName?: string;
   level?: UserLevel;
-}): Promise<AuthSessionUser> => {
+}): Promise<ProfileActionResult<AuthSessionUser>> => {
   return tracer.startActiveSpan(
     'ServerAction: updateProfileAction',
     { kind: SpanKind.CLIENT },
@@ -877,10 +886,16 @@ export const updateProfileAction = async (input: {
           headers: jsonHeaders,
           body: JSON.stringify(input)
         });
+        if (!response.ok) {
+          const code = await readErrorCode(response);
+          logger.warn('updateProfileAction refused', { code });
+          span.setStatus({ code: SpanStatusCode.ERROR, message: code });
+          return { ok: false as const, code };
+        }
         const payload = await parseJson<{ user: AuthSessionUser }>(response);
         logger.info('updateProfileAction completed', { userId: payload.user.id });
         span.setStatus({ code: SpanStatusCode.OK });
-        return payload.user;
+        return { ok: true as const, value: payload.user };
       } catch (error) {
         span.recordException(error as Error);
         span.setStatus({ code: SpanStatusCode.ERROR, message: (error as Error).message });
