@@ -68,8 +68,17 @@ export function AyahDisplayCard({ ayah, label }: Props) {
       <p className={arabicClass} dir="rtl" lang="ar">
         {ayah.textAr}
       </p>
-      {ayah.transliteration && <p className={transliterationClass}>{ayah.transliteration}</p>}
-      {ayah.textEn && <p className={translationClass}>{ayah.textEn}</p>}
+      {/* Latin text in its own direction, so an Arabic page does not reorder its punctuation. */}
+      {ayah.transliteration && (
+        <p className={transliterationClass} lang="ar-Latn" dir="ltr">
+          {ayah.transliteration}
+        </p>
+      )}
+      {ayah.textEn && (
+        <p className={translationClass} lang="en" dir="ltr">
+          {ayah.textEn}
+        </p>
+      )}
     </section>
   );
 }
