@@ -126,6 +126,8 @@ final class HTTPProfileService: ProfileService {
       // `.invalidCredentials` so the sheet shows the right banner
       // and the session is left alone.
       throw AppError.invalidCredentials
+    case 429:
+      throw AppError.tooManyRequests
     default:
       throw AppError.backendUnavailable(operation: "profile.email")
     }
@@ -154,6 +156,8 @@ final class HTTPProfileService: ProfileService {
       // means "current password incorrect", surface as
       // `.invalidCredentials` for the banner.
       throw AppError.invalidCredentials
+    case 429:
+      throw AppError.tooManyRequests
     default:
       throw AppError.backendUnavailable(operation: "profile.password")
     }

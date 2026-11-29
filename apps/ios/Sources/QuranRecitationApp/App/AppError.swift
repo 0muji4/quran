@@ -22,6 +22,9 @@ enum AppError: LocalizedError {
   /// BFF 409 on `/auth/google` — the email already has an account that
   /// must be linked by signing in with the password first.
   case googleLinkRequired
+  /// BFF 429 on sign-up, sign-in or a credential change — too many attempts
+  /// from this address or account. The limit lifts within the hour.
+  case tooManyRequests
   case validationFailed
 
   // MARK: - LocalizedError
@@ -43,7 +46,8 @@ enum AppError: LocalizedError {
       return true
     case .audioPermissionDenied, .audioRecordingFailed, .audioPlaybackFailed,
          .referenceUnavailable, .scoringLimitReached, .storageUnavailable,
-         .invalidCredentials, .emailInUse, .googleLinkRequired, .validationFailed:
+         .invalidCredentials, .emailInUse, .googleLinkRequired, .tooManyRequests,
+         .validationFailed:
       // Auth failures need the user to change their input (wrong
       // password, taken email, malformed field) — not a bare retry.
       return false
@@ -66,6 +70,7 @@ enum AppError: LocalizedError {
     case .invalidCredentials:    return "invalid_credentials"
     case .emailInUse:            return "email_in_use"
     case .googleLinkRequired:    return "google_link_required"
+    case .tooManyRequests:       return "too_many_requests"
     case .validationFailed:      return "validation_failed"
     }
   }
@@ -94,6 +99,7 @@ private enum AppErrorStrings {
     case .invalidCredentials:    return "error.invalidCredentials"
     case .emailInUse:            return "error.emailInUse"
     case .googleLinkRequired:    return "error.googleLinkRequired"
+    case .tooManyRequests:       return "error.tooManyRequests"
     case .validationFailed:      return "error.validationFailed"
     }
   }

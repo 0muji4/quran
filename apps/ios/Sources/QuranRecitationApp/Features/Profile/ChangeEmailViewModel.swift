@@ -118,6 +118,8 @@ final class ChangeEmailViewModel: Identifiable {
       return "An account with this email already exists."
     case .validationFailed:
       return "Please check the form and try again."
+    case .tooManyRequests:
+      return "Too many attempts. Wait a while and try again."
     case .network:
       return "Network error. Check your connection and try again."
     default:
