@@ -205,6 +205,7 @@ export default async function PracticePage({ params }: { params: Promise<RoutePa
             ayah: selectedAyah.ayahNumber,
             surah: surahNameFor(surah, locale)
           })}
+          latinTexts={locale !== 'ar'}
         />
         <div className={panelsClass}>
           <TeacherPanel surahId={Number(surah.id)} ayahNumber={selectedAyah.ayahNumber} />

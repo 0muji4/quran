@@ -6,6 +6,11 @@ interface Props {
   ayah: AyahRecord;
   /** Names the ayah and its surah for assistive technology. */
   label: string;
+  /**
+   * Shows the transliteration and the English translation under the ayah. The
+   * Arabic pages leave them out: their readers read the ayah itself (#694).
+   */
+  latinTexts: boolean;
 }
 
 const cardClass = cx(
@@ -59,7 +64,7 @@ const translationClass = css({ margin: '0', textStyle: 'bodyMedium', color: 'onS
 
 const arabicDigits = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 
-export function AyahDisplayCard({ ayah, label }: Props) {
+export function AyahDisplayCard({ ayah, label, latinTexts }: Props) {
   return (
     <section className={cardClass} aria-label={label}>
       <span className={medallionClass} lang="ar" aria-hidden="true">
@@ -68,14 +73,13 @@ export function AyahDisplayCard({ ayah, label }: Props) {
       <p className={arabicClass} dir="rtl" lang="ar">
         {ayah.textAr}
       </p>
-      {/* Latin text in its own direction, so an Arabic page does not reorder its punctuation. */}
-      {ayah.transliteration && (
-        <p className={transliterationClass} lang="ar-Latn" dir="ltr">
+      {latinTexts && ayah.transliteration && (
+        <p className={transliterationClass} lang="ar-Latn">
           {ayah.transliteration}
         </p>
       )}
-      {ayah.textEn && (
-        <p className={translationClass} lang="en" dir="ltr">
+      {latinTexts && ayah.textEn && (
+        <p className={translationClass} lang="en">
           {ayah.textEn}
         </p>
       )}
