@@ -364,4 +364,49 @@ test.describe('visual regression — desktop 1280x720', () => {
       mask: [page.locator('[data-testid="last-attempt"]')]
     });
   });
+
+  // The Arabic pages (#694): right to left, Arabic copy and names, and
+  // Arabic-Indic digits.
+  test('library landing for a guest in Arabic', async ({ page }) => {
+    await page.goto('/ar');
+    await page.getByRole('heading', { level: 1, name: 'المكتبة' }).waitFor();
+    await stableSnapshot(page);
+
+    await expect(page).toHaveScreenshot('library-ar.png', { maxDiffPixels: 200 });
+  });
+
+  test('sign-in page in Arabic in a compact window', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/ar/sign-in');
+    await page.getByRole('heading', { level: 1, name: 'تسجيل الدخول' }).waitFor();
+    await stableSnapshot(page);
+
+    await expect(page).toHaveScreenshot('sign-in-ar-compact.png', { maxDiffPixels: 200 });
+  });
+
+  test('practice page in Arabic', async ({ page }) => {
+    await page.goto('/ar/practice/1/1');
+    await page.getByRole('heading', { name: 'الآن دورك في التلاوة' }).waitFor();
+    await teacherAudioReady(page);
+    await stableSnapshot(page);
+
+    await expect(page).toHaveScreenshot('practice-idle-ar.png', {
+      fullPage: true,
+      maxDiffPixels: 200,
+      mask: [page.locator('[data-testid="last-attempt"]')]
+    });
+  });
+
+  test('practice page result view in Arabic in a compact window', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/ar/practice/1/1/result/visual-baseline-fatihah-1');
+    await page.getByRole('heading', { level: 1, name: 'تلاوة جميلة' }).waitFor();
+    await stableSnapshot(page);
+
+    await expect(page).toHaveScreenshot('practice-result-ar-compact.png', {
+      fullPage: true,
+      maxDiffPixels: 2000,
+      mask: [page.locator('[data-testid="listen-back-duration"]')]
+    });
+  });
 });
