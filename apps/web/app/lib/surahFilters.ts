@@ -4,7 +4,11 @@ export type RevelationFilter = 'all' | 'mecca' | 'medina' | 'short';
 
 const isMeccan = (s: SurahSummary): boolean => /mecc/i.test(s.revelationPlace);
 const isMedinan = (s: SurahSummary): boolean => /medin/i.test(s.revelationPlace);
-const isShort = (s: SurahSummary): boolean => s.ayahCount <= 10;
+// The longest surah the "Short" chip includes. Android uses the same value
+// (`LibraryFilter.SHORT_AYAH_CUTOFF`), so both apps list the same surahs.
+export const SHORT_AYAH_CUTOFF = 20;
+
+const isShort = (s: SurahSummary): boolean => s.ayahCount <= SHORT_AYAH_CUTOFF;
 
 export const matchesRevelationFilter = (s: SurahSummary, filter: RevelationFilter): boolean => {
   switch (filter) {
