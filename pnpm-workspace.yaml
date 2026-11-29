@@ -8,7 +8,9 @@ packages:
   - 'packages/go-pkg'
 
 overrides:
+  glob: '^14.0.2'
   lodash: '^4.18.1'
+  minimatch: '^11.0.1'
   postcss: '^8.5.10'
 
 allowBuilds:
