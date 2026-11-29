@@ -472,6 +472,14 @@
       "body": "You can sign back in any time — your progress is saved.",
       "submit": "Sign out",
       "submitting": "Signing out…"
+    },
+    "errors": {
+      "authentication_required": "Your session has expired. Sign in again.",
+      "current_password_incorrect": "Your current password is incorrect.",
+      "email_in_use": "An account with this email already exists.",
+      "invalid_request": "Check the fields and try again.",
+      "too_many_requests": "Too many attempts. Wait a few minutes and try again.",
+      "user_not_found": "This account no longer exists. Sign in again."
     }
   },
   "time": {

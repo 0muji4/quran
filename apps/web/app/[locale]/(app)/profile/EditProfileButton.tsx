@@ -7,6 +7,7 @@ import { updateProfileAction, type UserLevel } from '../../../actions';
 import { AppDialog } from '../../../components/AppDialog';
 import { SelectField, TextField } from '../../../components/AppField';
 import { ErrorPanel } from '../../../components/ErrorPanel';
+import { useProfileError } from './useProfileError';
 import { appButton } from '../../../../styled-system/recipes';
 import { actionsClass, bodyClass, footnoteClass, formClass } from './dialogStyles';
 
@@ -25,6 +26,7 @@ const LEVELS: readonly UserLevel[] = ['beginner', 'intermediate', 'advanced'];
 // the Server Component re-fetches the latest profile.
 export function EditProfileButton({ displayName, email, level }: Props) {
   const t = useTranslations('profile.edit');
+  const errorMessage = useProfileError();
   const tDialog = useTranslations('profile.dialog');
   const tLevel = useTranslations('auth.level');
   const router = useRouter();
@@ -65,13 +67,17 @@ export function EditProfileButton({ displayName, email, level }: Props) {
           setOpen(false);
           return;
         }
-        await updateProfileAction(payload);
+        const result = await updateProfileAction(payload);
+        if (!result.ok) {
+          setError(errorMessage(result.code, t('failed')));
+          return;
+        }
         setOpen(false);
         // The Server Component re-fetches `/auth/me` on the next paint
         // and re-renders the header card with the saved values.
         router.refresh();
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t('failed'));
+      } catch {
+        setError(t('failed'));
       }
     });
   };
