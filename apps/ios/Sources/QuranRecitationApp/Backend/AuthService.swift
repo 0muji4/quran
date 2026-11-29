@@ -180,6 +180,8 @@ final class URLSessionAuthService: AuthService {
         throw AppError.invalidCredentials
       case 409:
         throw conflict
+      case 429:
+        throw AppError.tooManyRequests
       default:
         throw AppError.backendUnavailable(operation: operation)
       }

@@ -35,6 +35,8 @@
 
 "error.googleLinkRequired.title" = "This email is already registered";
 "error.googleLinkRequired.recovery" = "Sign in with your password to link Google.";
+"error.tooManyRequests.title" = "Too many attempts";
+"error.tooManyRequests.recovery" = "Wait a while and try again.";
 
 "error.validationFailed.title" = "Check your details";
 "error.validationFailed.recovery" = "Please review the fields and try again.";

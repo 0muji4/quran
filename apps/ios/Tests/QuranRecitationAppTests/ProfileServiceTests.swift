@@ -194,6 +194,32 @@ final class ProfileServiceTests: XCTestCase {
     }
   }
 
+  func test_updateEmail_429_throwsTooManyRequests() async {
+    let spy = TransportSpy(responses: [
+      { (Data(), httpResponse(status: 429)) }
+    ])
+    let service = makeService(transport: spy.transport())
+
+    await XCTAssertThrowsErrorAsync(
+      try await service.updateEmail(currentPassword: "ok", newEmail: "new@example.com")
+    ) { error in
+      XCTAssertEqual((error as? AppError)?.telemetryCode, "too_many_requests")
+    }
+  }
+
+  func test_updatePassword_429_throwsTooManyRequests() async {
+    let spy = TransportSpy(responses: [
+      { (Data(), httpResponse(status: 429)) }
+    ])
+    let service = makeService(transport: spy.transport())
+
+    await XCTAssertThrowsErrorAsync(
+      try await service.updatePassword(currentPassword: "ok", newPassword: "long-enough-pw")
+    ) { error in
+      XCTAssertEqual((error as? AppError)?.telemetryCode, "too_many_requests")
+    }
+  }
+
   func test_updateEmail_400_throwsValidationFailed() async {
     let spy = TransportSpy(responses: [
       { (Data(), httpResponse(status: 400)) }
