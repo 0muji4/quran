@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '../../i18n/navigation';
 import { getLastPracticed } from '../lib/storage';
 import { useLocalStorageState } from '../hooks/useLocalStorageState';
+import { LanguageSwitch } from './LanguageSwitch';
 import { css } from '../../styled-system/css';
 
 type Destination = 'library' | 'practice' | 'history' | 'profile';
@@ -48,9 +49,25 @@ const navClass = css({
     position: 'static',
     order: 0,
     flexShrink: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
     width: '[80px]',
     paddingBottom: '0',
     background: 'surface'
+  }
+});
+
+// The rail's language switch stays at the bottom of the window. Below the
+// medium size class the page header carries it instead (PageFrame).
+const languageClass = css({
+  display: 'none',
+  medium: {
+    position: 'sticky',
+    bottom: '0',
+    display: 'flex',
+    justifyContent: 'center',
+    paddingBlock: '4'
   }
 });
 
@@ -144,6 +161,9 @@ export function AppNavigation() {
             </Link>
           );
         })}
+      </div>
+      <div className={languageClass}>
+        <LanguageSwitch />
       </div>
     </nav>
   );

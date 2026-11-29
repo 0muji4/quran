@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { redirect } from '../../../../i18n/navigation';
 import { getCurrentSession } from '../../../lib/session';
 import { fetchCurrentUserProfile, getPreferencesAction } from '../../../actions';
 import { PageFrame } from '../../../components/PageFrame';
@@ -27,7 +27,7 @@ const settingsClass = css({ display: 'flex', flexDirection: 'column', gap: '4', 
 export default async function ProfilePage() {
   const session = await getCurrentSession();
   if (!session) {
-    redirect('/sign-in');
+    redirect({ href: '/sign-in', locale: await getLocale() });
   }
 
   // Parallel so the preferences read doesn't serialise behind the profile one.

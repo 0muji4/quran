@@ -84,7 +84,8 @@
       "profile": "Profile"
     },
     "skipToContent": "Skip to main content",
-    "primaryNavAriaLabel": "Primary"
+    "primaryNavAriaLabel": "Primary",
+    "otherLanguage": "English"
   },
   "library": {
     "title": "Library",
