@@ -244,7 +244,7 @@ export function AuthForm({ mode, redirectTo = '/' }: Props) {
 
         {mode === 'signin' && (
           <div className={forgotRowClass}>
-            <button type="button" className={forgotClass} disabled title="Coming soon">
+            <button type="button" className={forgotClass} disabled title={t('comingSoon')}>
               {t('forgotPassword')}
             </button>
           </div>

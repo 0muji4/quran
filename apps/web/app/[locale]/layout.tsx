@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '../../i18n/routing';
 import { WebTelemetryInit } from '../telemetry/WebTelemetryInit';
+import { getMetaTranslations } from '../lib/metadata';
 // Panda's stylesheet declares the cascade layers, so it comes first.
 import '../../styled-system/styles.css';
 import '../globals.css';
@@ -25,11 +26,14 @@ const amiri = localFont({
   display: 'swap'
 });
 
-export const metadata: Metadata = {
-  title: 'Tilawah · Recitation Practice',
-  description:
-    'Listen to a teacher recite, then practice your own tilawah and get scored against the reference.'
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const t = await getMetaTranslations(params);
+  return { title: t('title'), description: t('description') };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

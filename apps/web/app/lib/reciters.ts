@@ -1,19 +1,11 @@
 // Reciter catalogue for the Profile preferences card — interim home until a
 // reciters API exists (Issue #476). The id set mirrors the BFF enum in
-// apps/bff/src/me/preferences.ts; keep them in sync.
+// apps/bff/src/me/preferences.ts; keep them in sync. Each id names its
+// label and helper under `profile.preferences.reciters` in the messages.
 
-export interface ReciterOption {
-  id: string;
-  label: string;
-  helper: string;
-}
+export const RECITER_IDS = ['husary-muallim'] as const;
 
-export const RECITERS: readonly ReciterOption[] = [
-  { id: 'husary-muallim', label: "Husary Mu'allim", helper: 'Slow teaching pace' }
-];
+export type ReciterId = (typeof RECITER_IDS)[number];
 
-export const reciterLabel = (id: string): string =>
-  RECITERS.find((reciter) => reciter.id === id)?.label ?? id;
-
-export const reciterHelper = (id: string): string =>
-  RECITERS.find((reciter) => reciter.id === id)?.helper ?? '';
+export const isReciterId = (id: string): id is ReciterId =>
+  (RECITER_IDS as readonly string[]).includes(id);

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '../../../../i18n/navigation';
 import type { SurahSummary } from '../../../lib/types';
+import { revelationPlaceOf } from '../../../lib/surahFilters';
 import { BookmarkIcon } from '../../../components/icons/ArrowRightIcon';
 import { css } from '../../../../styled-system/css';
 import { appListItem } from '../../../../styled-system/recipes';
@@ -61,6 +62,8 @@ function Separator() {
  */
 export function SurahRow({ surah, bestScore, isLastPracticed }: Props) {
   const t = useTranslations('library.surahRow');
+  const tLibrary = useTranslations('library');
+  const place = revelationPlaceOf(surah);
   return (
     <Link href={`/practice/${surah.id}/1`} className={appListItem()}>
       <span className={numberClass} aria-hidden="true">
@@ -78,7 +81,7 @@ export function SurahRow({ surah, bestScore, isLastPracticed }: Props) {
         </span>
         <span className={srOnlyClass}>, </span>
         <span className={metaClass}>
-          <span>{surah.revelationPlace}</span>
+          <span>{place ? tLibrary(`revelation.${place}`) : surah.revelationPlace}</span>
           <Separator />
           <span>{t('ayahs', { count: surah.ayahCount })}</span>
           {bestScore !== null && (
