@@ -2,8 +2,12 @@ package main
 
 import (
 	"context"
+	"io"
 	"log/slog"
+	"net"
+	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -49,4 +53,68 @@ func TestNewTranscriberUnavailableWhenChirpUnset(t *testing.T) {
 
 	_, scoreErr := tr.Transcribe(context.Background(), transcribe.Request{})
 	require.ErrorIs(t, scoreErr, transcribe.ErrUnavailable)
+}
+
+// blockingServer starts serve with a handler that blocks until release is
+// closed. started is closed once a request reaches the handler.
+func blockingServer(t *testing.T, timeout time.Duration) (srv *http.Server, addr string, started, release chan struct{}, cancel context.CancelFunc, served chan error) {
+	t.Helper()
+	started = make(chan struct{})
+	release = make(chan struct{})
+	srv = &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		close(started)
+		<-release
+		_, _ = w.Write([]byte("done"))
+	})}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	served = make(chan error, 1)
+	go func() { served <- serve(ctx, srv, ln, timeout) }()
+	return srv, ln.Addr().String(), started, release, cancel, served
+}
+
+func get(addr string) <-chan string {
+	body := make(chan string, 1)
+	go func() {
+		resp, err := http.Get("http://" + addr)
+		if err != nil {
+			body <- "error: " + err.Error()
+			return
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		body <- string(b)
+	}()
+	return body
+}
+
+func TestServeFinishesInFlightRequestBeforeReturning(t *testing.T) {
+	srv, addr, started, release, cancel, served := blockingServer(t, time.Minute)
+	shuttingDown := make(chan struct{})
+	srv.RegisterOnShutdown(func() { close(shuttingDown) })
+
+	body := get(addr)
+	<-started
+	cancel()
+	<-shuttingDown
+	close(release)
+
+	require.Equal(t, "done", <-body)
+	require.NoError(t, <-served)
+}
+
+func TestServeReturnsErrorWhenDrainTimesOut(t *testing.T) {
+	srv, addr, started, release, cancel, served := blockingServer(t, time.Millisecond)
+	t.Cleanup(func() {
+		close(release)
+		_ = srv.Close()
+	})
+
+	_ = get(addr)
+	<-started
+	cancel()
+
+	require.ErrorIs(t, <-served, context.DeadlineExceeded)
 }

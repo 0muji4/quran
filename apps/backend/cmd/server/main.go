@@ -3,11 +3,15 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
+	"syscall"
 	"time"
 
 	"quran-project/apps/backend/internal/handler"
@@ -28,6 +32,9 @@ import (
 const (
 	readHeaderTimeout = 10 * time.Second
 	idleTimeout       = 2 * time.Minute
+	// shutdownTimeout bounds the drain after SIGTERM. Cloud Run sends SIGKILL
+	// 10 seconds after SIGTERM, so a longer drain would never finish.
+	shutdownTimeout = 10 * time.Second
 )
 
 func main() {
@@ -108,10 +115,42 @@ func main() {
 		IdleTimeout:       idleTimeout,
 	}
 
+	ln, err := net.Listen("tcp", server.Addr)
+	if err != nil {
+		log.Fatalf("listen failed: %v", err)
+	}
+
+	sigCtx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
 	logger.Info("backend listening", "addr", server.Addr)
-	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if err := serve(sigCtx, server, ln, shutdownTimeout); err != nil {
 		log.Fatal(err)
 	}
+	logger.Info("backend stopped")
+}
+
+// serve runs srv on ln until ctx is done. It then stops accepting connections
+// and waits up to timeout for in-flight requests to finish.
+func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.Duration) error {
+	served := make(chan error, 1)
+	go func() { served <- srv.Serve(ln) }()
+
+	select {
+	case err := <-served:
+		return err
+	case <-ctx.Done():
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return fmt.Errorf("shutdown: %w", err)
+	}
+	if err := <-served; !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
 
 // newObjectStore builds the object store from env.
