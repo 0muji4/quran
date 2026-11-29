@@ -53,7 +53,7 @@ describe('AppShell', () => {
       children: <div>Test Content</div>
     });
 
-  it('renders the four destinations in the primary navigation', () => {
+  it('renders the four destinations and the language switch in the primary navigation', () => {
     renderDefault();
 
     const nav = screen.getByRole('navigation', { name: 'Primary' });
@@ -62,7 +62,8 @@ describe('AppShell', () => {
       'Library',
       'Practice',
       'History',
-      'Profile'
+      'Profile',
+      'العربية'
     ]);
     expect(within(nav).getByRole('link', { name: 'Library' })).toHaveAttribute('href', '/');
     expect(within(nav).getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history');

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css } from '../../styled-system/css';
+import { LanguageSwitch } from './LanguageSwitch';
 
 interface Props {
   title: string;
@@ -26,12 +27,17 @@ const narrowColumn = { maxWidth: '[528px]' } as const;
 const headerStyles = {
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '2',
   minHeight: '[64px]',
   medium: { paddingTop: '5', paddingBottom: '3' }
 } as const;
 
 const headerClass = css(columnClass, headerStyles);
 const narrowHeaderClass = css(columnClass, headerStyles, narrowColumn);
+
+// From the medium size class the navigation rail carries the switch.
+const languageClass = css({ marginInlineEnd: '[-12px]', medium: { display: 'none' } });
 
 const titleClass = css({
   margin: '0',
@@ -58,6 +64,7 @@ export function PageFrame({ title, narrow = false, children }: Props) {
     <div className={pageClass}>
       <header className={narrow ? narrowHeaderClass : headerClass}>
         <h1 className={titleClass}>{title}</h1>
+        <LanguageSwitch className={languageClass} />
       </header>
       <div className={narrow ? narrowBodyClass : bodyClass}>{children}</div>
     </div>

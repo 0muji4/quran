@@ -84,6 +84,10 @@ Re-open the **i18n posture itself** (broader than library choice) when:
 1. Product decision retires the Arabic-locale story permanently — at which point the bundles can be reduced to a single locale rather than removed (cheaper to keep the abstraction than re-introduce it later).
 2. Per-route static export (output: 'export') becomes a requirement and the middleware-based locale routing conflicts.
 
+## Update 2026-11-29
+
+The Web ships its Arabic pages (#694), ahead of the Phase 5 triggers. A language switch in the navigation links each page to the same page in the other language. Point 6 changes in one respect: a path without a locale goes to the language the user last chose, kept in next-intl's locale cookie, and to `en` only when nothing was chosen. Accept-Language is still not read; the proxy removes it before next-intl resolves the locale.
+
 ## References
 
 - [ADR 0009](./0009-ios-internationalization-from-day-one.md) — iOS counterpart, including the 2026-05-09 Update that this ADR responds to.

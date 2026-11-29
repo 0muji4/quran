@@ -22,6 +22,9 @@ export default defineConfig({
     // Node 25+ defines a global localStorage that stays undefined without
     // --localstorage-file, and it shadows the one jsdom provides.
     execArgv: ['--no-experimental-webstorage'],
+    // next-intl's middleware imports `next/server` without an extension, which
+    // Node's ESM resolver rejects; Vite resolves it when it bundles next-intl.
+    server: { deps: { inline: ['next-intl'] } },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
