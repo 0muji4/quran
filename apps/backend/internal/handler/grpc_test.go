@@ -199,17 +199,6 @@ func TestGRPCHandlerPanicKeepsServerRunning(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestGRPCScoringNotConfigured(t *testing.T) {
-	_, conn := startServer(t, surahService(), nil)
-	client := quranpb.NewScoringServiceClient(conn)
-
-	_, err := client.CreateScoringJob(t.Context(), &quranpb.CreateScoringJobRequest{})
-	require.Equal(t, codes.Unimplemented, status.Code(err))
-
-	_, err = client.GetScoringJob(t.Context(), &quranpb.GetScoringJobRequest{SessionId: "s"})
-	require.Equal(t, codes.Unimplemented, status.Code(err))
-}
-
 func TestGRPCCreateScoringJobValidation(t *testing.T) {
 	jobs := scoring.NewJobService(fakeAyahLookup{}, fakeScoringRepo{}, nil)
 	_, conn := startServer(t, surahService(), jobs)

@@ -53,7 +53,7 @@ func (f fakeAyahLookup) GetAyahByNumber(ctx context.Context, surahID, ayahNumber
 }
 
 // serveScoring routes one request through a freshly-registered mux against a
-// REST handler wired with the given (possibly nil) JobService.
+// REST handler wired with the given JobService.
 func serveScoring(t *testing.T, jobs *scoring.JobService, method, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	mux := http.NewServeMux()
@@ -67,18 +67,6 @@ func serveScoring(t *testing.T, jobs *scoring.JobService, method, path, body str
 	recorder := httptest.NewRecorder()
 	mux.ServeHTTP(recorder, req)
 	return recorder
-}
-
-func TestRESTScoringJobsNotConfigured(t *testing.T) {
-	t.Run("create returns 500 when scoring is not wired", func(t *testing.T) {
-		recorder := serveScoring(t, nil, http.MethodPost, "/api/scoring-jobs", `{}`)
-		require.Equal(t, http.StatusInternalServerError, recorder.Code)
-	})
-
-	t.Run("get returns 500 when scoring is not wired", func(t *testing.T) {
-		recorder := serveScoring(t, nil, http.MethodGet, "/api/scoring-jobs/sess-1", "")
-		require.Equal(t, http.StatusInternalServerError, recorder.Code)
-	})
 }
 
 func TestRESTHandleGetScoringJob(t *testing.T) {

@@ -26,16 +26,14 @@ import (
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-// NewGRPCServer builds the gRPC server. jobs is nil when scoring is not configured.
+// NewGRPCServer builds the gRPC server for the surah and scoring services.
 func NewGRPCServer(surahs service.SurahService, jobs *scoring.JobService) *grpc.Server {
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.ChainUnaryInterceptor(logUnary, recoverUnary),
 	)
 	quranpb.RegisterSurahServiceServer(server, surahServer{surahs: surahs})
-	if jobs != nil {
-		quranpb.RegisterScoringServiceServer(server, scoringServer{jobs: jobs})
-	}
+	quranpb.RegisterScoringServiceServer(server, scoringServer{jobs: jobs})
 	return server
 }
 
