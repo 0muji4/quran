@@ -11,17 +11,42 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"quran-project/apps/backend/internal/storage/minio"
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-func TestEnvOr(t *testing.T) {
-	require.Equal(t, "fallback", envOr("ENVOR_UNSET", "fallback"))
+func setObjectStoreEnv(t *testing.T) {
+	t.Helper()
+	t.Setenv("OBJECT_STORE_ENDPOINT", "store.example:9000")
+	t.Setenv("OBJECT_STORE_ACCESS_KEY", "access")
+	t.Setenv("OBJECT_STORE_SECRET_KEY", "secret")
+	t.Setenv("OBJECT_STORE_BUCKET", "uploads")
+	t.Setenv("OBJECT_STORE_USE_SSL", "true")
+	t.Setenv("OBJECT_STORE_REGION", "auto")
+}
 
-	t.Setenv("ENVOR_SET", "value")
-	require.Equal(t, "value", envOr("ENVOR_SET", "fallback"))
+func TestObjectStoreConfigReadsEnv(t *testing.T) {
+	setObjectStoreEnv(t)
 
-	t.Setenv("ENVOR_EMPTY", "")
-	require.Equal(t, "fallback", envOr("ENVOR_EMPTY", "fallback"))
+	cfg, err := objectStoreConfig()
+	require.NoError(t, err)
+	require.Equal(t, minio.Config{
+		Endpoint:  "store.example:9000",
+		AccessKey: "access",
+		SecretKey: "secret",
+		UseSSL:    true,
+		Bucket:    "uploads",
+		Region:    "auto",
+	}, cfg)
+}
+
+func TestObjectStoreConfigNamesMissingEnv(t *testing.T) {
+	setObjectStoreEnv(t)
+	t.Setenv("OBJECT_STORE_ACCESS_KEY", "")
+	t.Setenv("OBJECT_STORE_BUCKET", "")
+
+	_, err := objectStoreConfig()
+	require.EqualError(t, err, "missing required env: OBJECT_STORE_ACCESS_KEY, OBJECT_STORE_BUCKET")
 }
 
 func TestEnvBool(t *testing.T) {

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -153,17 +154,44 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.
 	return nil
 }
 
+// objectStoreConfig reads the object store settings from env. The endpoint,
+// credentials and bucket are required, so a missing one stops startup instead
+// of pointing the backend at a store it cannot read.
+func objectStoreConfig() (minio.Config, error) {
+	required := map[string]string{}
+	var missing []string
+	for _, key := range []string{
+		"OBJECT_STORE_ENDPOINT",
+		"OBJECT_STORE_ACCESS_KEY",
+		"OBJECT_STORE_SECRET_KEY",
+		"OBJECT_STORE_BUCKET",
+	} {
+		v := os.Getenv(key)
+		if v == "" {
+			missing = append(missing, key)
+		}
+		required[key] = v
+	}
+	if len(missing) > 0 {
+		return minio.Config{}, fmt.Errorf("missing required env: %s", strings.Join(missing, ", "))
+	}
+	return minio.Config{
+		Endpoint:  required["OBJECT_STORE_ENDPOINT"],
+		AccessKey: required["OBJECT_STORE_ACCESS_KEY"],
+		SecretKey: required["OBJECT_STORE_SECRET_KEY"],
+		UseSSL:    envBool("OBJECT_STORE_USE_SSL", false),
+		Bucket:    required["OBJECT_STORE_BUCKET"],
+		Region:    os.Getenv("OBJECT_STORE_REGION"),
+	}, nil
+}
+
 // newObjectStore builds the object store from env.
 func newObjectStore(ctx context.Context, logger interface {
 	Info(msg string, args ...any)
 }) (*minio.Store, error) {
-	cfg := minio.Config{
-		Endpoint:  envOr("OBJECT_STORE_ENDPOINT", "minio:9000"),
-		AccessKey: envOr("OBJECT_STORE_ACCESS_KEY", "minio"),
-		SecretKey: envOr("OBJECT_STORE_SECRET_KEY", "minio123"),
-		UseSSL:    envBool("OBJECT_STORE_USE_SSL", false),
-		Bucket:    envOr("OBJECT_STORE_BUCKET", "uploads"),
-		Region:    os.Getenv("OBJECT_STORE_REGION"),
+	cfg, err := objectStoreConfig()
+	if err != nil {
+		return nil, err
 	}
 	store, err := minio.NewStore(cfg)
 	if err != nil {
@@ -191,13 +219,6 @@ func newTranscriber(ctx context.Context, logger *slog.Logger) (transcribe.Transc
 		return unavailable.NewTranscriber(), nil
 	}
 	return chirp.NewTranscriber(ctx, cfg)
-}
-
-func envOr(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }
 
 func envBool(key string, fallback bool) bool {
