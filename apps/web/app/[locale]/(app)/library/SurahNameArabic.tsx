@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import { css } from '../../../../styled-system/css';
 
 interface Props {
@@ -13,8 +14,13 @@ const nameClass = css({
   whiteSpace: 'nowrap'
 });
 
-/** A surah's Arabic name in Amiri. It repeats the English name beside it. */
+/**
+ * A surah's Arabic name in Amiri, beside its transliteration. The Arabic pages
+ * already name the surah in Arabic, so it is not repeated there.
+ */
 export function SurahNameArabic({ name }: Props) {
+  const locale = useLocale();
+  if (locale === 'ar') return null;
   return (
     <span className={nameClass} lang="ar" dir="rtl" aria-hidden="true">
       {name}

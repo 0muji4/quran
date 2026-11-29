@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useSurahName } from '../../../components/SurahNames';
 import { Link } from '../../../../i18n/navigation';
 import { PauseIcon, PlayIcon } from '../../../components/icons/MediaIcons';
 import type { Attempt } from '../../../lib/storage';
@@ -132,6 +133,7 @@ function PlaybackIcon({ playback }: { playback: Playback }) {
  */
 export function HistoryRow({ attempt, meta, trend, playback, onPlay }: Props) {
   const t = useTranslations('history.row');
+  const surahName = useSurahName();
   // An attempt that failed to score has no score to show.
   const score = attempt.status === 'COMPLETED' ? attempt.score : null;
   const isError = playback === 'error';
@@ -150,7 +152,10 @@ export function HistoryRow({ attempt, meta, trend, playback, onPlay }: Props) {
         </span>
         <span className={textClass}>
           <span className={titleClass}>
-            {t('title', { name: attempt.surahNameEn, ayah: attempt.ayahNumber })}
+            {t('title', {
+              name: surahName({ id: attempt.surahId, nameEn: attempt.surahNameEn }),
+              ayah: attempt.ayahNumber
+            })}
           </span>
           <span className={srOnlyClass}>, </span>
           <span className={metaClass} data-error={isError ? '' : undefined}>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { surahNameFor } from '../../../../lib/surahNames';
 import { Link } from '../../../../../i18n/navigation';
 import type { AyahRecord, SurahSummary } from '../../../../lib/types';
 import { css, cx } from '../../../../../styled-system/css';
@@ -40,9 +41,14 @@ const actionsClass = css({ display: 'flex', justifyContent: 'flex-end' });
 
 export function ResultError({ surah, ayah, message }: Props) {
   const t = useTranslations('result.error');
+  const locale = useLocale();
   const tryAgainHref = `/practice/${surah.id}/${ayah.ayahNumber}`;
   return (
-    <ResultFrame surahId={surah.id} surahName={surah.nameEn} ayahNumber={ayah.ayahNumber}>
+    <ResultFrame
+      surahId={surah.id}
+      surahName={surahNameFor(surah, locale)}
+      ayahNumber={ayah.ayahNumber}
+    >
       <section className={cardClass} role="alert">
         <div className={bodyClass}>
           <svg

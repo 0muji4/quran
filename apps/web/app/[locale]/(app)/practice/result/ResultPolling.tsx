@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { surahNameFor } from '../../../../lib/surahNames';
 import { Link } from '../../../../../i18n/navigation';
 import type { ScoringResult } from '@quran-project/shared-ts';
 import type { AyahRecord, SurahSummary } from '../../../../lib/types';
@@ -64,6 +65,7 @@ export function ResultPolling({ initialJob, surah, ayah, totalAyahs, teacherAudi
   const [error, setError] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const t = useTranslations('result.polling');
+  const locale = useLocale();
 
   useEffect(() => {
     if (job.status === 'COMPLETED' || job.status === 'FAILED') return;
@@ -118,7 +120,11 @@ export function ResultPolling({ initialJob, surah, ayah, totalAyahs, teacherAudi
   const subtitle = isStuck ? t('subtitleStuck') : isSlow ? t('subtitleSlow') : t('subtitleInitial');
 
   return (
-    <ResultFrame surahId={surah.id} surahName={surah.nameEn} ayahNumber={ayah.ayahNumber}>
+    <ResultFrame
+      surahId={surah.id}
+      surahName={surahNameFor(surah, locale)}
+      ayahNumber={ayah.ayahNumber}
+    >
       <section className={cardClass} aria-live="polite" aria-busy="true">
         <svg className={spinnerClass} width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
           <circle
