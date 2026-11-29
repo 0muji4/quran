@@ -16,8 +16,7 @@ import (
 // REST exposes the HTTP surface for surahs, ayahs, and recitation scoring.
 type REST struct {
 	SurahService service.SurahService
-	// Jobs is nil when scoring is not configured.
-	Jobs *scoring.JobService
+	Jobs         *scoring.JobService
 }
 
 // Register wires the API endpoints onto mux.
@@ -105,11 +104,6 @@ type scoringJobResponse struct {
 var emptyJSONArray = json.RawMessage("[]")
 
 func (h REST) handleCreateScoringJob(w http.ResponseWriter, r *http.Request) {
-	if h.Jobs == nil {
-		http.Error(w, "scoring jobs not configured", http.StatusInternalServerError)
-		return
-	}
-
 	var req scoringJobRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
@@ -165,11 +159,6 @@ func (h REST) handleCreateScoringJob(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h REST) handleGetScoringJob(w http.ResponseWriter, r *http.Request) {
-	if h.Jobs == nil {
-		http.Error(w, "scoring jobs not configured", http.StatusInternalServerError)
-		return
-	}
-
 	sessionID := r.PathValue("sessionID")
 	if sessionID == "" {
 		http.NotFound(w, r)
