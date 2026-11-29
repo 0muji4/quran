@@ -1,6 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../../hooks/useNumbers';
+import type { NumberFormats } from '../../../../lib/numbers';
 import { css, cx } from '../../../../../styled-system/css';
 import { appCard } from '../../../../../styled-system/recipes';
 
@@ -12,12 +14,15 @@ interface Props {
   value: number | null | undefined;
 }
 
-const toPercent = (v: number | null | undefined): { display: string; pct: number } => {
+const toPercent = (
+  v: number | null | undefined,
+  numbers: NumberFormats
+): { display: string; pct: number } => {
   if (typeof v !== 'number' || Number.isNaN(v)) {
     return { display: '—', pct: 0 };
   }
   const pct = Math.max(0, Math.min(100, v * 100));
-  return { display: `${pct.toFixed(1)}%`, pct };
+  return { display: numbers.percent(pct / 100), pct };
 };
 
 const cardClass = cx(
@@ -58,7 +63,8 @@ const descriptionClass = css({ margin: '0', textStyle: 'bodySmall', color: 'onSu
 
 export function MetricCard({ kind, value }: Props) {
   const t = useTranslations('result.metric');
-  const computed = toPercent(value);
+  const numbers = useNumbers();
+  const computed = toPercent(value, numbers);
   const labelId = `metric-${kind}`;
   const isUnknown = computed.display === '—';
 

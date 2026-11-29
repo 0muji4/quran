@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../hooks/useNumbers';
 import { useTeacherAudio, type PlaybackRate } from '../../../hooks/useTeacherAudio';
 import { LoopIcon, PauseIcon, PlayIcon } from '../../../components/icons/MediaIcons';
 import { onRecordingStarted } from './recordingEvents';
@@ -11,12 +12,8 @@ import { appCard, appChip, appIconButton, appSelect } from '../../../../styled-s
 
 const RATES: PlaybackRate[] = [0.75, 1, 1.25];
 
-const formatTime = (seconds: number): string => {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-};
+// Seconds the audio element reports, which are NaN before its metadata loads.
+const wholeSeconds = (seconds: number): number => (Number.isFinite(seconds) ? seconds : 0);
 
 const panelClass = cx(
   appCard({ variant: 'filled' }),
@@ -69,6 +66,7 @@ interface Props {
 export function TeacherPanel({ surahId, ayahNumber }: Props) {
   const { audioRef, ...audio } = useTeacherAudio(surahId, ayahNumber);
   const t = useTranslations('practice.teacher');
+  const numbers = useNumbers();
 
   useEffect(() => onRecordingStarted(() => audio.pause()), [audio]);
 
@@ -91,7 +89,8 @@ export function TeacherPanel({ surahId, ayahNumber }: Props) {
           {t('title')}
         </h2>
         <p className={subtitleClass}>
-          {t('subtitle')} · {formatTime(audio.currentTime)} / {formatTime(audio.duration)}
+          {t('subtitle')} · {numbers.duration(wholeSeconds(audio.currentTime))} /{' '}
+          {numbers.duration(wholeSeconds(audio.duration))}
         </p>
       </div>
 
@@ -121,7 +120,7 @@ export function TeacherPanel({ surahId, ayahNumber }: Props) {
           >
             {RATES.map((r) => (
               <option key={r} value={String(r)}>
-                {r}×
+                {numbers.decimal(r, r % 1 === 0 ? 0 : 2)}×
               </option>
             ))}
           </select>

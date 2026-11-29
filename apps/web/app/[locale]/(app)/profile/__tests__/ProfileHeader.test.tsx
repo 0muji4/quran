@@ -42,16 +42,13 @@ describe('ProfileHeader', () => {
     expect(screen.getByRole('heading', { name: 'amina@example.test' })).toBeInTheDocument();
   });
 
-  it('formats the month joined in the active language', () => {
+  it('formats the month joined in the active language and its digits', () => {
     render(
       <NextIntlClientProvider locale="ar" messages={messages}>
         <ProfileHeader {...props} />
       </NextIntlClientProvider>
     );
 
-    const month = new Intl.DateTimeFormat('ar', { month: 'long', year: 'numeric' }).format(
-      new Date(props.createdAt)
-    );
-    expect(screen.getByText(`Joined ${month}`)).toBeInTheDocument();
+    expect(screen.getByText('Joined مارس ٢٠٢٦')).toBeInTheDocument();
   });
 });

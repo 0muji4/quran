@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { numberingSystemFor } from '../../../lib/numbers';
 import { ChangeEmailButton } from './ChangeEmailButton';
 import { UpdatePasswordButton } from './UpdatePasswordButton';
 import { css, cx } from '../../../../styled-system/css';
@@ -27,7 +28,8 @@ const formatChangedDate = (iso: string, locale: string): string | null => {
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    numberingSystem: numberingSystemFor(locale)
   }).format(date);
 };
 

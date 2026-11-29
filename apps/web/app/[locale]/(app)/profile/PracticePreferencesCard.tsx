@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../hooks/useNumbers';
 import { Link } from '../../../../i18n/navigation';
 import { updatePreferencesAction } from '../../../actions';
 import type { PracticePreferences } from '../../../lib/preferences';
@@ -26,7 +27,6 @@ interface Props {
 }
 
 const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-const formatSpeed = (speed: number): string => `${speed.toFixed(2)}×`;
 
 const cardClass = cx(filledCardClass, css({ gap: '4' }));
 
@@ -69,6 +69,7 @@ const timeInputClass = cx(appTextField(), css({ width: '[auto]' }));
 
 export function PracticePreferencesCard({ preferences }: Props) {
   const t = useTranslations('profile.preferences');
+  const numbers = useNumbers();
   const [prefs, setPrefs] = useState(preferences);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -138,7 +139,7 @@ export function PracticePreferencesCard({ preferences }: Props) {
         >
           {speedOptions.map((speed) => (
             <option key={speed} value={String(speed)}>
-              {formatSpeed(speed)}
+              {numbers.decimal(speed, 2)}×
             </option>
           ))}
         </SelectField>

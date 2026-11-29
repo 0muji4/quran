@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { numberingSystemFor } from '../../../lib/numbers';
 import { EditProfileButton } from './EditProfileButton';
 import { StreakBadge } from './StreakBadge';
 import { badgeClass } from './badgeStyles';
@@ -70,7 +71,11 @@ const formatJoined = (iso: string | null, locale: string): string | null => {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+    numberingSystem: numberingSystemFor(locale)
+  }).format(date);
 };
 
 export function ProfileHeader({ displayName, email, level, createdAt }: Props) {

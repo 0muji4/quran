@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSurahName } from '../../../components/SurahNames';
+import { useNumbers } from '../../../hooks/useNumbers';
 import { Link } from '../../../../i18n/navigation';
 import { PauseIcon, PlayIcon } from '../../../components/icons/MediaIcons';
 import type { Attempt } from '../../../lib/storage';
@@ -134,6 +135,7 @@ function PlaybackIcon({ playback }: { playback: Playback }) {
 export function HistoryRow({ attempt, meta, trend, playback, onPlay }: Props) {
   const t = useTranslations('history.row');
   const surahName = useSurahName();
+  const numbers = useNumbers();
   // An attempt that failed to score has no score to show.
   const score = attempt.status === 'COMPLETED' ? attempt.score : null;
   const isError = playback === 'error';
@@ -172,7 +174,7 @@ export function HistoryRow({ attempt, meta, trend, playback, onPlay }: Props) {
           </span>
           {score !== null ? (
             <VerdictChip tone={toneForVerdict(verdictForScore(score))}>
-              <span aria-hidden="true">{score}</span>
+              <span aria-hidden="true">{numbers.integer(score)}</span>
             </VerdictChip>
           ) : (
             <span aria-hidden="true">—</span>

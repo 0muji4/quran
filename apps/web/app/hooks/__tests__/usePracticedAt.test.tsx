@@ -45,9 +45,10 @@ describe('usePracticedAt', () => {
     expect(format('en')(ago(5 * MIN).toISOString())).toBe('5 min ago');
   });
 
-  it('gives the date of an older practice in the page language', () => {
+  it('gives the date of an older practice in the page language and its digits', () => {
     const date = ago(10 * DAY);
-    expect(format('ar')(date.toISOString())).toBe(new Intl.DateTimeFormat('ar').format(date));
+    expect(format('en')(date.toISOString())).toBe('5/6/2026');
+    expect(format('ar')(date.toISOString())).toBe('٦‏/٥‏/٢٠٢٦');
   });
 
   it('is empty for a value that is not a date', () => {

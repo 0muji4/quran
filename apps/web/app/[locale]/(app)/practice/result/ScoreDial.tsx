@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../../hooks/useNumbers';
 import { css } from '../../../../../styled-system/css';
 
 interface Props {
@@ -49,8 +50,9 @@ const unitClass = css({ marginTop: '[2px]', textStyle: 'bodySmall', color: 'onSu
 // `useTranslations` is a client hook; the component itself has no state.
 export function ScoreDial({ score }: Props) {
   const t = useTranslations('result.score');
+  const numbers = useNumbers();
   const known = score !== null && !Number.isNaN(score);
-  const display = known ? Math.round(score).toString() : '—';
+  const display = known ? numbers.integer(Math.round(score)) : '—';
   const fraction = known ? Math.max(0, Math.min(100, score)) / 100 : 0;
   const ariaLabel = known ? t('withScore', { score: Math.round(score) }) : t('noScore');
   const centre = VIEW / 2;

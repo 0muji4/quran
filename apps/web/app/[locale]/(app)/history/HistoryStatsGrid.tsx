@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSurahName } from '../../../components/SurahNames';
+import { useNumbers } from '../../../hooks/useNumbers';
 import { CheckIcon } from '../../../components/icons/ArrowRightIcon';
 import { css, cx } from '../../../../styled-system/css';
 import { appCard } from '../../../../styled-system/recipes';
@@ -109,6 +110,7 @@ const SCOPES: HistoryScope[] = ['week', 'lifetime'];
 export function HistoryStatsGrid({ stats, attemptCount, scope, onScopeChange }: Props) {
   const t = useTranslations('history.stats');
   const surahName = useSurahName();
+  const numbers = useNumbers();
   const unknown = t('bestUnknown');
   const scopeLabels = { week: t('scopeWeek'), lifetime: t('scopeLifetime') };
 
@@ -134,18 +136,18 @@ export function HistoryStatsGrid({ stats, attemptCount, scope, onScopeChange }: 
       <dl className={tilesClass}>
         <Tile
           label={t('attempts')}
-          value={String(attemptCount)}
+          value={numbers.integer(attemptCount)}
           unit={scope === 'week' ? t('attemptsUnitWeek') : t('attemptsUnitLifetime')}
         />
         <Tile
           label={t('average')}
-          value={stats.averageScore === null ? unknown : String(Math.round(stats.averageScore))}
+          value={stats.averageScore === null ? unknown : numbers.integer(stats.averageScore)}
           unit={t('averageUnit')}
           emphasis
         />
         <Tile
           label={t('best')}
-          value={stats.bestScore === null ? unknown : String(Math.round(stats.bestScore))}
+          value={stats.bestScore === null ? unknown : numbers.integer(stats.bestScore)}
           unit={
             stats.bestSurah
               ? t('bestSubtitle', {
@@ -157,7 +159,7 @@ export function HistoryStatsGrid({ stats, attemptCount, scope, onScopeChange }: 
         />
         <Tile
           label={t('streak')}
-          value={String(stats.streakDays)}
+          value={numbers.integer(stats.streakDays)}
           unit={t('streakSubtitle', { best: stats.longestStreak })}
         />
       </dl>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../hooks/useNumbers';
 import { Link } from '../../../../i18n/navigation';
 import type { SurahSummary } from '../../../lib/types';
 import { revelationPlaceOf } from '../../../lib/surahFilters';
@@ -65,11 +66,12 @@ export function SurahRow({ surah, bestScore, isLastPracticed }: Props) {
   const t = useTranslations('library.surahRow');
   const tLibrary = useTranslations('library');
   const surahName = useSurahName();
+  const numbers = useNumbers();
   const place = revelationPlaceOf(surah);
   return (
     <Link href={`/practice/${surah.id}/1`} className={appListItem()}>
       <span className={numberClass} aria-hidden="true">
-        {surah.id}
+        {numbers.integer(Number(surah.id))}
       </span>
       <span className={textClass}>
         <span className={nameClass}>

@@ -1,6 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../../hooks/useNumbers';
+import type { NumberFormats } from '../../../../lib/numbers';
 import type { WordAlignment } from '@quran-project/shared-ts';
 import { css, cx } from '../../../../../styled-system/css';
 import { appCard } from '../../../../../styled-system/recipes';
@@ -24,9 +26,9 @@ const categoryFor = (op: string): TileCategory => {
   return 'substitution';
 };
 
-const formatWer = (wer: number | null | undefined): string => {
+const formatWer = (wer: number | null | undefined, numbers: NumberFormats): string => {
   if (typeof wer !== 'number' || Number.isNaN(wer)) return '—';
-  return `${(Math.max(0, wer) * 100).toFixed(1)}%`;
+  return numbers.percent(Math.max(0, wer));
 };
 
 const sectionClass = cx(
@@ -116,6 +118,7 @@ const LEGEND: Array<[TileCategory, 'match' | 'substitution' | 'missing' | 'extra
 
 export function WordByWord({ wordAlignments, wer }: Props) {
   const t = useTranslations('result.words');
+  const numbers = useNumbers();
   const tiles = wordAlignments.map((a, i) => {
     const kind = categoryFor(a.op);
     const word = kind === 'inserted' ? (a.hypWord ?? a.refWord) : (a.refWord ?? a.hypWord);
@@ -133,7 +136,7 @@ export function WordByWord({ wordAlignments, wer }: Props) {
           {t('title')}
         </h2>
         <p className={werClass}>
-          {t('werLabel')} <span>{formatWer(wer)}</span>
+          {t('werLabel')} <span>{formatWer(wer, numbers)}</span>
         </p>
       </div>
 
