@@ -82,7 +82,7 @@ describe('GET /me/* read endpoints', () => {
       const res = await request(app).get('/me/last-practiced');
 
       expect(res.status).toBe(502);
-      expect(res.body).toEqual({ error: 'Failed to fetch last-practiced' });
+      expect(res.body).toEqual({ error: 'Failed to fetch last-practiced', code: 'server_error' });
     });
 
     it('returns 401 when MOCK_SESSION is off and no auth header is sent', async () => {

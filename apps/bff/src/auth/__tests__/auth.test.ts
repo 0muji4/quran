@@ -403,7 +403,10 @@ describe('requireAuth', () => {
 
     expect(result).toBeNull();
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith({ error: 'authentication required' });
+    expect(res.json).toHaveBeenCalledWith({
+      error: 'authentication required',
+      code: 'authentication_required'
+    });
   });
 
   it('returns 401 when session is undefined', () => {

@@ -32,7 +32,7 @@ describe('auth rate limits', () => {
     const response = await request(app).post('/target');
 
     expect(response.status).toBe(429);
-    expect(response.body).toEqual({ error: 'too many requests' });
+    expect(response.body).toEqual({ error: 'too many requests', code: 'too_many_requests' });
   });
 
   describe('on Render', () => {

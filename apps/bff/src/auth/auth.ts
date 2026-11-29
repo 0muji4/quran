@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import type { GraphQLContext, UserSession } from '@quran-project/shared-ts';
+import { sendError } from '../server/errors.js';
 
 export type AuthedRequest = Request & {
   session?: UserSession | null;
@@ -93,7 +94,7 @@ export const authMiddleware = (req: AuthedRequest, _res: Response, next: NextFun
 export const requireAuth = (req: AuthedRequest, res: Response): UserSession | null => {
   const session = req.session ?? null;
   if (!session) {
-    res.status(401).json({ error: 'authentication required' });
+    sendError(res, 401, 'authentication_required', 'authentication required');
     return null;
   }
   return session;

@@ -1,6 +1,7 @@
 import type { Request } from 'express';
 import { ipKeyGenerator, rateLimit, type Options } from 'express-rate-limit';
 import type { AuthedRequest } from './auth.js';
+import type { ApiErrorBody } from '@quran-project/shared-ts';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -34,7 +35,7 @@ const limiter = (windowMs: number, limit: number, keyGenerator: Options['keyGene
     skip: isDisabled,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    message: { error: 'too many requests' },
+    message: { error: 'too many requests', code: 'too_many_requests' } satisfies ApiErrorBody,
     // Keys come from clientAddress, not from X-Forwarded-For, so the header
     // arriving while Express trusts no proxy is expected.
     validate: { xForwardedForHeader: false }
