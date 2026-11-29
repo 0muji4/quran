@@ -24,6 +24,12 @@ Scoring-related endpoints live under `internal/`.
 | `PORT`                        | `8080`  | Listen port                               |
 | `DATABASE_URL`                | —       | Postgres DSN (required)                   |
 | `BACKEND_AUTH_TOKEN`          | —       | Bearer token callers must send (required) |
+| `OBJECT_STORE_ENDPOINT`       | —       | S3-compatible endpoint (required)         |
+| `OBJECT_STORE_ACCESS_KEY`     | —       | Object store access key (required)        |
+| `OBJECT_STORE_SECRET_KEY`     | —       | Object store secret key (required)        |
+| `OBJECT_STORE_BUCKET`         | —       | Bucket that holds uploads (required)      |
+| `OBJECT_STORE_USE_SSL`        | `false` | Connect to the object store over TLS      |
+| `OBJECT_STORE_REGION`         | —       | Object store region (optional)            |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | —       | OTLP collector endpoint (optional)        |
 
 ## Build / Run
@@ -38,6 +44,11 @@ To run directly on the host:
 
 ```bash
 DATABASE_URL=postgres://app:app@localhost:5432/app?sslmode=disable \
+BACKEND_AUTH_TOKEN=local-backend-token \
+OBJECT_STORE_ENDPOINT=localhost:9000 \
+OBJECT_STORE_ACCESS_KEY=minio \
+OBJECT_STORE_SECRET_KEY=minio123 \
+OBJECT_STORE_BUCKET=quran-alignments \
   go run ./apps/backend/cmd/server
 ```
 
