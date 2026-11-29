@@ -126,7 +126,8 @@ describe('REST API Integration', () => {
 
       expect(response.status).toBe(502);
       expect(response.body).toEqual({
-        error: 'Failed to create signed upload url'
+        error: 'Failed to create signed upload url',
+        code: 'server_error'
       });
     });
 
@@ -140,7 +141,8 @@ describe('REST API Integration', () => {
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({
-        error: 'authentication required'
+        error: 'authentication required',
+        code: 'authentication_required'
       });
 
       process.env.MOCK_SESSION = 'true';
@@ -281,7 +283,8 @@ describe('REST API Integration', () => {
 
       expect(response.status).toBe(502);
       expect(response.body).toEqual({
-        error: 'Failed to create scoring job'
+        error: 'Failed to create scoring job',
+        code: 'server_error'
       });
     });
 
@@ -296,7 +299,8 @@ describe('REST API Integration', () => {
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({
-        error: 'authentication required'
+        error: 'authentication required',
+        code: 'authentication_required'
       });
 
       process.env.MOCK_SESSION = 'true';
@@ -336,9 +340,7 @@ describe('REST API Integration', () => {
       const response = await request(app).get('/scoring-jobs/nonexistent');
 
       expect(response.status).toBe(404);
-      expect(response.body).toEqual({
-        error: 'Job not found'
-      });
+      expect(response.body).toEqual({ error: 'Job not found', code: 'not_found' });
     });
 
     it('returns 502 when getScoringJob fails', async () => {
@@ -348,9 +350,7 @@ describe('REST API Integration', () => {
       const response = await request(app).get('/scoring-jobs/job-error');
 
       expect(response.status).toBe(502);
-      expect(response.body).toEqual({
-        error: 'Failed to fetch scoring job'
-      });
+      expect(response.body).toEqual({ error: 'Failed to fetch scoring job', code: 'server_error' });
     });
 
     it('requires authentication', async () => {
@@ -360,7 +360,8 @@ describe('REST API Integration', () => {
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({
-        error: 'authentication required'
+        error: 'authentication required',
+        code: 'authentication_required'
       });
 
       process.env.MOCK_SESSION = 'true';
@@ -506,9 +507,7 @@ describe('REST API Integration', () => {
       const response = await request(app).delete('/user-data/nonexistent');
 
       expect(response.status).toBe(404);
-      expect(response.body).toEqual({
-        error: 'user data not found'
-      });
+      expect(response.body).toEqual({ error: 'user data not found', code: 'not_found' });
     });
 
     it('returns 400 when sessionId is missing', async () => {
@@ -524,7 +523,8 @@ describe('REST API Integration', () => {
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({
-        error: 'authentication required'
+        error: 'authentication required',
+        code: 'authentication_required'
       });
 
       process.env.MOCK_SESSION = 'true';

@@ -191,7 +191,7 @@ describe('GET /me/suggestions', () => {
     const res = await request(app).get('/me/suggestions');
 
     expect(res.status).toBe(502);
-    expect(res.body).toEqual({ error: 'Failed to compute suggestion' });
+    expect(res.body).toEqual({ error: 'Failed to compute suggestion', code: 'server_error' });
   });
 
   it('returns 401 when MOCK_SESSION is off and no auth header is sent', async () => {

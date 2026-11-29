@@ -5,6 +5,7 @@ import { requireAuth } from '../auth/index.js';
 import { fetchSurahsFromBackend, fetchSurahFromBackend } from '../infra/index.js';
 import { getScoringJob } from '../jobs/index.js';
 import { telemetry } from '../telemetry/index.js';
+import { sendError } from '../server/errors.js';
 
 export const rscRouter = Router();
 
@@ -28,7 +29,7 @@ rscRouter.get('/surahs', async (req: AuthedRequest, res) => {
     });
   } catch (error) {
     console.error('Failed to fetch surahs from backend:', error);
-    res.status(502).json({ error: 'Failed to fetch surahs' });
+    sendError(res, 502, 'server_error', 'Failed to fetch surahs');
   }
 });
 
@@ -38,7 +39,7 @@ rscRouter.get('/surah/:surahId/ayahs', async (req: AuthedRequest, res) => {
     const surah = await fetchSurahFromBackend(surahId);
 
     if (!surah) {
-      res.status(404).json({ error: 'Surah not found' });
+      sendError(res, 404, 'not_found', 'Surah not found');
       return;
     }
 
@@ -53,7 +54,7 @@ rscRouter.get('/surah/:surahId/ayahs', async (req: AuthedRequest, res) => {
     });
   } catch (error) {
     console.error(`Failed to fetch surah ${surahId} from backend:`, error);
-    res.status(502).json({ error: 'Failed to fetch surah' });
+    sendError(res, 502, 'server_error', 'Failed to fetch surah');
   }
 });
 
@@ -66,7 +67,7 @@ rscRouter.get('/scores/:sessionId', async (req: AuthedRequest, res) => {
   try {
     job = await getScoringJob(sessionId, session.id);
   } catch (error) {
-    res.status(502).json({ error: 'Scores unavailable' });
+    sendError(res, 502, 'server_error', 'Scores unavailable');
     scoresRequestDuration.record(Date.now() - startedAt, {
       route: '/scores/:sessionId',
       method: 'GET',
@@ -78,7 +79,7 @@ rscRouter.get('/scores/:sessionId', async (req: AuthedRequest, res) => {
   }
 
   if (!job) {
-    res.status(404).json({ error: 'Scores not found' });
+    sendError(res, 404, 'not_found', 'Scores not found');
     scoresRequestDuration.record(Date.now() - startedAt, {
       route: '/scores/:sessionId',
       method: 'GET',

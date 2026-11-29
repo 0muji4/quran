@@ -68,7 +68,7 @@ describe('/me/preferences', () => {
       const res = await request(app).get('/me/preferences');
 
       expect(res.status).toBe(502);
-      expect(res.body).toEqual({ error: 'Failed to fetch preferences' });
+      expect(res.body).toEqual({ error: 'Failed to fetch preferences', code: 'server_error' });
     });
 
     it('returns 401 when MOCK_SESSION is off and no auth header is sent', async () => {
@@ -147,7 +147,7 @@ describe('/me/preferences', () => {
       const res = await request(app).patch('/me/preferences').send({ dailyReminderEnabled: true });
 
       expect(res.status).toBe(502);
-      expect(res.body).toEqual({ error: 'Failed to update preferences' });
+      expect(res.body).toEqual({ error: 'Failed to update preferences', code: 'server_error' });
     });
 
     it('returns 401 when MOCK_SESSION is off and no auth header is sent', async () => {

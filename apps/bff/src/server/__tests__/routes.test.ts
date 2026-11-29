@@ -59,7 +59,10 @@ describe('REST routes', () => {
     });
 
     expect(response.status).toBe(502);
-    expect(response.body).toEqual({ error: 'Failed to create signed upload url' });
+    expect(response.body).toEqual({
+      error: 'Failed to create signed upload url',
+      code: 'server_error'
+    });
   });
 
   it('validates signed upload url payloads', async () => {

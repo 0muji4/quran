@@ -41,6 +41,7 @@ import {
   loginIpLimiter,
   signupLimiter
 } from './rateLimits.js';
+import { sendError } from '../server/errors.js';
 
 export const authRouter = Router();
 
@@ -143,7 +144,9 @@ const issueAuthSuccess = async (
 authRouter.post('/auth/signup', signupLimiter, async (req: AuthedRequest, res) => {
   const validation = signupSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { email, password, displayName, level } = validation.data.body;
 
@@ -157,11 +160,14 @@ authRouter.post('/auth/signup', signupLimiter, async (req: AuthedRequest, res) =
         // The grace window from ADR-0024 §4 is recoverable through
         // sign-in, not sign-up. Tell the user where to go instead of
         // a generic "email already in use" that would dead-end them.
-        return res.status(409).json({
-          error: 'this account is scheduled for deletion — sign in to restore it'
-        });
+        return sendError(
+          res,
+          409,
+          'account_pending_deletion',
+          'this account is scheduled for deletion — sign in to restore it'
+        );
       }
-      return res.status(409).json({ error: 'email already in use' });
+      return sendError(res, 409, 'email_in_use', 'email already in use');
     }
 
     const passwordHash = await hashPassword(password);
@@ -175,7 +181,7 @@ authRouter.post('/auth/signup', signupLimiter, async (req: AuthedRequest, res) =
     res.status(201).json(await issueAuthSuccess(user));
   } catch (error) {
     logger.error('POST /auth/signup failed', { email, error });
-    res.status(502).json({ error: 'Failed to create account' });
+    sendError(res, 502, 'server_error', 'Failed to create account');
   }
 });
 
@@ -226,12 +232,12 @@ authRouter.get('/auth/me', async (req: AuthedRequest, res) => {
   try {
     const user = await findUserById(session.id);
     if (!user) {
-      return res.status(404).json({ error: 'user not found' });
+      return sendError(res, 404, 'user_not_found', 'user not found');
     }
     res.json({ user: toUserView(user) });
   } catch (error) {
     logger.error('GET /auth/me failed', { userId: session.id, error });
-    res.status(502).json({ error: 'Failed to load user' });
+    sendError(res, 502, 'server_error', 'Failed to load user');
   }
 });
 
@@ -246,7 +252,9 @@ authRouter.patch('/auth/me', async (req: AuthedRequest, res) => {
   if (!session) return;
   const validation = patchMeSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { displayName, level } = validation.data.body;
   try {
@@ -255,12 +263,12 @@ authRouter.patch('/auth/me', async (req: AuthedRequest, res) => {
       ...(level !== undefined ? { level } : {})
     });
     if (!updated) {
-      return res.status(404).json({ error: 'user not found' });
+      return sendError(res, 404, 'user_not_found', 'user not found');
     }
     res.json({ user: toUserView(updated) });
   } catch (error) {
     logger.error('PATCH /auth/me failed', { userId: session.id, error });
-    res.status(502).json({ error: 'Failed to update profile' });
+    sendError(res, 502, 'server_error', 'Failed to update profile');
   }
 });
 
@@ -278,17 +286,19 @@ authRouter.post('/auth/me/email', credentialChangeLimiter, async (req: AuthedReq
   if (!session) return;
   const validation = changeEmailSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { currentPassword, newEmail } = validation.data.body;
   try {
     const user = await findUserById(session.id);
     if (!user || !user.passwordHash) {
-      return res.status(422).json({ error: 'current password is incorrect' });
+      return sendError(res, 422, 'current_password_incorrect', 'current password is incorrect');
     }
     const ok = await verifyPassword(currentPassword, user.passwordHash);
     if (!ok) {
-      return res.status(422).json({ error: 'current password is incorrect' });
+      return sendError(res, 422, 'current_password_incorrect', 'current password is incorrect');
     }
     // Short-circuit on a no-op rotation — saves a DB write and the
     // confusing 409 the user would get if their own email matched a
@@ -298,15 +308,15 @@ authRouter.post('/auth/me/email', credentialChangeLimiter, async (req: AuthedReq
     }
     const updated = await updateUserEmail(session.id, newEmail);
     if (updated === null) {
-      return res.status(404).json({ error: 'user not found' });
+      return sendError(res, 404, 'user_not_found', 'user not found');
     }
     if (updated === 'conflict') {
-      return res.status(409).json({ error: 'email already in use' });
+      return sendError(res, 409, 'email_in_use', 'email already in use');
     }
     res.json({ user: toUserView(updated) });
   } catch (error) {
     logger.error('POST /auth/me/email failed', { userId: session.id, error });
-    res.status(502).json({ error: 'Failed to update email' });
+    sendError(res, 502, 'server_error', 'Failed to update email');
   }
 });
 
@@ -327,27 +337,29 @@ authRouter.post('/auth/me/password', credentialChangeLimiter, async (req: Authed
   if (!session) return;
   const validation = changePasswordSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { currentPassword, newPassword } = validation.data.body;
   try {
     const user = await findUserById(session.id);
     if (!user || !user.passwordHash) {
-      return res.status(422).json({ error: 'current password is incorrect' });
+      return sendError(res, 422, 'current_password_incorrect', 'current password is incorrect');
     }
     const ok = await verifyPassword(currentPassword, user.passwordHash);
     if (!ok) {
-      return res.status(422).json({ error: 'current password is incorrect' });
+      return sendError(res, 422, 'current_password_incorrect', 'current password is incorrect');
     }
     const newHash = await hashPassword(newPassword);
     const updated = await updateUserPassword(session.id, newHash);
     if (!updated) {
-      return res.status(404).json({ error: 'user not found' });
+      return sendError(res, 404, 'user_not_found', 'user not found');
     }
     res.status(204).end();
   } catch (error) {
     logger.error('POST /auth/me/password failed', { userId: session.id, error });
-    res.status(502).json({ error: 'Failed to update password' });
+    sendError(res, 502, 'server_error', 'Failed to update password');
   }
 });
 
@@ -366,7 +378,7 @@ authRouter.delete('/auth/me', async (req: AuthedRequest, res) => {
   try {
     const deleted = await softDeleteUser(session.id);
     if (!deleted) {
-      return res.status(404).json({ error: 'user not found' });
+      return sendError(res, 404, 'user_not_found', 'user not found');
     }
     // Revoke after the soft-delete so a race that re-issues a token
     // between the two queries still ends up revoked — the deleted
@@ -376,7 +388,7 @@ authRouter.delete('/auth/me', async (req: AuthedRequest, res) => {
     res.status(204).end();
   } catch (error) {
     logger.error('DELETE /auth/me failed', { userId: session.id, error });
-    res.status(502).json({ error: 'Failed to delete account' });
+    sendError(res, 502, 'server_error', 'Failed to delete account');
   }
 });
 
@@ -387,7 +399,9 @@ authRouter.post(
   async (req: AuthedRequest, res) => {
     const validation = loginSchema.safeParse(req);
     if (!validation.success) {
-      return res.status(400).json({ errors: validation.error.issues });
+      return sendError(res, 400, 'invalid_request', 'invalid request', {
+        errors: validation.error.issues
+      });
     }
     const { email, password } = validation.data.body;
 
@@ -403,7 +417,7 @@ authRouter.post(
       const ok = stored ? await verifyPassword(password, stored) : false;
 
       if (!user || !ok) {
-        return res.status(401).json({ error: 'invalid email or password' });
+        return sendError(res, 401, 'invalid_credentials', 'invalid email or password');
       }
 
       // The row was soft-deleted but the password still verifies and the
@@ -416,7 +430,7 @@ authRouter.post(
       res.json(await issueAuthSuccess(user, { reactivated: wasReactivated }));
     } catch (error) {
       logger.error('POST /auth/login failed', { email, error });
-      res.status(502).json({ error: 'Failed to sign in' });
+      sendError(res, 502, 'server_error', 'Failed to sign in');
     }
   }
 );
@@ -427,12 +441,12 @@ authRouter.post('/auth/google/nonce', googleLimiter, async (_req: AuthedRequest,
   try {
     const nonce = await issueNonce();
     if (!nonce) {
-      return res.status(503).json({ error: 'Google sign-in is not configured' });
+      return sendError(res, 503, 'google_unavailable', 'Google sign-in is not configured');
     }
     res.json({ nonce });
   } catch (error) {
     logger.error('POST /auth/google/nonce failed', { error });
-    res.status(502).json({ error: 'Failed to issue nonce' });
+    sendError(res, 502, 'server_error', 'Failed to issue nonce');
   }
 });
 
@@ -442,7 +456,9 @@ authRouter.post('/auth/google/nonce', googleLimiter, async (_req: AuthedRequest,
 authRouter.post('/auth/google', googleLimiter, async (req: AuthedRequest, res) => {
   const validation = googleSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { code, idToken } = validation.data.body;
 
@@ -452,10 +468,10 @@ authRouter.post('/auth/google', googleLimiter, async (req: AuthedRequest, res) =
   } catch (error) {
     // Thrown only when the client id/secret is unset (misconfiguration).
     logger.error('POST /auth/google not configured', { error });
-    return res.status(503).json({ error: 'Google sign-in is not configured' });
+    return sendError(res, 503, 'google_unavailable', 'Google sign-in is not configured');
   }
   if (!identity) {
-    return res.status(401).json({ error: 'invalid Google credential' });
+    return sendError(res, 401, 'google_credential_invalid', 'invalid Google credential');
   }
 
   // Native ID-token path: the token must carry a nonce we issued and have
@@ -463,7 +479,7 @@ authRouter.post('/auth/google', googleLimiter, async (req: AuthedRequest, res) =
   if (idToken) {
     if (!identity.nonce || !(await consumeNonce(identity.nonce))) {
       logger.warn('auth.google.nonce_rejected');
-      return res.status(401).json({ error: 'invalid Google credential' });
+      return sendError(res, 401, 'google_credential_invalid', 'invalid Google credential');
     }
   }
 
@@ -496,7 +512,7 @@ authRouter.post('/auth/google', googleLimiter, async (req: AuthedRequest, res) =
     // victim's account (N1 / Q4). Local accounts are verified at signup.
     if (!identity.emailVerified) {
       logger.warn('auth.google.link_required', { reason: 'email_unverified' });
-      return res.status(409).json({ error: 'link_required', provider: 'google' });
+      return sendError(res, 409, 'google_link_required', 'link_required', { provider: 'google' });
     }
 
     const reactivated = await reactivateUser(existing.id);
@@ -523,6 +539,6 @@ authRouter.post('/auth/google', googleLimiter, async (req: AuthedRequest, res) =
     return res.json(await issueAuthSuccess(existing, { reactivated }));
   } catch (error) {
     logger.error('POST /auth/google failed', { error });
-    res.status(502).json({ error: 'Failed to sign in with Google' });
+    sendError(res, 502, 'server_error', 'Failed to sign in with Google');
   }
 });

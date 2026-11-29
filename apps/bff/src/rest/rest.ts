@@ -27,6 +27,7 @@ import {
   recordSessionCompleted
 } from '../telemetry/index.js';
 import { surahIdSchema, ayahNumberSchema } from '../validation/quranValidation.js';
+import { sendError } from '../server/errors.js';
 
 // #region Schemas
 const signedUploadUrlSchema = z.object({
@@ -84,7 +85,9 @@ const scoringRequestDuration = telemetry.meter.createHistogram('bff.scoring.requ
 restRouter.post('/signed-upload-url', async (req: AuthedRequest, res) => {
   const validation = signedUploadUrlSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { filename, contentType } = validation.data.body;
 
@@ -99,7 +102,7 @@ restRouter.post('/signed-upload-url', async (req: AuthedRequest, res) => {
       userId: session.id
     });
   } catch (error) {
-    res.status(502).json({ error: 'Failed to create signed upload url' });
+    sendError(res, 502, 'server_error', 'Failed to create signed upload url');
     logger.error('signed upload url create failed', { user_id: session.id, error });
     return;
   }
@@ -116,7 +119,9 @@ restRouter.post('/scoring-jobs', async (req: AuthedRequest, res) => {
       method: 'POST',
       status: 'bad_request'
     });
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
 
   const { uploadKey, surahId, ayahNumber, sessionId: requestSessionId } = validation.data.body;
@@ -136,14 +141,14 @@ restRouter.post('/scoring-jobs', async (req: AuthedRequest, res) => {
     });
   } catch (error) {
     if (error instanceof ScoringQuotaExceededError) {
-      res.status(429).json({ error: error.message });
+      sendError(res, 429, 'scoring_limit_reached', error.message);
       return;
     }
     if (error instanceof UploadNotFoundError) {
-      res.status(404).json({ error: error.message });
+      sendError(res, 404, 'upload_not_found', error.message);
       return;
     }
-    res.status(502).json({ error: 'Failed to create scoring job' });
+    sendError(res, 502, 'server_error', 'Failed to create scoring job');
     scoringRequestDuration.record(Date.now() - startedAt, {
       route: '/scoring-jobs',
       method: 'POST',
@@ -171,7 +176,9 @@ restRouter.get('/scoring-jobs/:jobId', async (req: AuthedRequest, res) => {
   const startedAt = Date.now();
   const validation = getScoringJobSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { jobId } = validation.data.params;
 
@@ -182,7 +189,7 @@ restRouter.get('/scoring-jobs/:jobId', async (req: AuthedRequest, res) => {
   try {
     job = await getScoringJob(jobId, session.id);
   } catch (error) {
-    res.status(502).json({ error: 'Failed to fetch scoring job' });
+    sendError(res, 502, 'server_error', 'Failed to fetch scoring job');
     scoringRequestDuration.record(Date.now() - startedAt, {
       route: '/scoring-jobs/:jobId',
       method: 'GET',
@@ -194,7 +201,7 @@ restRouter.get('/scoring-jobs/:jobId', async (req: AuthedRequest, res) => {
   }
 
   if (!job) {
-    res.status(404).json({ error: 'Job not found' });
+    sendError(res, 404, 'not_found', 'Job not found');
     scoringRequestDuration.record(Date.now() - startedAt, {
       route: '/scoring-jobs/:jobId',
       method: 'GET',
@@ -223,13 +230,15 @@ restRouter.get('/scoring-jobs/:jobId', async (req: AuthedRequest, res) => {
 restRouter.post('/auth/refresh', async (req: AuthedRequest, res) => {
   const validation = refreshTokenSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { refreshToken } = validation.data.body;
   const refreshSecret = process.env.REFRESH_TOKEN_SECRET;
   if (!refreshSecret) {
     logger.error('REFRESH_TOKEN_SECRET is not configured');
-    return res.status(500).json({ error: 'Server configuration error' });
+    return sendError(res, 500, 'server_error', 'Server configuration error');
   }
 
   // Stateless verify first (defense in depth): a forged token is
@@ -239,14 +248,14 @@ restRouter.post('/auth/refresh', async (req: AuthedRequest, res) => {
   try {
     payload = jwt.verify(refreshToken, refreshSecret) as jwt.JwtPayload;
   } catch {
-    return res.status(401).json({ error: 'invalid refresh token' });
+    return sendError(res, 401, 'refresh_token_invalid', 'invalid refresh token');
   }
 
   const tokenHash = hashRefreshToken(refreshToken);
   try {
     const row = await findRefreshToken(tokenHash);
     if (!row || row.revokedAt) {
-      return res.status(401).json({ error: 'invalid refresh token' });
+      return sendError(res, 401, 'refresh_token_invalid', 'invalid refresh token');
     }
     if (row.usedAt) {
       // Replay: the same token is being redeemed twice. We can't tell
@@ -254,7 +263,7 @@ restRouter.post('/auth/refresh', async (req: AuthedRequest, res) => {
       // for the user and force a fresh /auth/login.
       logger.warn('refresh token replay detected', { user_id: row.userId });
       await revokeAllRefreshTokensForUser(row.userId);
-      return res.status(401).json({ error: 'invalid refresh token' });
+      return sendError(res, 401, 'refresh_token_invalid', 'invalid refresh token');
     }
 
     await markRefreshTokenUsed(tokenHash);
@@ -276,14 +285,16 @@ restRouter.post('/auth/refresh', async (req: AuthedRequest, res) => {
     res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
   } catch (error) {
     logger.error('POST /auth/refresh failed', { error });
-    res.status(502).json({ error: 'Failed to refresh token' });
+    sendError(res, 502, 'server_error', 'Failed to refresh token');
   }
 });
 
 restRouter.get('/reference-audio', async (req, res) => {
   const validation = referenceAudioSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { surah, ayah } = validation.data.query;
   try {
@@ -291,17 +302,19 @@ restRouter.get('/reference-audio', async (req, res) => {
     res.json({ url: result.signedUrl, expiresAt: result.expiresAt });
   } catch (error) {
     if (error instanceof ReferenceUnavailableError) {
-      return res.status(503).json({ error: 'REFERENCE_UNAVAILABLE' });
+      return sendError(res, 503, 'reference_audio_unavailable', 'REFERENCE_UNAVAILABLE');
     }
     logger.error('reference audio fetch failed', { surah, ayah, error });
-    res.status(502).json({ error: 'STORAGE_OR_SOURCE_UNAVAILABLE' });
+    sendError(res, 502, 'server_error', 'STORAGE_OR_SOURCE_UNAVAILABLE');
   }
 });
 
 restRouter.delete('/user-data/:sessionId', async (req: AuthedRequest, res) => {
   const validation = deleteUserDataSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { sessionId } = validation.data.params;
 
@@ -310,7 +323,7 @@ restRouter.delete('/user-data/:sessionId', async (req: AuthedRequest, res) => {
 
   const deleted = await deleteUserData({ sessionId, userId: session.id });
   if (!deleted) {
-    res.status(404).json({ error: 'user data not found' });
+    sendError(res, 404, 'not_found', 'user data not found');
     return;
   }
 

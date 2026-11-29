@@ -13,6 +13,7 @@ import {
 } from './storage.js';
 import { KNOWN_RECITER_IDS, getUserPreferences, upsertUserPreferences } from './preferences.js';
 import { getSuggestion } from './suggestions.js';
+import { sendError } from '../server/errors.js';
 
 // All handlers gate on requireAuth. Under MOCK_SESSION=true (dev / CI)
 // the session resolves to MOCK_SESSION_USER_ID, which is seeded in the
@@ -97,7 +98,7 @@ meRouter.get('/me/last-practiced', async (req: AuthedRequest, res) => {
       user_id: session.id,
       error
     });
-    res.status(502).json({ error: 'Failed to fetch last-practiced' });
+    sendError(res, 502, 'server_error', 'Failed to fetch last-practiced');
   }
 });
 
@@ -109,14 +110,16 @@ meRouter.get('/me/best-scores', async (req: AuthedRequest, res) => {
     res.json(scores);
   } catch (error) {
     logger.error('GET /me/best-scores failed', { user_id: session.id, error });
-    res.status(502).json({ error: 'Failed to fetch best-scores' });
+    sendError(res, 502, 'server_error', 'Failed to fetch best-scores');
   }
 });
 
 meRouter.get('/me/attempts', async (req: AuthedRequest, res) => {
   const validation = attemptsQuerySchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { limit } = validation.data.query;
 
@@ -128,7 +131,7 @@ meRouter.get('/me/attempts', async (req: AuthedRequest, res) => {
     res.json({ attempts });
   } catch (error) {
     logger.error('GET /me/attempts failed', { user_id: session.id, error });
-    res.status(502).json({ error: 'Failed to fetch attempts' });
+    sendError(res, 502, 'server_error', 'Failed to fetch attempts');
   }
 });
 
@@ -140,14 +143,16 @@ meRouter.get('/me/suggestions', async (req: AuthedRequest, res) => {
     res.json(payload);
   } catch (error) {
     logger.error('GET /me/suggestions failed', { user_id: session.id, error });
-    res.status(502).json({ error: 'Failed to compute suggestion' });
+    sendError(res, 502, 'server_error', 'Failed to compute suggestion');
   }
 });
 
 meRouter.put('/me/last-practiced', async (req: AuthedRequest, res) => {
   const validation = lastPracticedBodySchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const session = requireAuth(req, res);
   if (!session) return;
@@ -159,20 +164,22 @@ meRouter.put('/me/last-practiced', async (req: AuthedRequest, res) => {
       user_id: session.id,
       error
     });
-    res.status(502).json({ error: 'Failed to update last-practiced' });
+    sendError(res, 502, 'server_error', 'Failed to update last-practiced');
   }
 });
 
 meRouter.put('/me/best-scores/:key', async (req: AuthedRequest, res) => {
   const validation = bestScoreParamsSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const { key } = validation.data.params;
   const [surahId, ayahNumberRaw] = key.split(':');
   const ayahNumber = Number(ayahNumberRaw);
   if (!Number.isInteger(ayahNumber) || ayahNumber < 1) {
-    return res.status(400).json({ error: 'invalid ayahNumber in key' });
+    return sendError(res, 400, 'invalid_request', 'invalid ayahNumber in key');
   }
   const session = requireAuth(req, res);
   if (!session) return;
@@ -185,14 +192,16 @@ meRouter.put('/me/best-scores/:key', async (req: AuthedRequest, res) => {
       key,
       error
     });
-    res.status(502).json({ error: 'Failed to update best-score' });
+    sendError(res, 502, 'server_error', 'Failed to update best-score');
   }
 });
 
 meRouter.post('/me/attempts', async (req: AuthedRequest, res) => {
   const validation = attemptBodySchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const session = requireAuth(req, res);
   if (!session) return;
@@ -204,7 +213,7 @@ meRouter.post('/me/attempts', async (req: AuthedRequest, res) => {
     res.status(201).json(row);
   } catch (error) {
     logger.error('POST /me/attempts failed', { user_id: session.id, error });
-    res.status(502).json({ error: 'Failed to record attempt' });
+    sendError(res, 502, 'server_error', 'Failed to record attempt');
   }
 });
 
@@ -216,14 +225,16 @@ meRouter.get('/me/preferences', async (req: AuthedRequest, res) => {
     res.json({ preferences });
   } catch (error) {
     logger.error('GET /me/preferences failed', { user_id: session.id, error });
-    res.status(502).json({ error: 'Failed to fetch preferences' });
+    sendError(res, 502, 'server_error', 'Failed to fetch preferences');
   }
 });
 
 meRouter.patch('/me/preferences', async (req: AuthedRequest, res) => {
   const validation = patchPreferencesSchema.safeParse(req);
   if (!validation.success) {
-    return res.status(400).json({ errors: validation.error.issues });
+    return sendError(res, 400, 'invalid_request', 'invalid request', {
+      errors: validation.error.issues
+    });
   }
   const session = requireAuth(req, res);
   if (!session) return;
@@ -232,6 +243,6 @@ meRouter.patch('/me/preferences', async (req: AuthedRequest, res) => {
     res.json({ preferences });
   } catch (error) {
     logger.error('PATCH /me/preferences failed', { user_id: session.id, error });
-    res.status(502).json({ error: 'Failed to update preferences' });
+    sendError(res, 502, 'server_error', 'Failed to update preferences');
   }
 });
