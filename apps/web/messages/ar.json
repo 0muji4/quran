@@ -104,7 +104,7 @@
     "suggested": {
       "badge": "Suggested for you",
       "begin": "Begin",
-      "blurbShort": "Short surah · {count} ayahs · ~90 seconds. A great warm-up before longer practice.",
+      "blurbShort": "Short surah · {count} ayahs. A great warm-up before longer practice.",
       "blurbMedium": "{count} ayahs · perfect for a focused practice session.",
       "blurbLong": "{count} ayahs · build endurance with regular reading."
     },
