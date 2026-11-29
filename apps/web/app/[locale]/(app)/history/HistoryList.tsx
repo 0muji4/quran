@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { fetchScoringJob } from '../../../actions';
 import { useStoredValue } from '../../../hooks/useLocalStorageState';
 import { getRecentAttempts, type Attempt } from '../../../lib/storage';
@@ -77,24 +77,34 @@ const startOfDay = (d: Date): number => {
   return c.getTime();
 };
 
+interface RowDayLabels {
+  today: string;
+  yesterday: string;
+}
+
 // "Today · 14:02" / "Yesterday · 21:14" / "May 5 · 09:22", optionally
-// with a "· m:ss" duration — the row's meta line.
-const formatRowMeta = (iso: string, durationMs?: number | null): string => {
+// with a "· m:ss" duration — the row's meta line, in the page's language.
+const formatRowMeta = (
+  iso: string,
+  durationMs: number | null | undefined,
+  labels: RowDayLabels,
+  locale: string
+): string => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   const today = startOfDay(new Date());
   const day = startOfDay(d);
   const dayLabel =
     day === today
-      ? 'Today'
+      ? labels.today
       : day === today - 86_400_000
-        ? 'Yesterday'
-        : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  const time = d.toLocaleTimeString(undefined, {
+        ? labels.yesterday
+        : new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d);
+  const time = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false
-  });
+  }).format(d);
   let meta = `${dayLabel} · ${time}`;
   if (durationMs && durationMs > 0) {
     const total = Math.round(durationMs / 1000);
@@ -139,6 +149,8 @@ export function HistoryList({ signedIn }: Props) {
   // second play of the same row skips the round-trip.
   const urlCacheRef = useRef<Map<string, string | null>>(new Map());
   const t = useTranslations('history');
+  const locale = useLocale();
+  const dayLabels: RowDayLabels = { today: t('row.today'), yesterday: t('row.yesterday') };
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -326,7 +338,7 @@ export function HistoryList({ signedIn }: Props) {
               <li key={a.id}>
                 <HistoryRow
                   attempt={a}
-                  meta={formatRowMeta(a.createdAt, a.durationMs)}
+                  meta={formatRowMeta(a.createdAt, a.durationMs, dayLabels, locale)}
                   trend={scoreTrendForAyah(attempts, a.surahId, a.ayahNumber)}
                   playback={playbackOf(a.id)}
                   onPlay={() => void handlePlay(a)}
