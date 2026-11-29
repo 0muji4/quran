@@ -8,6 +8,7 @@ import type { BffSuggestionResponse } from '../../../lib/classify';
 import { getLastPracticed } from '../../../lib/storage';
 import { useLocalStorageState } from '../../../hooks/useLocalStorageState';
 import { difficultyOf, pickSuggestion } from '../../../lib/classify';
+import { revelationPlaceOf } from '../../../lib/surahFilters';
 import { ArrowRightIcon, PlusIcon } from '../../../components/icons/ArrowRightIcon';
 import { trackUiEvent } from '../../../telemetry/use-ui-event';
 import { css, cx } from '../../../../styled-system/css';
@@ -44,6 +45,7 @@ const metaClass = css({
 export function SuggestedCard({ surahs, suggestion = null }: Props) {
   const [last] = useLocalStorageState(getLastPracticed, null);
   const t = useTranslations('library.suggested');
+  const tLibrary = useTranslations('library');
   const picked = useMemo(
     () => pickSuggestion(surahs, last, suggestion?.suggested.surahId),
     [surahs, last, suggestion?.suggested.surahId]
@@ -54,6 +56,7 @@ export function SuggestedCard({ surahs, suggestion = null }: Props) {
   }
 
   const difficulty = difficultyOf(picked, suggestion?.difficulties);
+  const place = revelationPlaceOf(picked);
   const blurbKey =
     picked.ayahCount <= 5 ? 'blurbShort' : picked.ayahCount <= 15 ? 'blurbMedium' : 'blurbLong';
 
@@ -69,9 +72,9 @@ export function SuggestedCard({ surahs, suggestion = null }: Props) {
       <p className={bodyClass}>{t(blurbKey, { count: picked.ayahCount })}</p>
       <div className={actionsClass}>
         <span className={metaClass}>
-          <span>{picked.revelationPlace}</span>
+          <span>{place ? tLibrary(`revelation.${place}`) : picked.revelationPlace}</span>
           <span aria-hidden="true">·</span>
-          <span>{difficulty}</span>
+          <span>{tLibrary(`difficulty.${difficulty}`)}</span>
         </span>
         <Link
           className={cx(appButton({ variant: 'tonal' }), arrowButtonClass)}

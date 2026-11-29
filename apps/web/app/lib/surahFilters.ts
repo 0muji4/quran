@@ -10,6 +10,16 @@ export const SHORT_AYAH_CUTOFF = 20;
 
 const isShort = (s: SurahSummary): boolean => s.ayahCount <= SHORT_AYAH_CUTOFF;
 
+export type RevelationPlace = 'mecca' | 'medina';
+
+// The message key for where the surah was revealed, or null when the
+// BFF sends a value the app does not know.
+export const revelationPlaceOf = (s: SurahSummary): RevelationPlace | null => {
+  if (isMeccan(s)) return 'mecca';
+  if (isMedinan(s)) return 'medina';
+  return null;
+};
+
 export const matchesRevelationFilter = (s: SurahSummary, filter: RevelationFilter): boolean => {
   switch (filter) {
     case 'mecca':

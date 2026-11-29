@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '../../../../i18n/navigation';
 import { updatePreferencesAction } from '../../../actions';
 import type { PracticePreferences } from '../../../lib/preferences';
-import { RECITERS, reciterHelper } from '../../../lib/reciters';
+import { RECITER_IDS, isReciterId } from '../../../lib/reciters';
 import { ArrowRightIcon } from '../../../components/icons/ArrowRightIcon';
 import { SelectField } from '../../../components/AppField';
 import { ErrorPanel } from '../../../components/ErrorPanel';
@@ -112,14 +112,18 @@ export function PracticePreferencesCard({ preferences }: Props) {
         <SelectField
           id="pref-reciter"
           label={t('reciterLabel')}
-          helper={reciterHelper(prefs.referenceReciterId)}
+          helper={
+            isReciterId(prefs.referenceReciterId)
+              ? t(`reciters.${prefs.referenceReciterId}.helper`)
+              : undefined
+          }
           value={prefs.referenceReciterId}
           onChange={(event) => save({ referenceReciterId: event.target.value })}
           disabled={pending}
         >
-          {RECITERS.map((reciter) => (
-            <option key={reciter.id} value={reciter.id}>
-              {reciter.label}
+          {RECITER_IDS.map((id) => (
+            <option key={id} value={id}>
+              {t(`reciters.${id}.label`)}
             </option>
           ))}
         </SelectField>

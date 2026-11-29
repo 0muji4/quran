@@ -1,4 +1,10 @@
 {
+  "meta": {
+    "title": "Tilawah · Recitation Practice",
+    "description": "Listen to a teacher recite, then practice your own tilawah and get scored against the reference.",
+    "signIn": "Sign in · Tilawah",
+    "signUp": "Sign up · Tilawah"
+  },
   "auth": {
     "signin": {
       "title": "Sign in",
@@ -67,7 +73,8 @@
       "translation": "“And recite the Qur’an with measured recitation.”",
       "citation": "Al-Muzzammil · 73:4"
     },
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "comingSoon": "Coming soon"
   },
   "nav": {
     "tab": {
@@ -127,6 +134,15 @@
       "title": "{surahName} completed",
       "body": "Beautifully done — pick another surah whenever you're ready.",
       "dismiss": "Dismiss"
+    },
+    "revelation": {
+      "mecca": "Mecca",
+      "medina": "Medina"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
     }
   },
   "practice": {
@@ -365,7 +381,13 @@
       "reminderStatusOn": "On · {time}",
       "reminderStatusOff": "Off",
       "reminderTimeLabel": "Reminder time",
-      "saveError": "Couldn't save your change. Please try again."
+      "saveError": "Couldn't save your change. Please try again.",
+      "reciters": {
+        "husary-muallim": {
+          "label": "Husary Mu'allim",
+          "helper": "Slow teaching pace"
+        }
+      }
     },
     "dialog": {
       "cancel": "Cancel"

@@ -1,16 +1,15 @@
 import type { SurahSummary } from './types';
 import type { LastPracticed } from './storage';
 
-// User-facing label. The BFF speaks lowercase `'easy' | 'medium' | 'hard'`;
-// classify.ts is the seam where we convert to the display form so the UI
-// can stay untouched.
-export type Difficulty = 'Easy' | 'Medium' | 'Hard';
+// The BFF's difficulty values, which are also the message keys under
+// `library.difficulty`.
+export type Difficulty = 'easy' | 'medium' | 'hard';
 
 // BFF wire types — mirror apps/bff/src/me/suggestions.ts. Kept here
 // rather than imported from a shared package so the Web layer stays
 // decoupled from the BFF build graph; the shape is small enough that
 // duplicating it is cheaper than threading another workspace dep.
-export type BffDifficulty = 'easy' | 'medium' | 'hard';
+export type BffDifficulty = Difficulty;
 export type BffSuggestionReason = 'short_unpracticed' | 'short_low_score' | 'fallback';
 export interface BffSuggestionResponse {
   suggested: { surahId: string; reason: BffSuggestionReason };
@@ -24,13 +23,10 @@ const isMeccan = (s: SurahSummary): boolean => /mecc/i.test(s.revelationPlace);
 // Placeholder bucketing on ayah_count for surahs the BFF has no data on
 // (unauthenticated users, or surahs the user has not scored yet).
 const heuristicDifficulty = (surah: SurahSummary): Difficulty => {
-  if (surah.ayahCount <= 10) return 'Easy';
-  if (surah.ayahCount <= 30) return 'Medium';
-  return 'Hard';
+  if (surah.ayahCount <= 10) return 'easy';
+  if (surah.ayahCount <= 30) return 'medium';
+  return 'hard';
 };
-
-const capitalize = (label: BffDifficulty): Difficulty =>
-  (label.charAt(0).toUpperCase() + label.slice(1)) as Difficulty;
 
 // Per-surah difficulty resolver. Prefer the BFF's per-user signal when
 // the user has scored this surah; otherwise fall back to the ayah-count
@@ -40,7 +36,7 @@ export const difficultyOf = (
   difficulties?: Record<string, BffDifficulty>
 ): Difficulty => {
   const bff = difficulties?.[surah.id];
-  if (bff) return capitalize(bff);
+  if (bff) return bff;
   return heuristicDifficulty(surah);
 };
 

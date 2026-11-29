@@ -11,25 +11,25 @@ const surah = (over: Partial<SurahSummary> & { id: string }): SurahSummary => ({
 });
 
 describe('difficultyOf', () => {
-  it('returns the BFF-provided difficulty when present, capitalised', () => {
+  it('returns the BFF-provided difficulty when present', () => {
     const s = surah({ id: '1', ayahCount: 286 });
-    expect(difficultyOf(s, { '1': 'easy' })).toBe('Easy');
-    expect(difficultyOf(s, { '1': 'medium' })).toBe('Medium');
-    expect(difficultyOf(s, { '1': 'hard' })).toBe('Hard');
+    expect(difficultyOf(s, { '1': 'easy' })).toBe('easy');
+    expect(difficultyOf(s, { '1': 'medium' })).toBe('medium');
+    expect(difficultyOf(s, { '1': 'hard' })).toBe('hard');
   });
 
   it('falls back to ayah-count heuristic when no BFF entry exists for the surah', () => {
-    expect(difficultyOf(surah({ id: '1', ayahCount: 7 }))).toBe('Easy');
-    expect(difficultyOf(surah({ id: '1', ayahCount: 20 }))).toBe('Medium');
-    expect(difficultyOf(surah({ id: '1', ayahCount: 60 }))).toBe('Hard');
+    expect(difficultyOf(surah({ id: '1', ayahCount: 7 }))).toBe('easy');
+    expect(difficultyOf(surah({ id: '1', ayahCount: 20 }))).toBe('medium');
+    expect(difficultyOf(surah({ id: '1', ayahCount: 60 }))).toBe('hard');
   });
 
   it('falls back to ayah-count heuristic when the map is empty', () => {
-    expect(difficultyOf(surah({ id: '1', ayahCount: 7 }), {})).toBe('Easy');
+    expect(difficultyOf(surah({ id: '1', ayahCount: 7 }), {})).toBe('easy');
   });
 
   it('falls back to ayah-count heuristic when the map omits this surah', () => {
-    expect(difficultyOf(surah({ id: '2', ayahCount: 7 }), { '1': 'hard' })).toBe('Easy');
+    expect(difficultyOf(surah({ id: '2', ayahCount: 7 }), { '1': 'hard' })).toBe('easy');
   });
 });
 
