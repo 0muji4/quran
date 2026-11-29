@@ -17,6 +17,7 @@ pnpm-debug.log*
 # Go
 # Binary output
 bin/
+/apps/backend/server
 *.exe
 *.exe~
 *.dll
