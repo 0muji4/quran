@@ -177,6 +177,7 @@ class HttpProfileService(
                 401 -> throw AppError.InvalidCredentials
                 409 -> throw AppError.EmailInUse
                 422 -> throw AppError.InvalidCredentials
+                429 -> throw AppError.TooManyRequests
                 else -> throw AppError.BackendUnavailable(operation)
             }
         }

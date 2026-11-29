@@ -134,6 +134,18 @@ class HttpProfileServiceTest {
     }
 
     @Test
+    fun `updateEmail surfaces 429 as TooManyRequests`() {
+        server.enqueue(
+            MockResponse().setResponseCode(429)
+                .setBody("""{"error":"too many requests","code":"too_many_requests"}"""),
+        )
+
+        assertThrows(AppError.TooManyRequests::class.java) {
+            runBlocking { service.updateEmail(currentPassword = "right", newEmail = "new@x.com") }
+        }
+    }
+
+    @Test
     fun `updateEmail surfaces 409 as EmailInUse`() {
         server.enqueue(MockResponse().setResponseCode(409).setBody("""{"error":"email in use"}"""))
 

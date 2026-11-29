@@ -114,6 +114,7 @@ class ChangeEmailViewModel(
         AppError.InvalidCredentials -> "Current password is incorrect."
         AppError.EmailInUse -> "An account with this email already exists."
         is AppError.ValidationFailed -> "Please check the form and try again."
+        AppError.TooManyRequests -> "Too many attempts. Wait a while and try again."
         is AppError.Network -> "Network error. Check your connection and try again."
         else -> FALLBACK_MESSAGE
     }

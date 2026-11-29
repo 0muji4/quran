@@ -10,6 +10,7 @@ class AppErrorTest {
     fun `auth errors expose stable telemetry codes`() {
         assertEquals("invalid_credentials", AppError.InvalidCredentials.telemetryCode)
         assertEquals("email_in_use", AppError.EmailInUse.telemetryCode)
+        assertEquals("too_many_requests", AppError.TooManyRequests.telemetryCode)
         assertEquals(
             "validation_failed",
             AppError.ValidationFailed(reason = "email").telemetryCode,
@@ -23,6 +24,7 @@ class AppErrorTest {
         val errors = listOf(
             AppError.InvalidCredentials,
             AppError.EmailInUse,
+            AppError.TooManyRequests,
             AppError.ValidationFailed(reason = "password"),
         )
         val titles = errors.map { it.titleRes }
@@ -39,6 +41,7 @@ class AppErrorTest {
         // or different email); a bare button retry is misleading.
         assertFalse(AppError.InvalidCredentials.isRetriable)
         assertFalse(AppError.EmailInUse.isRetriable)
+        assertFalse(AppError.TooManyRequests.isRetriable)
         assertFalse(AppError.ValidationFailed(reason = "email").isRetriable)
     }
 }
