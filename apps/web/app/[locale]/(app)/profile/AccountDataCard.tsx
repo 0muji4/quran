@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from 'next-intl';
 import { ChangeEmailButton } from './ChangeEmailButton';
 import { UpdatePasswordButton } from './UpdatePasswordButton';
 import { css, cx } from '../../../../styled-system/css';
@@ -20,41 +21,42 @@ const itemClass = cx(rowClass, css({ minHeight: '[72px]', paddingBlock: '2' }));
 
 const labelClass = css({ textStyle: 'labelMedium', color: 'onSurfaceVariant' });
 
-const changedDateFormatter = new Intl.DateTimeFormat('en-US', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric'
-});
-
-const formatChangedDate = (iso: string): string | null => {
+const formatChangedDate = (iso: string, locale: string): string | null => {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : changedDateFormatter.format(date);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  }).format(date);
 };
 
 // "Account & data": Email and Password rows, each with its own edit sheet.
 export function AccountDataCard({ email, passwordChangedAt }: Props) {
-  const changedOn = passwordChangedAt ? formatChangedDate(passwordChangedAt) : null;
+  const t = useTranslations('profile.account');
+  const locale = useLocale();
+  const changedOn = passwordChangedAt ? formatChangedDate(passwordChangedAt, locale) : null;
   const passwordHelper = changedOn
-    ? `Last changed ${changedOn}`
-    : 'Rotate when you suspect a leak or every few months.';
+    ? t('passwordChanged', { date: changedOn })
+    : t('passwordHelper');
   return (
     <section className={filledCardClass} aria-labelledby="account-title">
       <h2 id="account-title" className={cardTitleClass}>
-        Account & data
+        {t('title')}
       </h2>
 
       <div className={itemClass}>
         <div className={rowTextClass}>
-          <span className={labelClass}>Email</span>
+          <span className={labelClass}>{t('emailLabel')}</span>
           <span className={primaryClass}>{email}</span>
-          <span className={helperClass}>Used for sign-in and account recovery</span>
+          <span className={helperClass}>{t('emailHelper')}</span>
         </div>
         <ChangeEmailButton currentEmail={email} />
       </div>
 
       <div className={cx(itemClass, dividedClass)}>
         <div className={rowTextClass}>
-          <span className={labelClass}>Password</span>
+          <span className={labelClass}>{t('passwordLabel')}</span>
           <span className={primaryClass}>•••••••••••</span>
           <span className={helperClass}>{passwordHelper}</span>
         </div>

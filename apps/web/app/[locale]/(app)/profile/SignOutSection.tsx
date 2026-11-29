@@ -1,6 +1,7 @@
 'use client';
 
 import { useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '../../../../i18n/navigation';
 import { signOutAction } from '../../../actions';
 import { clearLocalCache } from '../../../lib/storage';
@@ -32,6 +33,7 @@ const actionsClass = css({
 });
 
 export function SignOutSection() {
+  const t = useTranslations('profile.signOut');
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -48,8 +50,8 @@ export function SignOutSection() {
   };
 
   return (
-    <section className={sectionClass} aria-label="Sign out">
-      <p className={copyClass}>You can sign back in any time — your progress is saved.</p>
+    <section className={sectionClass} aria-label={t('ariaLabel')}>
+      <p className={copyClass}>{t('body')}</p>
       <div className={actionsClass}>
         <DeleteAccountButton />
         <button
@@ -58,7 +60,7 @@ export function SignOutSection() {
           onClick={onSignOut}
           disabled={pending}
         >
-          {pending ? 'Signing out…' : 'Sign out'}
+          {pending ? t('submitting') : t('submit')}
         </button>
       </div>
     </section>

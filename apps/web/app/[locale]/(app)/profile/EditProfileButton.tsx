@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '../../../../i18n/navigation';
 import { updateProfileAction, type UserLevel } from '../../../actions';
 import { AppDialog } from '../../../components/AppDialog';
@@ -15,11 +16,7 @@ interface Props {
   level: UserLevel | null;
 }
 
-const LEVEL_OPTIONS: { value: UserLevel; label: string }[] = [
-  { value: 'beginner', label: 'Beginner · Learning Arabic' },
-  { value: 'intermediate', label: 'Intermediate · Working on tajweed' },
-  { value: 'advanced', label: 'Advanced · Polishing recitation' }
-];
+const LEVELS: readonly UserLevel[] = ['beginner', 'intermediate', 'advanced'];
 
 // Inline "Edit profile" trigger + modal. Lives next to the header
 // card so the modal can read the current `displayName` / `level` and
@@ -27,6 +24,9 @@ const LEVEL_OPTIONS: { value: UserLevel; label: string }[] = [
 // `updateProfileAction` (PATCH /auth/me) and refresh the route so
 // the Server Component re-fetches the latest profile.
 export function EditProfileButton({ displayName, email, level }: Props) {
+  const t = useTranslations('profile.edit');
+  const tDialog = useTranslations('profile.dialog');
+  const tLevel = useTranslations('auth.level');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [nameValue, setNameValue] = useState(displayName ?? email);
@@ -49,7 +49,7 @@ export function EditProfileButton({ displayName, email, level }: Props) {
 
     const trimmedName = nameValue.trim();
     if (trimmedName.length === 0) {
-      setError('Display name is required.');
+      setError(t('nameRequired'));
       return;
     }
 
@@ -71,7 +71,7 @@ export function EditProfileButton({ displayName, email, level }: Props) {
         // and re-renders the header card with the saved values.
         router.refresh();
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Something went wrong');
+        setError(err instanceof Error ? err.message : t('failed'));
       }
     });
   };
@@ -84,22 +84,21 @@ export function EditProfileButton({ displayName, email, level }: Props) {
         onClick={openDialog}
         aria-haspopup="dialog"
       >
-        Edit profile
+        {t('trigger')}
       </button>
       {open && (
-        <AppDialog title="Edit profile" onClose={() => setOpen(false)}>
+        <AppDialog title={t('title')} onClose={() => setOpen(false)}>
           <form className={formClass} onSubmit={onSubmit} noValidate>
             {error && <ErrorPanel>{error}</ErrorPanel>}
 
             <p className={bodyClass}>
-              Your email and password are in <strong>Account &amp; data</strong> on the Profile
-              page, next to <strong>Practice preferences</strong>.
+              {t.rich('body', { strong: (chunks) => <strong>{chunks}</strong> })}
             </p>
 
             <TextField
               id="edit-display-name"
-              label="Display name"
-              helper="Shown on your profile and in practice history."
+              label={t('nameLabel')}
+              helper={t('nameHelper')}
               type="text"
               value={nameValue}
               onChange={(e) => setNameValue(e.target.value)}
@@ -111,20 +110,23 @@ export function EditProfileButton({ displayName, email, level }: Props) {
 
             <SelectField
               id="edit-level"
-              label="Skill level"
-              helper="Used on your profile and to suggest surahs at your level."
+              label={t('levelLabel')}
+              helper={t('levelHelper')}
               value={levelValue}
               onChange={(e) => setLevelValue(e.target.value as UserLevel)}
               disabled={pending}
             >
-              {LEVEL_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+              {LEVELS.map((value) => (
+                <option key={value} value={value}>
+                  {t('levelOption', {
+                    label: tLevel(`${value}.label`),
+                    description: tLevel(`${value}.description`)
+                  })}
                 </option>
               ))}
             </SelectField>
 
-            <p className={footnoteClass}>Changes sync to every signed-in device.</p>
+            <p className={footnoteClass}>{t('footnote')}</p>
 
             <div className={actionsClass}>
               <button
@@ -133,10 +135,10 @@ export function EditProfileButton({ displayName, email, level }: Props) {
                 onClick={() => setOpen(false)}
                 disabled={pending}
               >
-                Cancel
+                {tDialog('cancel')}
               </button>
               <button type="submit" className={appButton({ variant: 'filled' })} disabled={pending}>
-                {pending ? 'Saving…' : 'Save changes'}
+                {pending ? t('submitting') : t('submit')}
               </button>
             </div>
           </form>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '../../../../i18n/navigation';
 import { updateEmailAction } from '../../../actions';
 import { AppDialog } from '../../../components/AppDialog';
@@ -29,6 +30,8 @@ const triggerClass = cx(
 // No confirmation email is sent today. A future PR adds the
 // verification-link loop when the transactional-email infra lands.
 export function ChangeEmailButton({ currentEmail }: Props) {
+  const t = useTranslations('profile.email');
+  const tDialog = useTranslations('profile.dialog');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [newEmail, setNewEmail] = useState('');
@@ -49,19 +52,19 @@ export function ChangeEmailButton({ currentEmail }: Props) {
 
     const trimmedEmail = newEmail.trim();
     if (trimmedEmail.length === 0) {
-      setError('Enter a new email address.');
+      setError(t('required'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError('Enter a valid email address.');
+      setError(t('invalid'));
       return;
     }
     if (trimmedEmail.toLowerCase() === currentEmail.toLowerCase()) {
-      setError('New email must be different from the current one.');
+      setError(t('same'));
       return;
     }
     if (currentPassword.length === 0) {
-      setError('Enter your current password.');
+      setError(t('passwordRequired'));
       return;
     }
 
@@ -74,7 +77,7 @@ export function ChangeEmailButton({ currentEmail }: Props) {
         // email.
         router.refresh();
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to update email');
+        setError(err instanceof Error ? err.message : t('failed'));
       }
     });
   };
@@ -86,19 +89,19 @@ export function ChangeEmailButton({ currentEmail }: Props) {
         className={triggerClass}
         onClick={openDialog}
         aria-haspopup="dialog"
-        aria-label="Change email"
+        aria-label={t('triggerAriaLabel')}
       >
-        Change
+        {t('trigger')}
       </button>
       {open && (
-        <AppDialog title="Change email" onClose={() => setOpen(false)}>
+        <AppDialog title={t('title')} onClose={() => setOpen(false)}>
           <form className={formClass} onSubmit={onSubmit} noValidate>
             {error && <ErrorPanel>{error}</ErrorPanel>}
 
             <TextField
               id="email-new"
-              label="New email"
-              helper={`Current: ${currentEmail}. You'll sign in with the new address next time.`}
+              label={t('newLabel')}
+              helper={t('newHelper', { email: currentEmail })}
               type="email"
               autoComplete="email"
               value={newEmail}
@@ -109,7 +112,7 @@ export function ChangeEmailButton({ currentEmail }: Props) {
 
             <TextField
               id="email-current-pw"
-              label="Current password"
+              label={t('passwordLabel')}
               type="password"
               autoComplete="current-password"
               value={currentPassword}
@@ -125,10 +128,10 @@ export function ChangeEmailButton({ currentEmail }: Props) {
                 onClick={() => setOpen(false)}
                 disabled={pending}
               >
-                Cancel
+                {tDialog('cancel')}
               </button>
               <button type="submit" className={appButton({ variant: 'filled' })} disabled={pending}>
-                {pending ? 'Updating…' : 'Update email'}
+                {pending ? t('submitting') : t('submit')}
               </button>
             </div>
           </form>

@@ -353,6 +353,12 @@
     }
   },
   "profile": {
+    "title": "Profile",
+    "header": {
+      "ariaLabel": "Your account",
+      "joined": "Joined {date}",
+      "streak": "{days}-day streak"
+    },
     "preferences": {
       "title": "Practice preferences",
       "viewProgress": "View progress in History",
@@ -365,6 +371,81 @@
       "reminderStatusOff": "Off",
       "reminderTimeLabel": "Reminder time",
       "saveError": "Couldn't save your change. Please try again."
+    },
+    "dialog": {
+      "cancel": "Cancel"
+    },
+    "edit": {
+      "trigger": "Edit profile",
+      "title": "Edit profile",
+      "body": "Your email and password are in <strong>Account & data</strong> on the Profile page, next to <strong>Practice preferences</strong>.",
+      "nameLabel": "Display name",
+      "nameHelper": "Shown on your profile and in practice history.",
+      "nameRequired": "Display name is required.",
+      "levelLabel": "Skill level",
+      "levelHelper": "Used on your profile and to suggest surahs at your level.",
+      "levelOption": "{label} · {description}",
+      "footnote": "Changes sync to every signed-in device.",
+      "submit": "Save changes",
+      "submitting": "Saving…",
+      "failed": "Something went wrong"
+    },
+    "account": {
+      "title": "Account & data",
+      "emailLabel": "Email",
+      "emailHelper": "Used for sign-in and account recovery",
+      "passwordLabel": "Password",
+      "passwordChanged": "Last changed {date}",
+      "passwordHelper": "Rotate when you suspect a leak or every few months."
+    },
+    "email": {
+      "trigger": "Change",
+      "triggerAriaLabel": "Change email",
+      "title": "Change email",
+      "newLabel": "New email",
+      "newHelper": "Current: {email}. You'll sign in with the new address next time.",
+      "passwordLabel": "Current password",
+      "submit": "Update email",
+      "submitting": "Updating…",
+      "required": "Enter a new email address.",
+      "invalid": "Enter a valid email address.",
+      "same": "New email must be different from the current one.",
+      "passwordRequired": "Enter your current password.",
+      "failed": "Failed to update email"
+    },
+    "password": {
+      "trigger": "Update",
+      "triggerAriaLabel": "Update password",
+      "title": "Update password",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "newHelper": "At least 8 characters.",
+      "confirmLabel": "Confirm new password",
+      "submit": "Update password",
+      "submitting": "Updating…",
+      "currentRequired": "Enter your current password.",
+      "tooShort": "New password must be at least 8 characters.",
+      "mismatch": "New password and confirmation do not match.",
+      "same": "New password must be different from the current one.",
+      "failed": "Failed to update password"
+    },
+    "delete": {
+      "trigger": "Delete account",
+      "title": "Delete your account?",
+      "body": "Your account will be scheduled for deletion. All practice attempts, best scores, and streak history will be removed from Tilawah.",
+      "notice": "You have <strong>30 days</strong> to change your mind. Sign in again with this email and password before then and your account — and everything in it — comes back exactly as it was.",
+      "confirmLabel": "Type <strong>{phrase}</strong> below to confirm.",
+      "confirmRequired": "Type {phrase} to confirm.",
+      "keep": "Keep my account",
+      "submit": "Delete account",
+      "submitting": "Deleting…",
+      "failed": "Failed to delete account"
+    },
+    "signOut": {
+      "ariaLabel": "Sign out",
+      "body": "You can sign back in any time — your progress is saved.",
+      "submit": "Sign out",
+      "submitting": "Signing out…"
     }
   }
 }

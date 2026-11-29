@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../../../messages/en.json';
 import { ChangeEmailButton } from '../ChangeEmailButton';
 import { DeleteAccountButton } from '../DeleteAccountButton';
 import { EditProfileButton } from '../EditProfileButton';
@@ -22,6 +25,14 @@ vi.mock('../../../../../i18n/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() })
 }));
 
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
 const open = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 const type = (label: string | RegExp, value: string) =>
@@ -37,7 +48,7 @@ afterEach(() => {
 
 describe('ChangeEmailButton', () => {
   it('focuses the first field and clears the draft and error on reopen', () => {
-    render(<ChangeEmailButton currentEmail="a@test.dev" />);
+    render(<ChangeEmailButton currentEmail="a@test.dev" />, { wrapper: IntlWrapper });
 
     open('Change email');
     expect(screen.getByLabelText('New email')).toHaveFocus();
@@ -59,7 +70,7 @@ describe('ChangeEmailButton', () => {
 
 describe('UpdatePasswordButton', () => {
   it('wipes every password field on reopen', async () => {
-    render(<UpdatePasswordButton />);
+    render(<UpdatePasswordButton />, { wrapper: IntlWrapper });
 
     open('Update password');
     expect(screen.getByLabelText('Current password')).toHaveFocus();
@@ -87,7 +98,7 @@ describe('DeleteAccountButton', () => {
     within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete account' });
 
   it('clears the confirmation phrase on reopen', () => {
-    render(<DeleteAccountButton />);
+    render(<DeleteAccountButton />, { wrapper: IntlWrapper });
 
     open('Delete account');
     const confirmField = screen.getByLabelText(/below to confirm/);
@@ -107,7 +118,7 @@ describe('EditProfileButton', () => {
   const props = { displayName: 'Amina', email: 'a@test.dev', level: 'advanced' as const };
 
   it('restores the saved values on reopen', () => {
-    render(<EditProfileButton {...props} />);
+    render(<EditProfileButton {...props} />, { wrapper: IntlWrapper });
 
     open('Edit profile');
     expect(screen.getByLabelText('Display name')).toHaveFocus();
@@ -122,7 +133,7 @@ describe('EditProfileButton', () => {
   });
 
   it('prefills the latest props after the server refreshes them', () => {
-    const result = render(<EditProfileButton {...props} />);
+    const result = render(<EditProfileButton {...props} />, { wrapper: IntlWrapper });
 
     result.rerender(<EditProfileButton {...props} displayName="Layla" />);
     open('Edit profile');
@@ -132,7 +143,7 @@ describe('EditProfileButton', () => {
 
   it('sends only the changed fields', async () => {
     actions.updateProfileAction.mockResolvedValue(undefined);
-    render(<EditProfileButton {...props} />);
+    render(<EditProfileButton {...props} />, { wrapper: IntlWrapper });
 
     open('Edit profile');
     type('Display name', 'Layla');

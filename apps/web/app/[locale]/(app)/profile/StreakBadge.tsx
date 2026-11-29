@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useStoredValue } from '../../../hooks/useLocalStorageState';
 import { getRecentAttempts } from '../../../lib/storage';
 import { computeHistoryStats } from '../history/historyStats';
@@ -13,6 +14,7 @@ const readStreakDays = (): number => computeHistoryStats(getRecentAttempts()).st
 // paint to avoid hydration mismatches; once the effect runs and a
 // streak is found the badge appears.
 export function StreakBadge() {
+  const t = useTranslations('profile.header');
   const [days] = useStoredValue<number | null>(readStreakDays, null);
 
   if (days === null || days <= 0) return null;
@@ -20,7 +22,7 @@ export function StreakBadge() {
   return (
     <span className={badgeClass}>
       {/* Isolated, so it keeps its order in right-to-left text. */}
-      <bdi>{days}-day streak</bdi>
+      <bdi>{t('streak', { days })}</bdi>
     </span>
   );
 }

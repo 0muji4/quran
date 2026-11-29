@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { getCurrentSession } from '../../../lib/session';
 import { fetchCurrentUserProfile, getPreferencesAction } from '../../../actions';
 import { PageFrame } from '../../../components/PageFrame';
@@ -30,9 +31,10 @@ export default async function ProfilePage() {
   }
 
   // Parallel so the preferences read doesn't serialise behind the profile one.
-  const [profile, preferences] = await Promise.all([
+  const [profile, preferences, t] = await Promise.all([
     fetchCurrentUserProfile(),
-    getPreferencesAction()
+    getPreferencesAction(),
+    getTranslations('profile')
   ]);
   // If `/auth/me` failed (network blip, BFF down), fall back to the
   // JWT-derived session so the page still renders a usable identity
@@ -40,7 +42,7 @@ export default async function ProfilePage() {
   const view = profile ?? { ...session, createdAt: null, level: null, passwordChangedAt: null };
 
   return (
-    <PageFrame title="Profile">
+    <PageFrame title={t('title')}>
       <div className={layoutClass}>
         <ProfileHeader
           displayName={view.displayName}
