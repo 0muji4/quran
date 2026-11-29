@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useSurahName } from '../../../components/SurahNames';
 import { CheckIcon } from '../../../components/icons/ArrowRightIcon';
 import { css, cx } from '../../../../styled-system/css';
 import { appChip } from '../../../../styled-system/recipes';
@@ -18,6 +19,7 @@ interface Props {
 
 export function HistoryFilterChips({ options, selected, onSelect }: Props) {
   const t = useTranslations('history.filter');
+  const surahName = useSurahName();
   const selectedKey = filterKey(selected);
 
   return (
@@ -34,7 +36,7 @@ export function HistoryFilterChips({ options, selected, onSelect }: Props) {
             aria-pressed={active}
           >
             {active && <CheckIcon />}
-            {option.kind === 'all' ? t('all') : option.nameEn}
+            {option.kind === 'all' ? t('all') : surahName(option)}
           </button>
         );
       })}

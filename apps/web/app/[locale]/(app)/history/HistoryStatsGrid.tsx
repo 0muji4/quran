@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useSurahName } from '../../../components/SurahNames';
 import { CheckIcon } from '../../../components/icons/ArrowRightIcon';
 import { css, cx } from '../../../../styled-system/css';
 import { appCard } from '../../../../styled-system/recipes';
@@ -107,6 +108,7 @@ const SCOPES: HistoryScope[] = ['week', 'lifetime'];
 /** The range control and the four totals: attempts, average, best and streak. */
 export function HistoryStatsGrid({ stats, attemptCount, scope, onScopeChange }: Props) {
   const t = useTranslations('history.stats');
+  const surahName = useSurahName();
   const unknown = t('bestUnknown');
   const scopeLabels = { week: t('scopeWeek'), lifetime: t('scopeLifetime') };
 
@@ -146,7 +148,10 @@ export function HistoryStatsGrid({ stats, attemptCount, scope, onScopeChange }: 
           value={stats.bestScore === null ? unknown : String(Math.round(stats.bestScore))}
           unit={
             stats.bestSurah
-              ? t('bestSubtitle', { surah: stats.bestSurah, ayah: stats.bestAyah ?? 0 })
+              ? t('bestSubtitle', {
+                  surah: surahName({ id: stats.bestSurahId ?? '', nameEn: stats.bestSurah }),
+                  ayah: stats.bestAyah ?? 0
+                })
               : unknown
           }
         />

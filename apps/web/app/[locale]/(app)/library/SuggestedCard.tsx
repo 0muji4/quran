@@ -23,6 +23,7 @@ import {
   titleRowClass
 } from './libraryCard';
 import { SurahNameArabic } from './SurahNameArabic';
+import { useSurahName } from '../../../components/SurahNames';
 
 interface Props {
   surahs: SurahSummary[];
@@ -46,6 +47,7 @@ export function SuggestedCard({ surahs, suggestion = null }: Props) {
   const [last] = useLocalStorageState(getLastPracticed, null);
   const t = useTranslations('library.suggested');
   const tLibrary = useTranslations('library');
+  const surahName = useSurahName();
   const picked = useMemo(
     () => pickSuggestion(surahs, last, suggestion?.suggested.surahId),
     [surahs, last, suggestion?.suggested.surahId]
@@ -66,7 +68,7 @@ export function SuggestedCard({ surahs, suggestion = null }: Props) {
         <PlusIcon size={16} /> {t('badge')}
       </span>
       <div className={titleRowClass}>
-        <h2 className={titleClass}>{picked.nameEn}</h2>
+        <h2 className={titleClass}>{surahName(picked)}</h2>
         <SurahNameArabic name={picked.nameAr} />
       </div>
       <p className={bodyClass}>{t(blurbKey, { count: picked.ayahCount })}</p>

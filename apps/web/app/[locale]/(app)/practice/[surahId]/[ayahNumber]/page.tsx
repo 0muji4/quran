@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
+import { surahNameFor } from '../../../../../lib/surahNames';
 import { Link, redirect } from '../../../../../../i18n/navigation';
 import { fetchSurahAyahs, fetchSurahs } from '../../../../../actions';
 import type { AyahRecord, SurahSummary } from '../../../../../lib/types';
@@ -164,7 +165,7 @@ export default async function PracticePage({ params }: { params: Promise<RoutePa
           <span className={stepLabelClass}>{t('library')}</span>
         </Link>
         <div className={titleClass}>
-          <h1 className={headingClass}>{surah.nameEn}</h1>
+          <h1 className={headingClass}>{surahNameFor(surah, locale)}</h1>
           <p className={subtitleClass}>{position}</p>
         </div>
         <nav className={ayahNavClass} aria-label={t('ayahNavAriaLabel')}>
@@ -198,7 +199,13 @@ export default async function PracticePage({ params }: { params: Promise<RoutePa
       </div>
 
       <div className={bodyClass}>
-        <AyahDisplayCard ayah={selectedAyah} surahNameEn={surah.nameEn} />
+        <AyahDisplayCard
+          ayah={selectedAyah}
+          label={t('ayahCardAriaLabel', {
+            ayah: selectedAyah.ayahNumber,
+            surah: surahNameFor(surah, locale)
+          })}
+        />
         <div className={panelsClass}>
           <TeacherPanel surahId={Number(surah.id)} ayahNumber={selectedAyah.ayahNumber} />
           <RecorderPanel

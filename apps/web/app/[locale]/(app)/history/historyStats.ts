@@ -9,6 +9,7 @@ export interface HistoryStats {
   averageScore: number | null;
   bestScore: number | null;
   bestSurah: string | null;
+  bestSurahId: string | null;
   /** Ayah number of the best-scoring attempt, for the Best tile's "{surah} · {ayah}" subtitle. */
   bestAyah: number | null;
   streakDays: number;
@@ -43,21 +44,24 @@ export const computeHistoryStats = (attempts: Attempt[], now: Date = new Date())
       ? null
       : scoredAttempts.reduce((sum, a) => sum + a.score, 0) / scoredAttempts.length;
 
-  const best = scoredAttempts.reduce<{ score: number; surah: string; ayah: number } | null>(
-    (acc, a) => {
-      if (acc === null || a.score > acc.score) {
-        return { score: a.score, surah: a.surahNameEn, ayah: a.ayahNumber };
-      }
-      return acc;
-    },
-    null
-  );
+  const best = scoredAttempts.reduce<{
+    score: number;
+    surahId: string;
+    surah: string;
+    ayah: number;
+  } | null>((acc, a) => {
+    if (acc === null || a.score > acc.score) {
+      return { score: a.score, surahId: a.surahId, surah: a.surahNameEn, ayah: a.ayahNumber };
+    }
+    return acc;
+  }, null);
 
   return {
     thisWeekCount,
     averageScore,
     bestScore: best?.score ?? null,
     bestSurah: best?.surah ?? null,
+    bestSurahId: best?.surahId ?? null,
     bestAyah: best?.ayah ?? null,
     streakDays: computeStreak(attempts, now),
     longestStreak: computeLongestStreak(attempts)

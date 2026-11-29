@@ -4,7 +4,8 @@ import { appCard } from '../../../../styled-system/recipes';
 
 interface Props {
   ayah: AyahRecord;
-  surahNameEn: string;
+  /** Names the ayah and its surah for assistive technology. */
+  label: string;
 }
 
 const cardClass = cx(
@@ -58,9 +59,9 @@ const translationClass = css({ margin: '0', textStyle: 'bodyMedium', color: 'onS
 
 const arabicDigits = new Intl.NumberFormat('ar-EG', { useGrouping: false });
 
-export function AyahDisplayCard({ ayah, surahNameEn }: Props) {
+export function AyahDisplayCard({ ayah, label }: Props) {
   return (
-    <section className={cardClass} aria-label={`Ayah ${ayah.ayahNumber} of ${surahNameEn}`}>
+    <section className={cardClass} aria-label={label}>
       <span className={medallionClass} lang="ar" aria-hidden="true">
         {arabicDigits.format(ayah.ayahNumber)}
       </span>

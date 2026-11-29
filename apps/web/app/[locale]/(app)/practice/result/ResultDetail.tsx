@@ -1,4 +1,5 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { surahNameFor } from '../../../../lib/surahNames';
 import type { ScoringResult } from '@quran-project/shared-ts';
 import type { AyahRecord, SurahSummary } from '../../../../lib/types';
 import { css, cx } from '../../../../../styled-system/css';
@@ -67,7 +68,8 @@ export async function ResultDetail({
   durationMs,
   teacherAudioUrl
 }: Props) {
-  const t = await getTranslations('result');
+  const [t, locale] = await Promise.all([getTranslations('result'), getLocale()]);
+  const surahName = surahNameFor(surah, locale);
   const score = toScoreOutOf100(job.score ?? job.feedback?.overall);
   const verdict = verdictForScore(score);
   const feedback = job.feedback;
@@ -79,7 +81,7 @@ export async function ResultDetail({
   const userRecordingUrl = job.recordingUrl ?? null;
 
   return (
-    <ResultFrame surahId={surah.id} surahName={surah.nameEn} ayahNumber={ayah.ayahNumber}>
+    <ResultFrame surahId={surah.id} surahName={surahName} ayahNumber={ayah.ayahNumber}>
       <ResultViewedTracker surahId={surah.id} ayahNumber={ayah.ayahNumber} score={score} />
 
       <section className={heroClass} aria-label={t('heroAriaLabel')}>
@@ -105,7 +107,7 @@ export async function ResultDetail({
 
       <ActionRow
         surahId={surah.id}
-        surahName={surah.nameEn}
+        surahName={surahName}
         ayahNumber={ayah.ayahNumber}
         totalAyahs={totalAyahs}
       />

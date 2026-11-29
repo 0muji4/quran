@@ -157,7 +157,8 @@
       "next": "Next ayah",
       "library": "Library",
       "ayahOf": "Ayah {ayah} of {total}",
-      "ayahNavAriaLabel": "Ayahs"
+      "ayahNavAriaLabel": "Ayahs",
+      "ayahCardAriaLabel": "Ayah {ayah} of {surah}"
     },
     "recorder": {
       "headerIdleTitle": "Now you recite",

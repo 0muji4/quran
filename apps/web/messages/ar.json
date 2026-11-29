@@ -157,7 +157,8 @@
       "next": "الآية التالية",
       "library": "المكتبة",
       "ayahOf": "الآية {ayah, number, arab} من {total, number, arab}",
-      "ayahNavAriaLabel": "الآيات"
+      "ayahNavAriaLabel": "الآيات",
+      "ayahCardAriaLabel": "الآية {ayah, number, arab} من سورة {surah}"
     },
     "recorder": {
       "headerIdleTitle": "الآن دورك في التلاوة",

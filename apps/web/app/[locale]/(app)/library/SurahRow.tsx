@@ -8,6 +8,7 @@ import { BookmarkIcon } from '../../../components/icons/ArrowRightIcon';
 import { css } from '../../../../styled-system/css';
 import { appListItem } from '../../../../styled-system/recipes';
 import { SurahNameArabic } from './SurahNameArabic';
+import { useSurahName } from '../../../components/SurahNames';
 
 interface Props {
   surah: SurahSummary;
@@ -63,6 +64,7 @@ function Separator() {
 export function SurahRow({ surah, bestScore, isLastPracticed }: Props) {
   const t = useTranslations('library.surahRow');
   const tLibrary = useTranslations('library');
+  const surahName = useSurahName();
   const place = revelationPlaceOf(surah);
   return (
     <Link href={`/practice/${surah.id}/1`} className={appListItem()}>
@@ -71,7 +73,7 @@ export function SurahRow({ surah, bestScore, isLastPracticed }: Props) {
       </span>
       <span className={textClass}>
         <span className={nameClass}>
-          {surah.nameEn}
+          {surahName(surah)}
           {isLastPracticed && (
             <>
               <BookmarkIcon className={bookmarkClass} />

@@ -19,6 +19,7 @@ import {
   titleRowClass
 } from './libraryCard';
 import { SurahNameArabic } from './SurahNameArabic';
+import { useSurahName } from '../../../components/SurahNames';
 
 interface Props {
   surahs: SurahSummary[];
@@ -64,6 +65,7 @@ const trackClass = css({
 export function ContinueCard({ surahs }: Props) {
   const [last] = useLocalStorageState(getLastPracticed, null);
   const t = useTranslations('library.continue');
+  const surahName = useSurahName();
   const practicedAt = usePracticedAt();
 
   if (!last) {
@@ -96,7 +98,9 @@ export function ContinueCard({ surahs }: Props) {
         <BookmarkIcon size={16} /> {t('badge')}
       </span>
       <div className={titleRowClass}>
-        <h2 className={titleClass}>{surahNameEn}</h2>
+        <h2 className={titleClass}>
+          {surahName({ id: last.surahId, nameEn: surahNameEn, nameAr: surahNameAr })}
+        </h2>
         <SurahNameArabic name={surahNameAr} />
       </div>
       <p className={bodyClass}>
