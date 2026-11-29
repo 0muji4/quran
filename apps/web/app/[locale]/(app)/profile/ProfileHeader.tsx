@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from 'next-intl';
 import { EditProfileButton } from './EditProfileButton';
 import { StreakBadge } from './StreakBadge';
 import { badgeClass } from './badgeStyles';
@@ -60,30 +61,29 @@ const initialFor = (displayName: string | null, email: string): string => {
   return source.length > 0 ? source.charAt(0).toUpperCase() : '·';
 };
 
-const levelLabel = (level: string | null): string | null => {
-  if (level === 'beginner') return 'Beginner';
-  if (level === 'intermediate') return 'Intermediate';
-  if (level === 'advanced') return 'Advanced';
-  return null;
-};
+const LEVELS: readonly UserLevel[] = ['beginner', 'intermediate', 'advanced'];
 
-const joinedLabel = (iso: string | null): string | null => {
+const isLevel = (level: string | null): level is UserLevel => LEVELS.includes(level as UserLevel);
+
+// Month and year only: the exact day has no use here.
+const formatJoined = (iso: string | null, locale: string): string | null => {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  // "Joined March 2026". Month and year avoid exposing the exact day, which
-  // has no use here.
-  const formatter = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
-  return `Joined ${formatter.format(date)}`;
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date);
 };
 
 export function ProfileHeader({ displayName, email, level, createdAt }: Props) {
+  const t = useTranslations('profile.header');
+  const tLevel = useTranslations('auth.level');
+  const locale = useLocale();
   const initial = initialFor(displayName, email);
-  const levelText = levelLabel(level);
-  const joinedText = joinedLabel(createdAt);
+  const levelText = isLevel(level) ? tLevel(`${level}.label`) : null;
+  const joinedOn = formatJoined(createdAt, locale);
+  const joinedText = joinedOn ? t('joined', { date: joinedOn }) : null;
 
   return (
-    <section className={cardClass} aria-label="Your account">
+    <section className={cardClass} aria-label={t('ariaLabel')}>
       <div className={identityClass}>
         <div className={avatarClass} aria-hidden="true">
           {initial}

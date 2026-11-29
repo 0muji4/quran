@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition, type FormEvent } from 'react';
+import { useState, useTransition, type FormEvent, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '../../../../i18n/navigation';
 import { deleteAccountAction } from '../../../actions';
 import { clearLocalCache } from '../../../lib/storage';
@@ -24,11 +25,14 @@ const noticeClass = css({
 
 const CONFIRM_PHRASE = 'DELETE';
 
+const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
+
 // Type-to-confirm modal for account deletion per ADR-0024. The 30-day
 // grace window message lives inline so the user can't miss it — and
 // the same copy doubles as the reactivation promise (sign in again to
 // restore).
 export function DeleteAccountButton() {
+  const t = useTranslations('profile.delete');
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -47,7 +51,7 @@ export function DeleteAccountButton() {
     event.preventDefault();
     setError(null);
     if (confirmText !== CONFIRM_PHRASE) {
-      setError(`Type ${CONFIRM_PHRASE} to confirm.`);
+      setError(t('confirmRequired', { phrase: CONFIRM_PHRASE }));
       return;
     }
     startTransition(async () => {
@@ -61,7 +65,7 @@ export function DeleteAccountButton() {
         router.replace('/');
         router.refresh();
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to delete account');
+        setError(err instanceof Error ? err.message : t('failed'));
       }
     });
   };
@@ -69,31 +73,20 @@ export function DeleteAccountButton() {
   return (
     <>
       <button type="button" className={triggerClass} onClick={openDialog} aria-haspopup="dialog">
-        Delete account
+        {t('trigger')}
       </button>
       {open && (
-        <AppDialog title="Delete your account?" onClose={() => setOpen(false)}>
+        <AppDialog title={t('title')} onClose={() => setOpen(false)}>
           <form className={formClass} onSubmit={onSubmit} noValidate>
-            <p className={bodyClass}>
-              Your account will be scheduled for deletion. All practice attempts, best scores, and
-              streak history will be removed from Tilawah.
-            </p>
+            <p className={bodyClass}>{t('body')}</p>
 
-            <p className={noticeClass}>
-              You have <strong>30 days</strong> to change your mind. Sign in again with this email
-              and password before then and your account — and everything in it — comes back exactly
-              as it was.
-            </p>
+            <p className={noticeClass}>{t.rich('notice', { strong })}</p>
 
             {error && <ErrorPanel>{error}</ErrorPanel>}
 
             <TextField
               id="delete-confirm"
-              label={
-                <>
-                  Type <strong>{CONFIRM_PHRASE}</strong> below to confirm.
-                </>
-              }
+              label={t.rich('confirmLabel', { strong, phrase: CONFIRM_PHRASE })}
               type="text"
               autoComplete="off"
               autoCapitalize="characters"
@@ -110,14 +103,14 @@ export function DeleteAccountButton() {
                 onClick={() => setOpen(false)}
                 disabled={pending}
               >
-                Keep my account
+                {t('keep')}
               </button>
               <button
                 type="submit"
                 className={appButton({ variant: 'error' })}
                 disabled={!canConfirm}
               >
-                {pending ? 'Deleting…' : 'Delete account'}
+                {pending ? t('submitting') : t('submit')}
               </button>
             </div>
           </form>

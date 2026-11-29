@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import { updatePasswordAction } from '../../../actions';
 import { AppDialog } from '../../../components/AppDialog';
 import { TextField } from '../../../components/AppField';
@@ -21,6 +22,8 @@ const triggerClass = cx(
 // re-verifies the current password server-side; the client checks
 // here are UX guards, not security boundaries).
 export function UpdatePasswordButton() {
+  const t = useTranslations('profile.password');
+  const tDialog = useTranslations('profile.dialog');
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -43,19 +46,19 @@ export function UpdatePasswordButton() {
     setError(null);
 
     if (current.length === 0) {
-      setError('Enter your current password.');
+      setError(t('currentRequired'));
       return;
     }
     if (next.length < 8) {
-      setError('New password must be at least 8 characters.');
+      setError(t('tooShort'));
       return;
     }
     if (next !== confirm) {
-      setError('New password and confirmation do not match.');
+      setError(t('mismatch'));
       return;
     }
     if (next === current) {
-      setError('New password must be different from the current one.');
+      setError(t('same'));
       return;
     }
 
@@ -64,7 +67,7 @@ export function UpdatePasswordButton() {
         await updatePasswordAction({ currentPassword: current, newPassword: next });
         setOpen(false);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to update password');
+        setError(err instanceof Error ? err.message : t('failed'));
       }
     });
   };
@@ -76,18 +79,18 @@ export function UpdatePasswordButton() {
         className={triggerClass}
         onClick={openDialog}
         aria-haspopup="dialog"
-        aria-label="Update password"
+        aria-label={t('triggerAriaLabel')}
       >
-        Update
+        {t('trigger')}
       </button>
       {open && (
-        <AppDialog title="Update password" onClose={() => setOpen(false)}>
+        <AppDialog title={t('title')} onClose={() => setOpen(false)}>
           <form className={formClass} onSubmit={onSubmit} noValidate>
             {error && <ErrorPanel>{error}</ErrorPanel>}
 
             <TextField
               id="pw-current"
-              label="Current password"
+              label={t('currentLabel')}
               type="password"
               autoComplete="current-password"
               value={current}
@@ -98,8 +101,8 @@ export function UpdatePasswordButton() {
 
             <TextField
               id="pw-new"
-              label="New password"
-              helper="Use 8+ characters with a mix of letters and numbers."
+              label={t('newLabel')}
+              helper={t('newHelper')}
               type="password"
               autoComplete="new-password"
               minLength={8}
@@ -111,7 +114,7 @@ export function UpdatePasswordButton() {
 
             <TextField
               id="pw-confirm"
-              label="Confirm new password"
+              label={t('confirmLabel')}
               type="password"
               autoComplete="new-password"
               value={confirm}
@@ -127,10 +130,10 @@ export function UpdatePasswordButton() {
                 onClick={() => setOpen(false)}
                 disabled={pending}
               >
-                Cancel
+                {tDialog('cancel')}
               </button>
               <button type="submit" className={appButton({ variant: 'filled' })} disabled={pending}>
-                {pending ? 'Updating…' : 'Update password'}
+                {pending ? t('submitting') : t('submit')}
               </button>
             </div>
           </form>
