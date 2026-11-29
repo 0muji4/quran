@@ -51,6 +51,12 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
      */
     data object GoogleLinkRequired : AppError(message = "google account link required")
 
+    /**
+     * BFF 429 on sign-up, sign-in or a credential change — too many attempts
+     * from this address or account. The limit lifts within the hour.
+     */
+    data object TooManyRequests : AppError(message = "too many requests")
+
     /** BFF returned 400 — request body failed Zod validation. */
     data class ValidationFailed(val reason: String) :
         AppError(message = "validation failed: $reason")
@@ -66,7 +72,8 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
             is Network, is BackendUnavailable, ScoringTimeout -> true
             AudioPermissionDenied, is AudioRecordingFailed, is AudioPlaybackFailed,
             is ReferenceUnavailable, ScoringLimitReached, StorageUnavailable,
-            InvalidCredentials, EmailInUse, GoogleLinkRequired, is ValidationFailed -> false
+            InvalidCredentials, EmailInUse, GoogleLinkRequired, TooManyRequests,
+            is ValidationFailed -> false
         }
 
     /**
@@ -88,6 +95,7 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
             InvalidCredentials -> "invalid_credentials"
             EmailInUse -> "email_in_use"
             GoogleLinkRequired -> "google_link_required"
+            TooManyRequests -> "too_many_requests"
             is ValidationFailed -> "validation_failed"
         }
 
@@ -111,6 +119,7 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
             InvalidCredentials -> R.string.error_invalid_credentials_title
             EmailInUse -> R.string.error_email_in_use_title
             GoogleLinkRequired -> R.string.error_google_link_required_title
+            TooManyRequests -> R.string.error_too_many_requests_title
             is ValidationFailed -> R.string.error_validation_failed_title
         }
 
@@ -129,6 +138,7 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
             InvalidCredentials -> R.string.error_invalid_credentials_recovery
             EmailInUse -> R.string.error_email_in_use_recovery
             GoogleLinkRequired -> R.string.error_google_link_required_recovery
+            TooManyRequests -> R.string.error_too_many_requests_recovery
             is ValidationFailed -> R.string.error_validation_failed_recovery
         }
 }

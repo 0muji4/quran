@@ -190,6 +190,7 @@ class OkHttpAuthApi(
                         400 -> throw AppError.ValidationFailed(parseErrorMessage(payload) ?: "invalid input")
                         401 -> throw AppError.InvalidCredentials
                         409 -> throw conflict
+                        429 -> throw AppError.TooManyRequests
                         in 500..599 -> throw AppError.BackendUnavailable(operation)
                         else -> throw AppError.BackendUnavailable(operation)
                     }

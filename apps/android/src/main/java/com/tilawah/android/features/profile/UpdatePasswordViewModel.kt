@@ -108,6 +108,7 @@ class UpdatePasswordViewModel(
         // the wrong-current-password case.
         AppError.InvalidCredentials -> "Current password is incorrect."
         is AppError.ValidationFailed -> "Please check the form and try again."
+        AppError.TooManyRequests -> "Too many attempts. Wait a while and try again."
         is AppError.Network -> "Network error. Check your connection and try again."
         else -> FALLBACK_MESSAGE
     }

@@ -83,6 +83,18 @@ class OkHttpAuthApiTest {
     }
 
     @Test
+    fun `signIn 429 surfaces TooManyRequests`() = runTest {
+        server.enqueue(
+            MockResponse().setResponseCode(429)
+                .setBody("""{"error":"too many requests","code":"too_many_requests"}"""),
+        )
+
+        assertThrows(AppError.TooManyRequests::class.java) {
+            kotlinx.coroutines.runBlocking { api.signIn("noor@example.com", "nope") }
+        }
+    }
+
+    @Test
     fun `signUp 409 surfaces EmailInUse`() = runTest {
         server.enqueue(MockResponse().setResponseCode(409).setBody("""{"error":"email in use"}"""))
 
