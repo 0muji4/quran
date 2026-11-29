@@ -34,19 +34,6 @@ type StartScoringJobParams struct {
 	ReferenceAudioKey string
 }
 
-// ScoringJob is the persisted view of a scoring job. Segments and Evaluation
-// are raw JSON columns.
-type ScoringJob struct {
-	SessionID  string
-	UploadKey  string
-	Status     string
-	Score      *float64
-	Verdict    *string
-	Segments   json.RawMessage
-	Evaluation json.RawMessage
-	CreatedAt  time.Time
-}
-
 // ScoringJobRepository persists the lifecycle of recitation scoring jobs.
 type ScoringJobRepository interface {
 	// Start upserts the job in RUNNING state and returns its created_at.
@@ -56,5 +43,5 @@ type ScoringJobRepository interface {
 	// MarkFailed marks the job FAILED.
 	MarkFailed(ctx context.Context, sessionID string) error
 	// Get returns the job or domain.ErrScoringJobNotFound.
-	Get(ctx context.Context, sessionID string) (ScoringJob, error)
+	Get(ctx context.Context, sessionID string) (domain.ScoringJob, error)
 }

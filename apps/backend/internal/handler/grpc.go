@@ -19,7 +19,6 @@ import (
 
 	"quran-project/apps/backend/internal/domain"
 	quranpb "quran-project/apps/backend/internal/gen/quran/v1"
-	"quran-project/apps/backend/internal/repo"
 	"quran-project/apps/backend/internal/scoring"
 	"quran-project/apps/backend/internal/service"
 	"quran-project/apps/backend/internal/storage"
@@ -174,10 +173,10 @@ func (s scoringServer) CreateScoringJob(ctx context.Context, req *quranpb.Create
 		return nil, internalError(ctx, "failed to encode evaluation", err)
 	}
 
-	job, err := toProtoScoringJob(repo.ScoringJob{
+	job, err := toProtoScoringJob(domain.ScoringJob{
 		SessionID:  result.SessionID,
 		UploadKey:  result.UploadKey,
-		Status:     "COMPLETED",
+		Status:     domain.ScoringStatusCompleted,
 		Score:      &result.Score,
 		Evaluation: evaluation,
 		CreatedAt:  result.CreatedAt,
@@ -288,8 +287,16 @@ func toProtoAyah(a domain.Ayah) (*quranpb.Ayah, error) {
 	}, nil
 }
 
-func toProtoScoringJob(j repo.ScoringJob) (*quranpb.ScoringJob, error) {
-	jobStatus, ok := quranpb.ScoringStatus_value["SCORING_STATUS_"+j.Status]
+// protoScoringStatus maps each domain status to its wire value.
+var protoScoringStatus = map[domain.ScoringStatus]quranpb.ScoringStatus{
+	domain.ScoringStatusQueued:    quranpb.ScoringStatus_SCORING_STATUS_QUEUED,
+	domain.ScoringStatusRunning:   quranpb.ScoringStatus_SCORING_STATUS_RUNNING,
+	domain.ScoringStatusCompleted: quranpb.ScoringStatus_SCORING_STATUS_COMPLETED,
+	domain.ScoringStatusFailed:    quranpb.ScoringStatus_SCORING_STATUS_FAILED,
+}
+
+func toProtoScoringJob(j domain.ScoringJob) (*quranpb.ScoringJob, error) {
+	jobStatus, ok := protoScoringStatus[j.Status]
 	if !ok {
 		return nil, fmt.Errorf("unknown scoring status %q", j.Status)
 	}
@@ -312,7 +319,7 @@ func toProtoScoringJob(j repo.ScoringJob) (*quranpb.ScoringJob, error) {
 	return &quranpb.ScoringJob{
 		SessionId:  j.SessionID,
 		UploadKey:  j.UploadKey,
-		Status:     quranpb.ScoringStatus(jobStatus),
+		Status:     jobStatus,
 		Score:      j.Score,
 		Segments:   segments,
 		Verdict:    j.Verdict,

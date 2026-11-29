@@ -73,7 +73,7 @@ func TestPostgresRepository_ScoringJobLifecycle(t *testing.T) {
 
 		job, err := repository.Get(ctx, "sess-1")
 		require.NoError(t, err)
-		require.Equal(t, "RUNNING", job.Status)
+		require.Equal(t, domain.ScoringStatusRunning, job.Status)
 		require.Equal(t, "uploads/sess-1.opus", job.UploadKey)
 		require.Nil(t, job.Score)
 		require.Empty(t, job.Evaluation)
@@ -105,7 +105,7 @@ func TestPostgresRepository_ScoringJobLifecycle(t *testing.T) {
 
 		job, err := repository.Get(ctx, "sess-1")
 		require.NoError(t, err)
-		require.Equal(t, "COMPLETED", job.Status)
+		require.Equal(t, domain.ScoringStatusCompleted, job.Status)
 		require.NotNil(t, job.Score)
 		require.InDelta(t, 0.85, *job.Score, 1e-9)
 		require.JSONEq(t, string(eval), string(job.Evaluation))
@@ -140,7 +140,7 @@ func TestPostgresRepository_ScoringJobLifecycle(t *testing.T) {
 
 		job, err := repository.Get(ctx, "sess-1")
 		require.NoError(t, err)
-		require.Equal(t, "FAILED", job.Status)
+		require.Equal(t, domain.ScoringStatusFailed, job.Status)
 	})
 
 	t.Run("Get returns ErrScoringJobNotFound for unknown session", func(t *testing.T) {

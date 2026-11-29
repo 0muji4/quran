@@ -23,7 +23,7 @@ type fakeScoringRepo struct {
 	startFn    func(ctx context.Context, p repo.StartScoringJobParams) (time.Time, error)
 	completeFn func(ctx context.Context, sessionID string, score float64, evaluation json.RawMessage) error
 	markFn     func(ctx context.Context, sessionID string) error
-	getFn      func(ctx context.Context, sessionID string) (repo.ScoringJob, error)
+	getFn      func(ctx context.Context, sessionID string) (domain.ScoringJob, error)
 }
 
 func (f fakeScoringRepo) Start(ctx context.Context, p repo.StartScoringJobParams) (time.Time, error) {
@@ -38,7 +38,7 @@ func (f fakeScoringRepo) MarkFailed(ctx context.Context, sessionID string) error
 	return f.markFn(ctx, sessionID)
 }
 
-func (f fakeScoringRepo) Get(ctx context.Context, sessionID string) (repo.ScoringJob, error) {
+func (f fakeScoringRepo) Get(ctx context.Context, sessionID string) (domain.ScoringJob, error) {
 	return f.getFn(ctx, sessionID)
 }
 
@@ -85,8 +85,8 @@ func TestRESTHandleGetScoringJob(t *testing.T) {
 	score := 0.88
 	eval := json.RawMessage(`{"accuracy":0.9,"fluency":0.8,"completeness":0.95,"wer":0.1,"transcript":"x"}`)
 	jobs := scoring.NewJobService(fakeAyahLookup{}, fakeScoringRepo{
-		getFn: func(_ context.Context, sessionID string) (repo.ScoringJob, error) {
-			return repo.ScoringJob{
+		getFn: func(_ context.Context, sessionID string) (domain.ScoringJob, error) {
+			return domain.ScoringJob{
 				SessionID:  sessionID,
 				UploadKey:  "uploads/rec.opus",
 				Status:     "COMPLETED",
@@ -104,7 +104,7 @@ func TestRESTHandleGetScoringJob(t *testing.T) {
 	var body scoringJobResponse
 	require.NoError(t, json.NewDecoder(recorder.Body).Decode(&body))
 	require.Equal(t, "sess-1", body.JobID)
-	require.Equal(t, "COMPLETED", body.Status)
+	require.Equal(t, domain.ScoringStatusCompleted, body.Status)
 	require.NotNil(t, body.Score)
 	require.InDelta(t, 0.88, *body.Score, 1e-9)
 	require.JSONEq(t, string(eval), string(body.Evaluation))
@@ -114,8 +114,8 @@ func TestRESTHandleGetScoringJob(t *testing.T) {
 
 func TestRESTHandleGetScoringJobNotFound(t *testing.T) {
 	jobs := scoring.NewJobService(fakeAyahLookup{}, fakeScoringRepo{
-		getFn: func(_ context.Context, _ string) (repo.ScoringJob, error) {
-			return repo.ScoringJob{}, domain.ErrScoringJobNotFound
+		getFn: func(_ context.Context, _ string) (domain.ScoringJob, error) {
+			return domain.ScoringJob{}, domain.ErrScoringJobNotFound
 		},
 	}, nil)
 
