@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../../hooks/useNumbers';
 import { useStoredValue } from '../../../../hooks/useLocalStorageState';
 import { getAttemptsForToday, getBestScore } from '../../../../lib/storage';
 import { css } from '../../../../../styled-system/css';
@@ -11,13 +12,8 @@ interface Props {
   durationMs?: number | null;
 }
 
-const formatDuration = (ms: number | null | undefined): string => {
-  if (typeof ms !== 'number' || !Number.isFinite(ms) || ms <= 0) return '—';
-  const totalSec = Math.round(ms / 1000);
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `${m}:${s.toString().padStart(2, '0')}`;
-};
+const hasDuration = (ms: number | null | undefined): ms is number =>
+  typeof ms === 'number' && Number.isFinite(ms) && ms > 0;
 
 const EMPTY_STATS: { personalBest: number | null; attemptsToday: number } = {
   personalBest: null,
@@ -53,20 +49,25 @@ export function SideStats({ surahId, ayahNumber, durationMs }: Props) {
     `${surahId}:${ayahNumber}`
   );
   const t = useTranslations('result.sideStats');
+  const numbers = useNumbers();
 
   return (
     <dl className={listClass}>
       <div className={statClass}>
         <dt className={labelClass}>{t('personalBest')}</dt>
-        <dd className={valueClass}>{personalBest ?? '—'}</dd>
+        <dd className={valueClass}>
+          {personalBest === null ? '—' : numbers.integer(personalBest)}
+        </dd>
       </div>
       <div className={statClass}>
         <dt className={labelClass}>{t('attemptsToday')}</dt>
-        <dd className={valueClass}>{attemptsToday}</dd>
+        <dd className={valueClass}>{numbers.integer(attemptsToday)}</dd>
       </div>
       <div className={statClass}>
         <dt className={labelClass}>{t('duration')}</dt>
-        <dd className={valueClass}>{formatDuration(durationMs)}</dd>
+        <dd className={valueClass}>
+          {hasDuration(durationMs) ? numbers.duration(Math.round(durationMs / 1000)) : '—'}
+        </dd>
       </div>
     </dl>
   );

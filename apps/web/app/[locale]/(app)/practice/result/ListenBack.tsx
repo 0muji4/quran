@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../../hooks/useNumbers';
 import { PauseIcon, PlayIcon } from '../../../../components/icons/MediaIcons';
 import { css, cx } from '../../../../../styled-system/css';
 import { appButton, appCard, appIconButton } from '../../../../../styled-system/recipes';
@@ -118,12 +119,6 @@ export function ListenBack({ teacherUrl, userRecordingUrl, teacherLabel }: Props
   );
 }
 
-const formatTime = (seconds: number): string => {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-  const total = Math.floor(seconds);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
-};
-
 // The length of the audio in seconds, or null until its metadata loads. The
 // server-rendered element can load its metadata before hydration attaches any
 // listener, so the length is read from the element, not taken from the event.
@@ -160,6 +155,7 @@ function ListenBackRow({
   fallback: string;
 }) {
   const t = useTranslations('result.listenBack');
+  const numbers = useNumbers();
   const [playing, setPlaying] = useState(false);
   const duration = useDuration(audioRef);
 
@@ -186,7 +182,7 @@ function ListenBackRow({
       </div>
       {/* The duration appears once the audio's metadata loads. */}
       <span className={subtleClass} data-testid="listen-back-duration">
-        {duration === null ? '–:--' : formatTime(duration)}
+        {duration === null ? '–:--' : numbers.duration(Number.isFinite(duration) ? duration : 0)}
       </span>
       <audio
         ref={audioRef}

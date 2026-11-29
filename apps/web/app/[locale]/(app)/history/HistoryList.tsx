@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { numberFormats, numberingSystemFor } from '../../../lib/numbers';
 import { fetchScoringJob } from '../../../actions';
 import { useStoredValue } from '../../../hooks/useLocalStorageState';
 import { getRecentAttempts, type Attempt } from '../../../lib/storage';
@@ -92,6 +93,7 @@ const formatRowMeta = (
 ): string => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
+  const numberingSystem = numberingSystemFor(locale);
   const today = startOfDay(new Date());
   const day = startOfDay(d);
   const dayLabel =
@@ -99,16 +101,20 @@ const formatRowMeta = (
       ? labels.today
       : day === today - 86_400_000
         ? labels.yesterday
-        : new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(d);
+        : new Intl.DateTimeFormat(locale, {
+            month: 'short',
+            day: 'numeric',
+            numberingSystem
+          }).format(d);
   const time = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false
+    hour12: false,
+    numberingSystem
   }).format(d);
   let meta = `${dayLabel} · ${time}`;
   if (durationMs && durationMs > 0) {
-    const total = Math.round(durationMs / 1000);
-    meta += ` · ${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+    meta += ` · ${numberFormats(locale).duration(Math.round(durationMs / 1000))}`;
   }
   return meta;
 };

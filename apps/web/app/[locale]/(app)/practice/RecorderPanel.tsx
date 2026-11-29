@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useNumbers } from '../../../hooks/useNumbers';
 import { useRouter } from '../../../../i18n/navigation';
 import { useStoredValue } from '../../../hooks/useLocalStorageState';
 import { useRecorder } from '../../../hooks/useRecorder';
@@ -32,13 +33,6 @@ interface Props {
   ayah: AyahRecord;
 }
 
-const formatElapsed = (ms: number): string => {
-  const total = Math.floor(ms / 1000);
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${s.toString().padStart(2, '0')}`;
-};
-
 type DeviceErrorKey = 'unsupported' | 'denied' | 'failed';
 
 // Soft threshold for the scoring/uploading wait. The poll itself does not
@@ -67,6 +61,7 @@ export function RecorderPanel({ surah, ayah }: Props) {
   const t = useTranslations('practice.recorder');
   const liveStatusT = useTranslations('practice.recorder.liveStatus');
   const scoringErrorT = useTranslations('practice.scoringError');
+  const numbers = useNumbers();
   const practicedAt = usePracticedAt();
   // The footer ("Last attempt: N / 100") reflects the most recent
   // completed scoring for this ayah, refreshed on mount and after each
@@ -288,7 +283,7 @@ export function RecorderPanel({ surah, ayah }: Props) {
         {isRecording && (
           <span className={timerClass} data-testid="recording-timer">
             <span className={timerDotClass} aria-hidden="true" />
-            {formatElapsed(recorder.elapsedMs)}
+            {numbers.duration(recorder.elapsedMs / 1000)}
           </span>
         )}
       </div>
