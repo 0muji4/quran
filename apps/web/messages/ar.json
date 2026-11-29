@@ -1,478 +1,483 @@
 {
   "meta": {
-    "title": "Tilawah · Recitation Practice",
-    "description": "Listen to a teacher recite, then practice your own tilawah and get scored against the reference.",
-    "signIn": "Sign in · Tilawah",
-    "signUp": "Sign up · Tilawah"
+    "title": "تلاوة · التدرّب على التلاوة",
+    "description": "استمع إلى تلاوة المعلّم، ثم تدرّب على تلاوتك واحصل على تقييم مقارنةً بالتلاوة المرجعية.",
+    "signIn": "تسجيل الدخول · تلاوة",
+    "signUp": "إنشاء حساب · تلاوة"
   },
   "auth": {
     "signin": {
-      "title": "Sign in",
-      "lede": "Welcome back. Your attempts and progress are saved on every device you sign in to.",
-      "submit": "Sign in",
-      "submitPending": "Signing in…",
-      "footerPrompt": "New to Tilawah?",
-      "footerAction": "Create an account"
+      "title": "تسجيل الدخول",
+      "lede": "مرحبًا بعودتك. تُحفظ محاولاتك وتقدّمك على كل جهاز تسجّل الدخول منه.",
+      "submit": "تسجيل الدخول",
+      "submitPending": "جارٍ تسجيل الدخول…",
+      "footerPrompt": "جديد على تلاوة؟",
+      "footerAction": "أنشئ حسابًا"
+    },
+    "welcomeBack": {
+      "title": "مرحبًا بعودتك",
+      "body": "تمت استعادة حسابك. كل شيء كما تركته تمامًا.",
+      "dismiss": "إغلاق"
     },
     "signup": {
-      "title": "Create account",
-      "lede": "Practise daily, track every attempt, and watch your recitation grow.",
-      "submit": "Create account",
-      "submitPending": "Creating account…",
-      "footerPrompt": "Already have an account?",
-      "footerAction": "Sign in"
+      "title": "إنشاء حساب",
+      "lede": "تدرّب يوميًا، وتابع كل محاولة، وشاهد تلاوتك تتحسّن.",
+      "submit": "إنشاء حساب",
+      "submitPending": "جارٍ إنشاء الحساب…",
+      "footerPrompt": "لديك حساب بالفعل؟",
+      "footerAction": "تسجيل الدخول"
     },
     "field": {
-      "email": "Email",
-      "password": "Password",
-      "name": "Display name",
-      "nameHelper": "Optional. How your name appears across the app."
+      "email": "البريد الإلكتروني",
+      "password": "كلمة المرور",
+      "name": "الاسم المعروض",
+      "nameHelper": "اختياري. هكذا يظهر اسمك في التطبيق."
     },
     "password": {
-      "show": "Show password",
-      "helper": "At least 8 characters.",
-      "tooShort": "Password must be at least 8 characters."
+      "show": "إظهار كلمة المرور",
+      "helper": "٨ أحرف على الأقل.",
+      "tooShort": "يجب ألا تقل كلمة المرور عن ٨ أحرف."
     },
     "divider": {
-      "or": "or"
+      "or": "أو"
     },
     "social": {
-      "google": "Continue with Google",
-      "apple": "Continue with Apple",
-      "comingSoonSuffix": "— coming soon"
+      "google": "المتابعة باستخدام Google",
+      "apple": "المتابعة باستخدام Apple",
+      "comingSoonSuffix": "— قريبًا"
     },
     "level": {
-      "legend": "Your level",
-      "helper": "You can change this later in your profile.",
+      "legend": "مستواك",
+      "helper": "يمكنك تغييره لاحقًا من ملفك الشخصي.",
       "beginner": {
-        "label": "Beginner",
-        "description": "Learning Arabic"
+        "label": "مبتدئ",
+        "description": "أتعلّم العربية"
       },
       "intermediate": {
-        "label": "Intermediate",
-        "description": "Working on tajweed"
+        "label": "متوسط",
+        "description": "أتدرّب على التجويد"
       },
       "advanced": {
-        "label": "Advanced",
-        "description": "Polishing recitation"
+        "label": "متقدّم",
+        "description": "أُتقن التلاوة"
       }
     },
     "terms": {
-      "label": "I agree to the <tosLink>Terms of Service</tosLink> and <privacyLink>Privacy Policy</privacyLink>.",
-      "error": "Accept the Terms of Service and Privacy Policy to continue."
+      "label": "أوافق على <tosLink>شروط الخدمة</tosLink> و<privacyLink>سياسة الخصوصية</privacyLink>.",
+      "error": "وافق على شروط الخدمة وسياسة الخصوصية للمتابعة."
     },
     "error": {
-      "unknown": "Something went wrong",
-      "invalid_credentials": "Invalid email or password.",
-      "email_in_use": "An account with this email already exists.",
-      "pending_deletion": "This account is scheduled for deletion. Sign in to restore it.",
-      "google_link_required": "This email is already registered. Sign in with your password to link Google.",
-      "google_unavailable": "Google sign-in is currently unavailable. Please use your email and password."
+      "unknown": "حدث خطأ ما",
+      "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "email_in_use": "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
+      "pending_deletion": "هذا الحساب مجدول للحذف. سجّل الدخول لاستعادته.",
+      "google_link_required": "هذا البريد الإلكتروني مسجّل بالفعل. سجّل الدخول بكلمة المرور لربط حساب Google.",
+      "google_unavailable": "تسجيل الدخول عبر Google غير متاح حاليًا. يُرجى استخدام البريد الإلكتروني وكلمة المرور."
     },
     "ayah": {
-      "translation": "“And recite the Qur’an with measured recitation.”",
-      "citation": "Al-Muzzammil · 73:4"
+      "translation": "",
+      "citation": "المزّمّل · ٧٣:٤"
     },
-    "forgotPassword": "Forgot password?",
-    "comingSoon": "Coming soon"
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "comingSoon": "قريبًا"
   },
   "nav": {
     "tab": {
-      "library": "Library",
-      "practice": "Practice",
-      "history": "History",
-      "profile": "Profile"
+      "library": "المكتبة",
+      "practice": "التدريب",
+      "history": "السجل",
+      "profile": "الملف الشخصي"
     },
-    "skipToContent": "Skip to main content",
-    "primaryNavAriaLabel": "Primary",
+    "skipToContent": "انتقل إلى المحتوى الرئيسي",
+    "primaryNavAriaLabel": "التنقل الرئيسي",
     "otherLanguage": "English"
   },
   "library": {
-    "title": "Library",
-    "searchPlaceholder": "Search by surah name or number…",
-    "searchAriaLabel": "Search surahs",
-    "searchClearAriaLabel": "Clear search",
-    "filterAriaLabel": "Filter surahs",
+    "title": "المكتبة",
+    "searchPlaceholder": "ابحث باسم السورة أو رقمها…",
+    "searchAriaLabel": "البحث في السور",
+    "searchClearAriaLabel": "مسح البحث",
+    "filterAriaLabel": "تصفية السور",
     "filter": {
-      "all": "All {count}",
-      "mecca": "Mecca",
-      "medina": "Medina",
-      "short": "Short"
+      "all": "الكل {count, number, arab}",
+      "mecca": "مكية",
+      "medina": "مدنية",
+      "short": "قصيرة"
     },
     "continue": {
-      "badge": "Continue",
-      "badgeGetStarted": "Get started",
-      "emptyTitle": "Begin your tilawah",
-      "emptyDescription": "Pick any surah from the library below to record your first ayah.",
-      "emptyCta": "Start practice",
-      "progress": "Ayah {ayah} of {total} · last practiced {date}",
-      "resume": "Resume ayah {ayah}",
-      "startOver": "Start over"
+      "badge": "متابعة",
+      "badgeGetStarted": "ابدأ",
+      "emptyTitle": "ابدأ تلاوتك",
+      "emptyDescription": "اختر أي سورة من المكتبة أدناه لتسجّل أول آية.",
+      "emptyCta": "ابدأ التدريب",
+      "progress": "الآية {ayah, number, arab} من {total, number, arab} · آخر تدريب {date}",
+      "resume": "تابع من الآية {ayah, number, arab}",
+      "startOver": "ابدأ من جديد"
     },
     "suggested": {
-      "badge": "Suggested for you",
-      "begin": "Begin",
-      "blurbShort": "Short surah · {count} ayahs. A great warm-up before longer practice.",
-      "blurbMedium": "{count} ayahs · perfect for a focused practice session.",
-      "blurbLong": "{count} ayahs · build endurance with regular reading."
+      "badge": "مقترحة لك",
+      "begin": "ابدأ",
+      "blurbShort": "سورة قصيرة · {count, plural, zero {لا آيات} one {آية واحدة} two {آيتان} few {{count, number, arab} آيات} many {{count, number, arab} آية} other {{count, number, arab} آية}}. تمهيد رائع قبل تدريب أطول.",
+      "blurbMedium": "{count, plural, zero {لا آيات} one {آية واحدة} two {آيتان} few {{count, number, arab} آيات} many {{count, number, arab} آية} other {{count, number, arab} آية}} · مناسبة لجلسة تدريب مركّزة.",
+      "blurbLong": "{count, plural, zero {لا آيات} one {آية واحدة} two {آيتان} few {{count, number, arab} آيات} many {{count, number, arab} آية} other {{count, number, arab} آية}} · ابنِ قدرتك على التحمّل بالقراءة المنتظمة."
     },
     "surahRow": {
-      "ayahs": "{count} ayahs",
-      "bestScore": "best {score}",
-      "lastPracticed": "where you left off"
+      "ayahs": "{count, plural, zero {لا آيات} one {آية واحدة} two {آيتان} few {{count, number, arab} آيات} many {{count, number, arab} آية} other {{count, number, arab} آية}}",
+      "bestScore": "الأفضل {score, number, arab}",
+      "lastPracticed": "حيث توقفت"
     },
     "empty": {
-      "title": "No surahs match",
-      "body": "Try another name or clear the filter."
+      "title": "لا توجد سور مطابقة",
+      "body": "جرّب اسمًا آخر أو امسح عامل التصفية."
     },
     "error": {
-      "title": "Couldn't load the surah list",
-      "recovery": "Check your connection and try again. If the problem persists, the service may be temporarily unavailable.",
-      "retry": "Retry",
-      "retrying": "Retrying…"
+      "title": "تعذّر تحميل قائمة السور",
+      "recovery": "تحقّق من اتصالك وحاول مرة أخرى. إذا استمرت المشكلة، فقد تكون الخدمة غير متاحة مؤقتًا.",
+      "retry": "إعادة المحاولة",
+      "retrying": "جارٍ إعادة المحاولة…"
     },
     "completion": {
-      "title": "{surahName} completed",
-      "body": "Beautifully done — pick another surah whenever you're ready.",
-      "dismiss": "Dismiss"
+      "title": "اكتملت سورة {surahName}",
+      "body": "أحسنت — اختر سورة أخرى متى كنت مستعدًا.",
+      "dismiss": "إغلاق"
     },
     "revelation": {
-      "mecca": "Mecca",
-      "medina": "Medina"
+      "mecca": "مكية",
+      "medina": "مدنية"
     },
     "difficulty": {
-      "easy": "Easy",
-      "medium": "Medium",
-      "hard": "Hard"
+      "easy": "سهلة",
+      "medium": "متوسطة",
+      "hard": "صعبة"
     }
   },
   "practice": {
     "page": {
-      "prev": "Previous ayah",
-      "next": "Next ayah",
-      "library": "Library",
-      "ayahOf": "Ayah {ayah} of {total}",
-      "ayahNavAriaLabel": "Ayahs"
+      "prev": "الآية السابقة",
+      "next": "الآية التالية",
+      "library": "المكتبة",
+      "ayahOf": "الآية {ayah, number, arab} من {total, number, arab}",
+      "ayahNavAriaLabel": "الآيات"
     },
     "recorder": {
-      "headerIdleTitle": "Now you recite",
-      "headerIdleSubtitle": "Press the button when ready",
-      "headerRecordingTitle": "Recording…",
-      "headerRecordingSubtitle": "Speak clearly into your microphone",
-      "headerAnalysingTitle": "Analysing your recitation…",
-      "headerAnalysingSubtitle": "Comparing against the teacher reference",
-      "headerAnalysingStuckSubtitle": "Taking longer than usual",
-      "headerErrorTitle": "We couldn't hear that clearly",
-      "headerErrorSubtitle": "Your recording was too quiet or too short",
-      "captionIdle": "Tap the mic to begin",
-      "captionRecording": "Tap to stop and submit for scoring",
-      "lastAttempt": "Last attempt: {score} / 100 · {when}",
-      "cancel": "Cancel and try again",
-      "tooShort": "Recording was {seconds} s — too short to score",
-      "ariaStart": "Start recording",
-      "ariaStop": "Stop recording",
+      "headerIdleTitle": "الآن دورك في التلاوة",
+      "headerIdleSubtitle": "اضغط الزر عندما تكون مستعدًا",
+      "headerRecordingTitle": "جارٍ التسجيل…",
+      "headerRecordingSubtitle": "تحدّث بوضوح في الميكروفون",
+      "headerAnalysingTitle": "جارٍ تحليل تلاوتك…",
+      "headerAnalysingSubtitle": "نقارنها بتلاوة المعلّم المرجعية",
+      "headerAnalysingStuckSubtitle": "يستغرق الأمر وقتًا أطول من المعتاد",
+      "headerErrorTitle": "لم نتمكن من سماع ذلك بوضوح",
+      "headerErrorSubtitle": "كان تسجيلك منخفض الصوت جدًا أو قصيرًا جدًا",
+      "captionIdle": "اضغط على الميكروفون للبدء",
+      "captionRecording": "اضغط للإيقاف وإرسال التلاوة للتقييم",
+      "lastAttempt": "آخر محاولة: {score, number, arab} / ١٠٠ · {when}",
+      "cancel": "إلغاء والمحاولة مرة أخرى",
+      "tooShort": "مدة التسجيل {seconds, number, arab} ث — قصيرة جدًا للتقييم",
+      "ariaStart": "بدء التسجيل",
+      "ariaStop": "إيقاف التسجيل",
       "device": {
-        "unsupported": "Recording is not supported in this browser.",
-        "denied": "Microphone access was denied. Please grant permission and try again.",
-        "failed": "Could not start the recorder. Please try again."
+        "unsupported": "التسجيل غير مدعوم في هذا المتصفح.",
+        "denied": "تم رفض الوصول إلى الميكروفون. يُرجى منح الإذن والمحاولة مرة أخرى.",
+        "failed": "تعذّر بدء التسجيل. يُرجى المحاولة مرة أخرى."
       },
       "liveStatus": {
-        "idle": "The recorder is ready. Press the microphone button to start recording.",
-        "recording": "Recording in progress. Press the stop button to submit your recitation.",
-        "analysing": "Analysing your recitation. Please wait.",
-        "stuck": "Analysis is taking longer than usual.",
-        "scoringErrorGeneric": "Could not score that recording. Try recording again.",
-        "scoringErrorWithReasons": "Could not score that recording. {reasons}."
+        "idle": "المسجّل جاهز. اضغط زر الميكروفون لبدء التسجيل.",
+        "recording": "التسجيل جارٍ. اضغط زر الإيقاف لإرسال تلاوتك.",
+        "analysing": "جارٍ تحليل تلاوتك. يُرجى الانتظار.",
+        "stuck": "يستغرق التحليل وقتًا أطول من المعتاد.",
+        "scoringErrorGeneric": "تعذّر تقييم هذا التسجيل. حاول التسجيل مرة أخرى.",
+        "scoringErrorWithReasons": "تعذّر تقييم هذا التسجيل. {reasons}."
       }
     },
     "analysing": {
-      "transcribing": "Transcribing audio",
-      "comparing": "Comparing to reference",
-      "calculating": "Calculating your score",
-      "footer": "This usually takes a few seconds"
+      "transcribing": "تفريغ الصوت",
+      "comparing": "المقارنة بالتلاوة المرجعية",
+      "calculating": "حساب نتيجتك",
+      "footer": "يستغرق هذا عادةً بضع ثوانٍ"
     },
     "scoringError": {
-      "defaultHint": "Move closer to the microphone and try again",
-      "limitReachedTitle": "Scoring limit reached",
-      "limitReachedHint": "You have scored many recordings in the past hour. Try again later.",
-      "replay": "Replay your recording",
-      "recordAgain": "Record again"
+      "defaultHint": "اقترب من الميكروفون وحاول مرة أخرى",
+      "limitReachedTitle": "بلغت حدّ التقييم",
+      "limitReachedHint": "قيّمت تسجيلات كثيرة خلال الساعة الماضية. حاول مرة أخرى لاحقًا.",
+      "replay": "إعادة تشغيل تسجيلك",
+      "recordAgain": "سجّل مرة أخرى"
     },
     "teacher": {
-      "title": "Listen to the teacher",
-      "subtitle": "Husary Mu'allim · slow reference",
-      "play": "Play teacher audio",
-      "pause": "Pause teacher audio",
-      "speedAriaLabel": "Playback speed",
-      "loop": "Loop ayah",
-      "unavailable": "Reference audio unavailable: {message}"
+      "title": "استمع إلى المعلّم",
+      "subtitle": "الحصري المعلّم · تلاوة مرجعية بطيئة",
+      "play": "تشغيل تلاوة المعلّم",
+      "pause": "إيقاف تلاوة المعلّم مؤقتًا",
+      "speedAriaLabel": "سرعة التشغيل",
+      "loop": "تكرار الآية",
+      "unavailable": "التلاوة المرجعية غير متاحة: {message}"
     }
   },
   "result": {
-    "title": "Result",
-    "subtitle": "{surah} · Ayah {ayah}",
-    "backAriaLabel": "Back to {surah}, ayah {ayah}",
-    "heroAriaLabel": "Score summary",
-    "metricsAriaLabel": "Detailed score breakdown",
+    "title": "النتيجة",
+    "subtitle": "{surah} · الآية {ayah, number, arab}",
+    "backAriaLabel": "العودة إلى {surah}، الآية {ayah, number, arab}",
+    "heroAriaLabel": "ملخص النتيجة",
+    "metricsAriaLabel": "تفاصيل النتيجة",
     "verdict": {
       "awaiting": {
-        "badge": "Awaiting score",
-        "headline": "No score yet",
-        "subhead": "Try recording the ayah to receive your pronunciation feedback."
+        "badge": "بانتظار النتيجة",
+        "headline": "لا توجد نتيجة بعد",
+        "subhead": "سجّل الآية لتحصل على ملاحظات حول نطقك."
       },
       "mastered": {
-        "badge": "Mashallah — mastered",
-        "headline": "Masterful recitation",
-        "subhead": "Your recitation closely matches the teacher reference — move on whenever you're ready."
+        "badge": "ما شاء الله — إتقان",
+        "headline": "تلاوة متقنة",
+        "subhead": "تطابق تلاوتك تلاوة المعلّم المرجعية إلى حدّ كبير — انتقل متى كنت مستعدًا."
       },
       "great": {
-        "badge": "Mashallah — well recited",
-        "headline": "Beautifully recited",
-        "subhead": "Strong attempt — try once more to push past 90."
+        "badge": "ما شاء الله — تلاوة حسنة",
+        "headline": "تلاوة جميلة",
+        "subhead": "محاولة قوية — حاول مرة أخرى لتتجاوز ٩٠."
       },
       "midway": {
-        "badge": "Keep practising",
-        "headline": "Some work to do — that's okay",
-        "subhead": "Several words came through differently than expected. Try listening to the teacher slowly and reciting along before recording again."
+        "badge": "واصل التدريب",
+        "headline": "ما زال هناك ما تعمل عليه — لا بأس",
+        "subhead": "جاءت عدة كلمات على غير المتوقع. جرّب الاستماع إلى المعلّم ببطء والتلاوة معه قبل التسجيل مرة أخرى."
       },
       "beginner": {
-        "badge": "Keep going",
-        "headline": "Not quite there yet",
-        "subhead": "Slow down with the teacher reference and focus on the sounds before retrying. Small, repeated passes work best."
+        "badge": "استمر",
+        "headline": "لم تصل بعد",
+        "subhead": "تمهّل مع تلاوة المعلّم المرجعية وركّز على الأصوات قبل إعادة المحاولة. المحاولات القصيرة المتكررة هي الأفضل."
       }
     },
     "metric": {
-      "noScore": "No score yet",
+      "noScore": "لا توجد نتيجة بعد",
       "accuracy": {
-        "label": "Accuracy",
-        "description": "How closely each phoneme matched"
+        "label": "الدقة",
+        "description": "مدى تطابق كل صوت"
       },
       "characterMatch": {
-        "label": "Character match",
-        "description": "Share of letters that matched the teacher's text"
+        "label": "تطابق الحروف",
+        "description": "نسبة الحروف التي طابقت نص المعلّم"
       },
       "completeness": {
-        "label": "Completeness",
-        "description": "How much of the ayah you recited"
+        "label": "الاكتمال",
+        "description": "مقدار ما تلوته من الآية"
       }
     },
     "words": {
-      "title": "Word-by-word comparison",
-      "werLabel": "Word error rate",
-      "legendAriaLabel": "Legend",
+      "title": "المقارنة كلمةً بكلمة",
+      "werLabel": "نسبة خطأ الكلمات",
+      "legendAriaLabel": "مفتاح الألوان",
       "legend": {
-        "match": "Match",
-        "substitution": "Substitution",
-        "missing": "Missing",
-        "extra": "Extra"
+        "match": "مطابقة",
+        "substitution": "استبدال",
+        "missing": "ناقصة",
+        "extra": "زائدة"
       },
-      "note": "This is what the recognizer heard from your audio. Differences may come from the recognizer rather than your recitation — use it as a guide, not a verdict.",
-      "empty": "Word-level alignment is not available for this attempt yet. Try recording again to surface a word-by-word breakdown.",
-      "heard": "heard {word}"
+      "note": "هذا ما سمعه نظام التعرّف على الكلام من تسجيلك. قد تأتي الفروق من نظام التعرّف لا من تلاوتك — استخدمها دليلًا لا حكمًا.",
+      "empty": "المقارنة كلمةً بكلمة غير متاحة لهذه المحاولة بعد. حاول التسجيل مرة أخرى لتظهر المقارنة.",
+      "heard": "سُمعت {word}"
     },
     "listenBack": {
-      "title": "Listen back",
-      "subtitle": "Compare your recitation with the teacher's reference.",
-      "playBoth": "Play both",
-      "teacher": "Teacher",
-      "teacherDefault": "Husary Mu'allim · slow reference",
-      "you": "Your recitation",
-      "youJustNow": "just now",
-      "youNotAvailable": "not available",
-      "youEmpty": "The recording is no longer accessible. Try recording again to get a fresh comparison.",
-      "audioFallback": "Your browser does not support the audio element.",
-      "play": "Play",
-      "pause": "Pause"
+      "title": "استمع مجددًا",
+      "subtitle": "قارن تلاوتك بتلاوة المعلّم المرجعية.",
+      "playBoth": "تشغيل الاثنين",
+      "teacher": "المعلّم",
+      "teacherDefault": "الحصري المعلّم · تلاوة مرجعية بطيئة",
+      "you": "تلاوتك",
+      "youJustNow": "الآن",
+      "youNotAvailable": "غير متاحة",
+      "youEmpty": "لم يعد التسجيل متاحًا. حاول التسجيل مرة أخرى لتحصل على مقارنة جديدة.",
+      "audioFallback": "متصفحك لا يدعم تشغيل الصوت.",
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت"
     },
     "sideStats": {
-      "personalBest": "Personal best",
-      "attemptsToday": "Attempts today",
-      "duration": "Duration"
+      "personalBest": "أفضل نتيجة لك",
+      "attemptsToday": "محاولات اليوم",
+      "duration": "المدة"
     },
     "score": {
-      "withScore": "Score: {score} out of 100",
-      "noScore": "Score not yet available",
-      "outOf100": "out of 100"
+      "withScore": "النتيجة: {score, number, arab} من ١٠٠",
+      "noScore": "النتيجة غير متاحة بعد",
+      "outOf100": "من ١٠٠"
     },
     "action": {
-      "tryAgain": "Try this ayah again",
-      "continue": "Continue to ayah {next}",
-      "finish": "Finish surah"
+      "tryAgain": "أعد هذه الآية",
+      "continue": "تابع إلى الآية {next, number, arab}",
+      "finish": "أنهِ السورة"
     },
     "polling": {
-      "title": "Scoring your recitation…",
-      "subtitleInitial": "Hang tight — your detailed feedback will appear shortly.",
-      "subtitleSlow": "Still working — almost there.",
-      "subtitleStuck": "Scoring is taking longer than usual. You can wait — or cancel and try again.",
-      "cancel": "Cancel and try again",
-      "pollFailed": "Polling failed",
-      "scoringFailed": "Scoring failed. Please try again."
+      "title": "جارٍ تقييم تلاوتك…",
+      "subtitleInitial": "انتظر قليلًا — ستظهر ملاحظاتك المفصّلة قريبًا.",
+      "subtitleSlow": "ما زلنا نعمل — أوشكنا على الانتهاء.",
+      "subtitleStuck": "يستغرق التقييم وقتًا أطول من المعتاد. يمكنك الانتظار — أو الإلغاء والمحاولة مرة أخرى.",
+      "cancel": "إلغاء والمحاولة مرة أخرى",
+      "pollFailed": "تعذّر التحقق من النتيجة",
+      "scoringFailed": "فشل التقييم. يُرجى المحاولة مرة أخرى."
     },
     "error": {
-      "title": "Something went wrong",
-      "tryAgain": "Try again"
+      "title": "حدث خطأ ما",
+      "tryAgain": "حاول مرة أخرى"
     }
   },
   "history": {
-    "title": "History",
-    "listAriaLabel": "Attempts",
+    "title": "السجل",
+    "listAriaLabel": "المحاولات",
     "signedOut": {
-      "title": "Sign in to track your practice",
-      "body": "Your attempts, best scores and continue-from progress sync across devices when you have an account.",
-      "cta": "Sign in"
+      "title": "سجّل الدخول لتتابع تدريبك",
+      "body": "تتزامن محاولاتك وأفضل نتائجك وموضع متابعتك عبر أجهزتك عندما يكون لديك حساب.",
+      "cta": "تسجيل الدخول"
     },
     "empty": {
-      "title": "No attempts yet",
-      "body": "Your recent recitation scores will appear here once you start practicing.",
-      "cta": "Browse the surah library"
+      "title": "لا توجد محاولات بعد",
+      "body": "ستظهر هنا نتائج تلاواتك الأخيرة بمجرد أن تبدأ التدريب.",
+      "cta": "تصفّح مكتبة السور"
     },
-    "filteredEmpty": "No attempts for the selected surah yet.",
+    "filteredEmpty": "لا توجد محاولات للسورة المحددة بعد.",
     "filter": {
-      "ariaLabel": "Filter attempts by surah",
-      "all": "All attempts"
+      "ariaLabel": "تصفية المحاولات حسب السورة",
+      "all": "كل المحاولات"
     },
     "row": {
-      "title": "{name} · ayah {ayah}",
-      "scoreAriaLabel": "Score {score}",
-      "failedAriaLabel": "Failed attempt",
-      "play": "Play your recitation",
-      "pause": "Pause recitation",
-      "loadingRecording": "Loading recording…",
-      "recordingUnavailable": "Recording unavailable",
-      "today": "Today",
-      "yesterday": "Yesterday"
+      "title": "{name} · الآية {ayah, number, arab}",
+      "scoreAriaLabel": "النتيجة {score, number, arab}",
+      "failedAriaLabel": "محاولة فاشلة",
+      "play": "تشغيل تلاوتك",
+      "pause": "إيقاف التلاوة مؤقتًا",
+      "loadingRecording": "جارٍ تحميل التسجيل…",
+      "recordingUnavailable": "التسجيل غير متاح",
+      "today": "اليوم",
+      "yesterday": "أمس"
     },
     "stats": {
-      "ariaLabel": "Practice summary",
-      "scopeAriaLabel": "Summary range",
-      "average": "Average",
-      "averageUnit": "of 100",
-      "best": "Best",
+      "ariaLabel": "ملخص التدريب",
+      "scopeAriaLabel": "نطاق الملخص",
+      "average": "المتوسط",
+      "averageUnit": "من ١٠٠",
+      "best": "الأفضل",
       "bestUnknown": "—",
-      "streak": "Streak",
-      "yourProgress": "Your progress",
-      "bestSubtitle": "{surah} · {ayah}",
-      "streakSubtitle": "days · best {best}",
-      "attempts": "Attempts",
-      "attemptsUnitWeek": "this week",
-      "attemptsUnitLifetime": "all time",
-      "scopeWeek": "This week",
-      "scopeLifetime": "Lifetime"
+      "streak": "أيام متتالية",
+      "yourProgress": "تقدّمك",
+      "bestSubtitle": "{surah} · {ayah, number, arab}",
+      "streakSubtitle": "أيام · الأفضل {best, number, arab}",
+      "attempts": "المحاولات",
+      "attemptsUnitWeek": "هذا الأسبوع",
+      "attemptsUnitLifetime": "منذ البداية",
+      "scopeWeek": "هذا الأسبوع",
+      "scopeLifetime": "كل الأوقات"
     },
     "sort": {
-      "label": "Sort",
-      "recent": "Most recent",
-      "score": "Highest score",
-      "ariaLabel": "Sort attempts"
+      "label": "الترتيب",
+      "recent": "الأحدث",
+      "score": "الأعلى نتيجة",
+      "ariaLabel": "ترتيب المحاولات"
     }
   },
   "profile": {
-    "title": "Profile",
+    "title": "الملف الشخصي",
     "header": {
-      "ariaLabel": "Your account",
-      "joined": "Joined {date}",
-      "streak": "{days}-day streak"
+      "ariaLabel": "حسابك",
+      "joined": "انضم في {date}",
+      "streak": "{days, plural, zero {لا أيام متتالية} one {يوم واحد متتالٍ} two {يومان متتاليان} few {{days, number, arab} أيام متتالية} many {{days, number, arab} يومًا متتاليًا} other {{days, number, arab} يوم متتالٍ}}"
     },
     "preferences": {
-      "title": "Practice preferences",
-      "viewProgress": "View progress in History",
-      "reciterLabel": "Reference reciter",
-      "speedLabel": "Default playback speed",
-      "speedHelper": "Used when opening any ayah",
-      "reminderLabel": "Daily practice reminder",
-      "reminderHelper": "Saved to your account — used once daily reminders are available.",
-      "reminderStatusOn": "On · {time}",
-      "reminderStatusOff": "Off",
-      "reminderTimeLabel": "Reminder time",
-      "saveError": "Couldn't save your change. Please try again.",
+      "title": "تفضيلات التدريب",
+      "viewProgress": "عرض التقدّم في السجل",
+      "reciterLabel": "القارئ المرجعي",
+      "speedLabel": "سرعة التشغيل الافتراضية",
+      "speedHelper": "تُستخدم عند فتح أي آية",
+      "reminderLabel": "تذكير يومي بالتدريب",
+      "reminderHelper": "محفوظ في حسابك — سيُستخدم عندما تتوفر التذكيرات اليومية.",
+      "reminderStatusOn": "مفعّل · {time}",
+      "reminderStatusOff": "متوقف",
+      "reminderTimeLabel": "وقت التذكير",
+      "saveError": "تعذّر حفظ التغيير. يُرجى المحاولة مرة أخرى.",
       "reciters": {
         "husary-muallim": {
-          "label": "Husary Mu'allim",
-          "helper": "Slow teaching pace"
+          "label": "الحصري المعلّم",
+          "helper": "وتيرة تعليمية بطيئة"
         }
       }
     },
     "dialog": {
-      "cancel": "Cancel"
+      "cancel": "إلغاء"
     },
     "edit": {
-      "trigger": "Edit profile",
-      "title": "Edit profile",
-      "body": "Your email and password are in <strong>Account & data</strong> on the Profile page, next to <strong>Practice preferences</strong>.",
-      "nameLabel": "Display name",
-      "nameHelper": "Shown on your profile and in practice history.",
-      "nameRequired": "Display name is required.",
-      "levelLabel": "Skill level",
-      "levelHelper": "Used on your profile and to suggest surahs at your level.",
+      "trigger": "تعديل الملف الشخصي",
+      "title": "تعديل الملف الشخصي",
+      "body": "بريدك الإلكتروني وكلمة المرور في <strong>الحساب والبيانات</strong> في صفحة الملف الشخصي، بجانب <strong>تفضيلات التدريب</strong>.",
+      "nameLabel": "الاسم المعروض",
+      "nameHelper": "يظهر في ملفك الشخصي وفي سجل التدريب.",
+      "nameRequired": "الاسم المعروض مطلوب.",
+      "levelLabel": "مستوى المهارة",
+      "levelHelper": "يظهر في ملفك الشخصي ويُستخدم لاقتراح سور تناسب مستواك.",
       "levelOption": "{label} · {description}",
-      "footnote": "Changes sync to every signed-in device.",
-      "submit": "Save changes",
-      "submitting": "Saving…",
-      "failed": "Something went wrong"
+      "footnote": "تتزامن التغييرات مع كل جهاز مسجّل الدخول.",
+      "submit": "حفظ التغييرات",
+      "submitting": "جارٍ الحفظ…",
+      "failed": "حدث خطأ ما"
     },
     "account": {
-      "title": "Account & data",
-      "emailLabel": "Email",
-      "emailHelper": "Used for sign-in and account recovery",
-      "passwordLabel": "Password",
-      "passwordChanged": "Last changed {date}",
-      "passwordHelper": "Rotate when you suspect a leak or every few months."
+      "title": "الحساب والبيانات",
+      "emailLabel": "البريد الإلكتروني",
+      "emailHelper": "يُستخدم لتسجيل الدخول واستعادة الحساب",
+      "passwordLabel": "كلمة المرور",
+      "passwordChanged": "آخر تغيير في {date}",
+      "passwordHelper": "غيّرها إذا اشتبهت في تسرّبها، أو كل بضعة أشهر."
     },
     "email": {
-      "trigger": "Change",
-      "triggerAriaLabel": "Change email",
-      "title": "Change email",
-      "newLabel": "New email",
-      "newHelper": "Current: {email}. You'll sign in with the new address next time.",
-      "passwordLabel": "Current password",
-      "submit": "Update email",
-      "submitting": "Updating…",
-      "required": "Enter a new email address.",
-      "invalid": "Enter a valid email address.",
-      "same": "New email must be different from the current one.",
-      "passwordRequired": "Enter your current password.",
-      "failed": "Failed to update email"
+      "trigger": "تغيير",
+      "triggerAriaLabel": "تغيير البريد الإلكتروني",
+      "title": "تغيير البريد الإلكتروني",
+      "newLabel": "البريد الإلكتروني الجديد",
+      "newHelper": "الحالي: {email}. ستسجّل الدخول بالعنوان الجديد في المرة القادمة.",
+      "passwordLabel": "كلمة المرور الحالية",
+      "submit": "تحديث البريد الإلكتروني",
+      "submitting": "جارٍ التحديث…",
+      "required": "أدخل بريدًا إلكترونيًا جديدًا.",
+      "invalid": "أدخل بريدًا إلكترونيًا صالحًا.",
+      "same": "يجب أن يختلف البريد الإلكتروني الجديد عن الحالي.",
+      "passwordRequired": "أدخل كلمة المرور الحالية.",
+      "failed": "تعذّر تحديث البريد الإلكتروني"
     },
     "password": {
-      "trigger": "Update",
-      "triggerAriaLabel": "Update password",
-      "title": "Update password",
-      "currentLabel": "Current password",
-      "newLabel": "New password",
-      "newHelper": "At least 8 characters.",
-      "confirmLabel": "Confirm new password",
-      "submit": "Update password",
-      "submitting": "Updating…",
-      "currentRequired": "Enter your current password.",
-      "tooShort": "New password must be at least 8 characters.",
-      "mismatch": "New password and confirmation do not match.",
-      "same": "New password must be different from the current one.",
-      "failed": "Failed to update password"
+      "trigger": "تحديث",
+      "triggerAriaLabel": "تحديث كلمة المرور",
+      "title": "تحديث كلمة المرور",
+      "currentLabel": "كلمة المرور الحالية",
+      "newLabel": "كلمة المرور الجديدة",
+      "newHelper": "٨ أحرف على الأقل.",
+      "confirmLabel": "تأكيد كلمة المرور الجديدة",
+      "submit": "تحديث كلمة المرور",
+      "submitting": "جارٍ التحديث…",
+      "currentRequired": "أدخل كلمة المرور الحالية.",
+      "tooShort": "يجب ألا تقل كلمة المرور الجديدة عن ٨ أحرف.",
+      "mismatch": "كلمة المرور الجديدة وتأكيدها غير متطابقين.",
+      "same": "يجب أن تختلف كلمة المرور الجديدة عن الحالية.",
+      "failed": "تعذّر تحديث كلمة المرور"
     },
     "delete": {
-      "trigger": "Delete account",
-      "title": "Delete your account?",
-      "body": "Your account will be scheduled for deletion. All practice attempts, best scores, and streak history will be removed from Tilawah.",
-      "notice": "You have <strong>30 days</strong> to change your mind. Sign in again with this email and password before then and your account — and everything in it — comes back exactly as it was.",
-      "confirmLabel": "Type <strong>{phrase}</strong> below to confirm.",
-      "confirmRequired": "Type {phrase} to confirm.",
-      "keep": "Keep my account",
-      "submit": "Delete account",
-      "submitting": "Deleting…",
-      "failed": "Failed to delete account"
+      "trigger": "حذف الحساب",
+      "title": "هل تريد حذف حسابك؟",
+      "body": "سيُجدول حسابك للحذف، وستُزال من تلاوة جميع محاولات التدريب وأفضل النتائج وسجل الأيام المتتالية.",
+      "notice": "لديك <strong>٣٠ يومًا</strong> لتغيير رأيك. سجّل الدخول مرة أخرى بهذا البريد الإلكتروني وكلمة المرور قبل ذلك، وسيعود حسابك — وكل ما فيه — كما كان تمامًا.",
+      "confirmLabel": "اكتب <strong>{phrase}</strong> أدناه للتأكيد.",
+      "confirmRequired": "اكتب {phrase} للتأكيد.",
+      "keep": "الإبقاء على حسابي",
+      "submit": "حذف الحساب",
+      "submitting": "جارٍ الحذف…",
+      "failed": "تعذّر حذف الحساب"
     },
     "signOut": {
-      "ariaLabel": "Sign out",
-      "body": "You can sign back in any time — your progress is saved.",
-      "submit": "Sign out",
-      "submitting": "Signing out…"
+      "ariaLabel": "تسجيل الخروج",
+      "body": "يمكنك تسجيل الدخول مجددًا في أي وقت — تقدّمك محفوظ.",
+      "submit": "تسجيل الخروج",
+      "submitting": "جارٍ تسجيل الخروج…"
     }
   },
   "time": {
-    "justNow": "just now",
-    "minutesAgo": "{count} min ago",
-    "hoursAgo": "{count}h ago",
-    "yesterday": "yesterday",
-    "daysAgo": "{count} days ago"
+    "justNow": "الآن",
+    "minutesAgo": "منذ {count, plural, zero {أقل من دقيقة} one {دقيقة} two {دقيقتين} few {{count, number, arab} دقائق} many {{count, number, arab} دقيقة} other {{count, number, arab} دقيقة}}",
+    "hoursAgo": "منذ {count, plural, zero {أقل من ساعة} one {ساعة} two {ساعتين} few {{count, number, arab} ساعات} many {{count, number, arab} ساعة} other {{count, number, arab} ساعة}}",
+    "yesterday": "أمس",
+    "daysAgo": "منذ {count, plural, zero {اليوم} one {يوم} two {يومين} few {{count, number, arab} أيام} many {{count, number, arab} يومًا} other {{count, number, arab} يوم}}"
   }
 }

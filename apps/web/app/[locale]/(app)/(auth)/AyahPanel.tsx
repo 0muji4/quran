@@ -35,9 +35,13 @@ const translationClass = css({ textStyle: 'titleLarge' });
 
 const citationClass = css({ textStyle: 'bodyMedium' });
 
-/** The ayah the app is named after, with its translation and citation. */
+/**
+ * The ayah the app is named after, with its translation and citation. The
+ * Arabic pages have no translation: the ayah is already in their language.
+ */
 export async function AyahPanel() {
   const t = await getTranslations('auth.ayah');
+  const translation = t('translation');
 
   return (
     <figure className={panelClass}>
@@ -45,7 +49,7 @@ export async function AyahPanel() {
         {AYAH_AR}
       </blockquote>
       <figcaption className={captionClass}>
-        <span className={translationClass}>{t('translation')}</span>
+        {translation && <span className={translationClass}>{translation}</span>}
         <span className={citationClass}>{t('citation')}</span>
       </figcaption>
     </figure>
