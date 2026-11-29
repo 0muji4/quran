@@ -91,14 +91,14 @@ type scoringJobRequest struct {
 }
 
 type scoringJobResponse struct {
-	JobID      string          `json:"jobId"`
-	UploadKey  string          `json:"uploadKey"`
-	Status     string          `json:"status"`
-	Score      *float64        `json:"score,omitempty"`
-	Segments   json.RawMessage `json:"segments"`
-	Verdict    *string         `json:"verdict,omitempty"`
-	Evaluation json.RawMessage `json:"evaluation,omitempty"`
-	CreatedAt  time.Time       `json:"createdAt"`
+	JobID      string               `json:"jobId"`
+	UploadKey  string               `json:"uploadKey"`
+	Status     domain.ScoringStatus `json:"status"`
+	Score      *float64             `json:"score,omitempty"`
+	Segments   json.RawMessage      `json:"segments"`
+	Verdict    *string              `json:"verdict,omitempty"`
+	Evaluation json.RawMessage      `json:"evaluation,omitempty"`
+	CreatedAt  time.Time            `json:"createdAt"`
 }
 
 // emptyJSONArray is the default `segments` payload.
@@ -156,7 +156,7 @@ func (h REST) handleCreateScoringJob(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, scoringJobResponse{
 		JobID:      result.SessionID,
 		UploadKey:  result.UploadKey,
-		Status:     "COMPLETED",
+		Status:     domain.ScoringStatusCompleted,
 		Score:      &score,
 		Segments:   emptyJSONArray,
 		Evaluation: evaluationJSON,

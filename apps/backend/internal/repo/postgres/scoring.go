@@ -25,7 +25,7 @@ func (r *Repository) Start(ctx context.Context, p repo.StartScoringJobParams) (t
 		INSERT INTO scoring_jobs (
 			session_id, user_id, upload_key, surah_id, ayah_id, ayah_number, reference_audio_key, status, created_at, updated_at
 		)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, 'RUNNING', NOW(), NOW())
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
 		ON CONFLICT (session_id)
 		DO UPDATE SET
 			user_id = EXCLUDED.user_id,
@@ -34,12 +34,12 @@ func (r *Repository) Start(ctx context.Context, p repo.StartScoringJobParams) (t
 			ayah_id = EXCLUDED.ayah_id,
 			ayah_number = EXCLUDED.ayah_number,
 			reference_audio_key = EXCLUDED.reference_audio_key,
-			status = 'RUNNING',
+			status = EXCLUDED.status,
 			updated_at = NOW()
 		RETURNING created_at;
 	`
 	var createdAt time.Time
-	err := r.db.QueryRowContext(ctx, query, p.SessionID, userID, p.UploadKey, p.SurahID, p.AyahID, p.AyahNumber, referenceAudioKey).Scan(&createdAt)
+	err := r.db.QueryRowContext(ctx, query, p.SessionID, userID, p.UploadKey, p.SurahID, p.AyahID, p.AyahNumber, referenceAudioKey, domain.ScoringStatusRunning).Scan(&createdAt)
 	return createdAt, err
 }
 
@@ -48,9 +48,9 @@ func (r *Repository) Complete(ctx context.Context, sessionID string, score float
 	_, err := r.db.ExecContext(
 		ctx,
 		`UPDATE scoring_jobs
-		 SET status = 'COMPLETED', score = $2, evaluation = $3, updated_at = NOW()
+		 SET status = $2, score = $3, evaluation = $4, updated_at = NOW()
 		 WHERE session_id = $1`,
-		sessionID, score, []byte(evaluation),
+		sessionID, domain.ScoringStatusCompleted, score, []byte(evaluation),
 	)
 	return err
 }
@@ -59,21 +59,21 @@ func (r *Repository) Complete(ctx context.Context, sessionID string, score float
 func (r *Repository) MarkFailed(ctx context.Context, sessionID string) error {
 	_, err := r.db.ExecContext(
 		ctx,
-		`UPDATE scoring_jobs SET status = 'FAILED', updated_at = NOW() WHERE session_id = $1`,
-		sessionID,
+		`UPDATE scoring_jobs SET status = $2, updated_at = NOW() WHERE session_id = $1`,
+		sessionID, domain.ScoringStatusFailed,
 	)
 	return err
 }
 
 // Get returns the job or domain.ErrScoringJobNotFound.
-func (r *Repository) Get(ctx context.Context, sessionID string) (repo.ScoringJob, error) {
+func (r *Repository) Get(ctx context.Context, sessionID string) (domain.ScoringJob, error) {
 	const query = `
 		SELECT session_id, upload_key, status, score, verdict, evaluation, segments, created_at
 		FROM scoring_jobs
 		WHERE session_id = $1
 	`
 	var (
-		job           repo.ScoringJob
+		job           domain.ScoringJob
 		score         sql.NullFloat64
 		verdict       sql.NullString
 		evaluationRaw []byte
@@ -90,10 +90,10 @@ func (r *Repository) Get(ctx context.Context, sessionID string) (repo.ScoringJob
 		&job.CreatedAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
-		return repo.ScoringJob{}, domain.ErrScoringJobNotFound
+		return domain.ScoringJob{}, domain.ErrScoringJobNotFound
 	}
 	if err != nil {
-		return repo.ScoringJob{}, err
+		return domain.ScoringJob{}, err
 	}
 	if score.Valid {
 		job.Score = &score.Float64

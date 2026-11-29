@@ -329,10 +329,10 @@ func TestGRPCGetScoringJob(t *testing.T) {
 	score := 0.9
 	verdict := "good"
 	jobs := scoring.NewJobService(fakeAyahLookup{}, fakeScoringRepo{
-		getFn: func(_ context.Context, id string) (repo.ScoringJob, error) {
+		getFn: func(_ context.Context, id string) (domain.ScoringJob, error) {
 			switch id {
 			case "sess-1":
-				return repo.ScoringJob{
+				return domain.ScoringJob{
 					SessionID:  id,
 					UploadKey:  "uploads/rec.opus",
 					Status:     "COMPLETED",
@@ -343,15 +343,15 @@ func TestGRPCGetScoringJob(t *testing.T) {
 					CreatedAt:  time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC),
 				}, nil
 			case "running":
-				return repo.ScoringJob{SessionID: id, Status: "RUNNING", Evaluation: json.RawMessage("null")}, nil
+				return domain.ScoringJob{SessionID: id, Status: "RUNNING", Evaluation: json.RawMessage("null")}, nil
 			case "broken":
-				return repo.ScoringJob{SessionID: id, Status: "COMPLETED", Segments: json.RawMessage(`{`)}, nil
+				return domain.ScoringJob{SessionID: id, Status: "COMPLETED", Segments: json.RawMessage(`{`)}, nil
 			case "unknown-status":
-				return repo.ScoringJob{SessionID: id, Status: "PAUSED"}, nil
+				return domain.ScoringJob{SessionID: id, Status: "PAUSED"}, nil
 			case "db-down":
-				return repo.ScoringJob{}, errors.New("db down")
+				return domain.ScoringJob{}, errors.New("db down")
 			}
-			return repo.ScoringJob{}, domain.ErrScoringJobNotFound
+			return domain.ScoringJob{}, domain.ErrScoringJobNotFound
 		},
 	}, nil)
 	_, conn := startServer(t, surahService(), jobs)

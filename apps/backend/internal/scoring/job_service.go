@@ -132,7 +132,7 @@ func (s *JobService) Create(ctx context.Context, in JobInput) (JobResult, error)
 }
 
 // Get returns the persisted job, or domain.ErrScoringJobNotFound.
-func (s *JobService) Get(ctx context.Context, sessionID string) (repo.ScoringJob, error) {
+func (s *JobService) Get(ctx context.Context, sessionID string) (domain.ScoringJob, error) {
 	return s.Jobs.Get(ctx, sessionID)
 }
 

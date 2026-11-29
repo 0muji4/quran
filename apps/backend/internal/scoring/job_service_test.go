@@ -29,7 +29,7 @@ type fakeJobRepo struct {
 	startFn    func(ctx context.Context, p repo.StartScoringJobParams) (time.Time, error)
 	completeFn func(ctx context.Context, sessionID string, score float64, eval json.RawMessage) error
 	failFn     func(ctx context.Context, sessionID string) error
-	getFn      func(ctx context.Context, sessionID string) (repo.ScoringJob, error)
+	getFn      func(ctx context.Context, sessionID string) (domain.ScoringJob, error)
 
 	failedSessions []string
 	completed      bool
@@ -55,7 +55,7 @@ func (f *fakeJobRepo) MarkFailed(ctx context.Context, sessionID string) error {
 	return nil
 }
 
-func (f *fakeJobRepo) Get(ctx context.Context, sessionID string) (repo.ScoringJob, error) {
+func (f *fakeJobRepo) Get(ctx context.Context, sessionID string) (domain.ScoringJob, error) {
 	return f.getFn(ctx, sessionID)
 }
 
@@ -217,8 +217,8 @@ func TestJobServiceCreateStartError(t *testing.T) {
 }
 
 func TestJobServiceGet(t *testing.T) {
-	want := repo.ScoringJob{SessionID: "s", Status: "COMPLETED"}
-	jobs := &fakeJobRepo{getFn: func(_ context.Context, sessionID string) (repo.ScoringJob, error) {
+	want := domain.ScoringJob{SessionID: "s", Status: "COMPLETED"}
+	jobs := &fakeJobRepo{getFn: func(_ context.Context, sessionID string) (domain.ScoringJob, error) {
 		require.Equal(t, "s", sessionID)
 		return want, nil
 	}}
