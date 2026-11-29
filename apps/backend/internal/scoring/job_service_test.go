@@ -177,6 +177,28 @@ func TestJobServiceCreateMarksFailedOnScoreError(t *testing.T) {
 	require.False(t, jobs.completed)
 }
 
+func TestJobServiceCreateMarksFailedOnCompleteError(t *testing.T) {
+	ayahLookup := fakeAyahLookup{fn: func(_ context.Context, _, _ int32) (domain.Ayah, error) {
+		return domain.Ayah{ID: 1, TextAr: "بسم"}, nil
+	}}
+	completeErr := errors.New("db write failed")
+	jobs := &fakeJobRepo{
+		startFn: func(_ context.Context, _ repo.StartScoringJobParams) (time.Time, error) {
+			return time.Now(), nil
+		},
+		completeFn: func(_ context.Context, _ string, _ float64, _ json.RawMessage) error {
+			return completeErr
+		},
+	}
+	engine := newEngine(t, "بسم", nil)
+
+	svc := scoring.NewJobService(ayahLookup, jobs, engine)
+	_, err := svc.Create(context.Background(), scoring.JobInput{SessionID: "sess-c", UploadKey: "k", SurahID: 1, AyahNumber: 1})
+
+	require.ErrorIs(t, err, completeErr)
+	require.Equal(t, []string{"sess-c"}, jobs.failedSessions)
+}
+
 func TestJobServiceCreateStartError(t *testing.T) {
 	ayahLookup := fakeAyahLookup{fn: func(_ context.Context, _, _ int32) (domain.Ayah, error) {
 		return domain.Ayah{ID: 1, TextAr: "بسم"}, nil

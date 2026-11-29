@@ -118,6 +118,7 @@ func (s *JobService) Create(ctx context.Context, in JobInput) (JobResult, error)
 	}
 
 	if err := s.Jobs.Complete(ctx, sessionID, result.Score.Overall, evalJSON); err != nil {
+		s.markFailed(ctx, sessionID)
 		return JobResult{}, fmt.Errorf("scoring: persist score: %w", err)
 	}
 
