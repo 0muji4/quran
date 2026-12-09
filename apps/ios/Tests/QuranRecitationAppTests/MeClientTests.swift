@@ -230,6 +230,38 @@ final class MeClientTests: XCTestCase {
     }
   }
 
+  // MARK: - Suggestion
+
+  func test_suggestion_getsSuggestionsAndReturnsSuggestedSurah() async throws {
+    let body = Data("""
+      {
+        "suggested": { "surahId": "112", "reason": "short_unpracticed" },
+        "difficulties": { "1": "easy" }
+      }
+      """.utf8)
+    let spy = TransportSpy(responses: [
+      { (body, httpResponse(status: 200)) }
+    ])
+    let client = makeClient(transport: spy.transport())
+
+    let suggestion = try await client.suggestion()
+
+    XCTAssertEqual(suggestion, SurahSuggestion(surahId: "112"))
+    XCTAssertEqual(spy.requests.first?.httpMethod, "GET")
+    XCTAssertEqual(spy.requests.first?.url?.path, "/me/suggestions")
+  }
+
+  func test_suggestion_502_throwsBackendUnavailable() async {
+    let spy = TransportSpy(responses: [
+      { (Data(), httpResponse(status: 502)) }
+    ])
+    let client = makeClient(transport: spy.transport())
+
+    await XCTAssertThrowsErrorAsync(try await client.suggestion()) { error in
+      XCTAssertEqual((error as? AppError)?.telemetryCode, "backend_unavailable")
+    }
+  }
+
   // MARK: - Helpers
 
   private static func parseISO(_ value: String) -> Date {

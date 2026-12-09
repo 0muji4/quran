@@ -29,6 +29,8 @@ protocol MeClient {
   // echoes the merged result.
   func preferences() async throws -> PracticePreferences
   func updatePreferences(_ patch: PracticePreferencesPatch) async throws -> PracticePreferences
+
+  func suggestion() async throws -> SurahSuggestion
 }
 
 @MainActor
@@ -196,6 +198,22 @@ final class HTTPMeClient: MeClient {
     }
   }
 
+  // MARK: - Suggestion
+
+  func suggestion() async throws -> SurahSuggestion {
+    var request = URLRequest(url: baseURL.appendingPathComponent("me/suggestions"))
+    request.httpMethod = "GET"
+    request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+    let (data, response) = try await http.send(request)
+    switch response.statusCode {
+    case 200..<300:
+      return try Self.decode(SuggestionsResponseBody.self, from: data, operation: "me.suggestions").suggested
+    default:
+      throw AppError.backendUnavailable(operation: "me.suggestions")
+    }
+  }
+
   // MARK: - Codable helpers
 
   private static func encoder() -> JSONEncoder {
@@ -272,6 +290,11 @@ private struct AttemptsResponseBody: Decodable {
 /// `preferences` envelope.
 private struct PreferencesResponseBody: Decodable {
   let preferences: PracticePreferences
+}
+
+/// 2xx response shape for `GET /me/suggestions`.
+private struct SuggestionsResponseBody: Decodable {
+  let suggested: SurahSuggestion
 }
 
 /// File-scoped formatters so the encoder / decoder closures (Sendable,

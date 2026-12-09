@@ -6,11 +6,6 @@ import SwiftUI
 /// inside the Profile tab, there is no launch gate (see ADR 0005, ADR
 /// 0010, and the Android `AppRoot` it mirrors).
 struct AppRoot: View {
-  /// Mirrors the web client's `REFRESH_INTERVAL_MS`
-  /// (`apps/web/app/lib/storage.ts`) so the two surfaces converge at the
-  /// same rate when the user flips between them.
-  private static let foregroundRefreshThrottle: TimeInterval = 30
-
   private let backend: QuranBackend
   private let authService: AuthService
   private let referenceClient: ReferenceAudioClient
@@ -18,18 +13,19 @@ struct AppRoot: View {
   private let profileService: ProfileService?
   private let telemetry: Telemetry
   private let historyStore: HistoryStore
+  private let accountDataSync: AccountDataSync
   private let session: SessionStore
   @Environment(\.scenePhase) private var scenePhase
   @State private var selectedTab: AppTab = .library
   @State private var practiceContext: PracticeContext
-  @State private var lastHistoryRefreshAt: Date?
 
   init(
     session: SessionStore,
     backend: QuranBackend,
     authService: AuthService,
     telemetry: Telemetry,
-    historyStore: HistoryStore = UserDefaultsHistoryStore(),
+    historyStore: HistoryStore,
+    accountDataSync: AccountDataSync,
     referenceClient: ReferenceAudioClient? = nil,
     meClient: MeClient? = nil,
     profileService: ProfileService? = nil
@@ -39,6 +35,7 @@ struct AppRoot: View {
     self.authService = authService
     self.telemetry = telemetry
     self.historyStore = historyStore
+    self.accountDataSync = accountDataSync
     self.referenceClient = referenceClient ?? HTTPReferenceAudioClient()
     self.meClient = meClient
     self.profileService = profileService
@@ -61,37 +58,12 @@ struct AppRoot: View {
       }
     }
     .task(id: session.currentUser?.id) {
-      // Two responsibilities driven by one event:
-      //   1. On sign-out (id → nil), wipe the local cache so the
-      //      previous identity's history does not leak into the next
-      //      sign-in (different account or same).
-      //   2. On sign-in / first-launch-while-signed-in (id → value),
-      //      pull the authoritative state from BFF into the cache so
-      //      reads can stay synchronous and tab-switches feel
-      //      instant once data has landed.
-      if session.isSignedIn {
-        await historyStore.refreshFromRemote()
-        lastHistoryRefreshAt = Date()
-      } else {
-        historyStore.clear()
-        lastHistoryRefreshAt = nil
-      }
+      await accountDataSync.sessionChanged(isSignedIn: session.isSignedIn)
     }
     .onChange(of: scenePhase) { _, newPhase in
-      // Foreground-return refresh: when the user returns to the app
-      // after recording on another device (e.g. web), pull the
-      // authoritative state so the History tab and Continue card are
-      // not stuck on yesterday's cache. `task(id:)` already covers
-      // cold launch / sign-in transitions, so we only fire here once
-      // we have an anchor timestamp from that path.
-      guard newPhase == .active, session.isSignedIn else { return }
-      guard
-        let last = lastHistoryRefreshAt,
-        Date().timeIntervalSince(last) >= Self.foregroundRefreshThrottle
-      else { return }
+      guard newPhase == .active else { return }
       Task { @MainActor in
-        await historyStore.refreshFromRemote()
-        lastHistoryRefreshAt = Date()
+        await accountDataSync.didBecomeActive(isSignedIn: session.isSignedIn)
       }
     }
   }
