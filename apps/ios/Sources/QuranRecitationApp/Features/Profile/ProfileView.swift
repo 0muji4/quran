@@ -13,6 +13,7 @@ struct ProfileView: View {
   @State private var path: [AuthRoute] = []
   private let profileService: ProfileService?
   private let meClient: MeClient?
+  private let reminderSync: ReminderSync?
   private let historyStore: HistoryStore?
 
   /// `profileService: nil` keeps the Profile tab in read-only mode
@@ -28,6 +29,7 @@ struct ProfileView: View {
     telemetry: Telemetry,
     profileService: ProfileService? = nil,
     meClient: MeClient? = nil,
+    reminderSync: ReminderSync? = nil,
     historyStore: HistoryStore? = nil
   ) {
     self.session = session
@@ -40,6 +42,7 @@ struct ProfileView: View {
     )
     self.profileService = profileService
     self.meClient = meClient
+    self.reminderSync = reminderSync
     self.historyStore = historyStore
   }
 
@@ -73,6 +76,7 @@ struct ProfileView: View {
         session: session,
         profileService: profileService,
         meClient: meClient,
+        reminderSync: reminderSync,
         streakDays: Self.streakDays(historyStore),
         onSignOut: { session.signOut() }
       )
@@ -135,6 +139,7 @@ private struct ProfileSignedInScreen: View {
     session: SessionStore,
     profileService: ProfileService?,
     meClient: MeClient?,
+    reminderSync: ReminderSync?,
     streakDays: Int,
     onSignOut: @escaping () -> Void
   ) {
@@ -143,7 +148,9 @@ private struct ProfileSignedInScreen: View {
     self.profileService = profileService
     self.streakDays = streakDays
     self.onSignOut = onSignOut
-    self._preferencesViewModel = State(initialValue: meClient.map { PreferencesViewModel(meClient: $0) })
+    self._preferencesViewModel = State(
+      initialValue: meClient.map { PreferencesViewModel(meClient: $0, reminders: reminderSync) }
+    )
   }
 
   var body: some View {

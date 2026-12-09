@@ -11,6 +11,7 @@ public struct QuranRecitationApp: App {
   private let profileService: ProfileService
   private let historyStore: HistoryStore
   private let accountDataSync: AccountDataSync
+  private let reminderSync: ReminderSync
   private let telemetry: Telemetry
 
   public init() {
@@ -44,13 +45,20 @@ public struct QuranRecitationApp: App {
       ),
       isSignedIn: { session.isSignedIn }
     )
+    let reminderSync = ReminderSync(
+      me: meClient,
+      historyStore: historyStore,
+      scheduler: UserNotificationReminderScheduler(),
+      telemetry: telemetry
+    )
     let accountDataSync = AccountDataSync(
       historyStore: historyStore,
       suggestionSync: SuggestionSync(
         me: meClient,
         store: UserDefaultsSuggestionStore(),
         telemetry: telemetry
-      )
+      ),
+      reminderSync: reminderSync
     )
 
     self.telemetry = telemetry
@@ -60,6 +68,7 @@ public struct QuranRecitationApp: App {
     self.profileService = profileService
     self.historyStore = historyStore
     self.accountDataSync = accountDataSync
+    self.reminderSync = reminderSync
     self._session = State(initialValue: session)
   }
 
@@ -73,7 +82,8 @@ public struct QuranRecitationApp: App {
         historyStore: historyStore,
         accountDataSync: accountDataSync,
         meClient: meClient,
-        profileService: profileService
+        profileService: profileService,
+        reminderSync: reminderSync
       )
     }
   }

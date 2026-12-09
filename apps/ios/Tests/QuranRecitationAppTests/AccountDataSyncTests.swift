@@ -15,6 +15,15 @@ final class AccountDataSyncTests: XCTestCase {
     XCTAssertEqual(f.suggestions.suggestion(), SurahSuggestion(surahId: "112"))
   }
 
+  func test_signIn_schedulesRemindersFromTheFetchedSetting() async {
+    let f = Fixture()
+
+    await f.sync.sessionChanged(isSignedIn: true)
+
+    XCTAssertEqual(f.me.preferencesCallCount, 1)
+    XCTAssertEqual(f.scheduler.pending.count, ReminderCoordinator.pendingLimit)
+  }
+
   func test_signOut_clearsHistoryAndSuggestionWithoutFetching() async {
     let f = Fixture()
     f.suggestions.setSuggestion(SurahSuggestion(surahId: "103"))
@@ -25,6 +34,15 @@ final class AccountDataSyncTests: XCTestCase {
     XCTAssertNil(f.suggestions.suggestion())
     XCTAssertEqual(f.history.refreshCount, 0)
     XCTAssertEqual(f.me.suggestionCallCount, 0)
+  }
+
+  func test_signOut_removesThePendingReminders() async {
+    let f = Fixture()
+    await f.sync.sessionChanged(isSignedIn: true)
+
+    await f.sync.sessionChanged(isSignedIn: false)
+
+    XCTAssertEqual(f.scheduler.pending, [])
   }
 
   // MARK: - Return to the foreground
@@ -88,14 +106,23 @@ private struct Fixture {
   let history = CountingHistoryStore()
   let me = MockMeClient()
   let suggestions = InMemorySuggestionStore()
+  let scheduler = FakeReminderScheduler()
   let clock = TestClock()
   let sync: AccountDataSync
 
   init() {
     me.suggestionResult = .success(SurahSuggestion(surahId: "112"))
+    me.preferencesResult = .success(ReminderFixture.preferences(enabled: true))
     sync = AccountDataSync(
       historyStore: history,
       suggestionSync: SuggestionSync(me: me, store: suggestions, telemetry: TelemetrySpy()),
+      reminderSync: ReminderSync(
+        me: me,
+        historyStore: history,
+        scheduler: scheduler,
+        telemetry: TelemetrySpy(),
+        now: { [clock] in clock.now }
+      ),
       now: { [clock] in clock.now }
     )
   }

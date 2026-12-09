@@ -14,9 +14,15 @@ final class PreferencesViewModel {
   var errorMessage: String?
 
   private let meClient: MeClient
+  private let reminders: ReminderSync?
 
-  init(meClient: MeClient, preferences: PracticePreferences = .default) {
+  init(
+    meClient: MeClient,
+    reminders: ReminderSync? = nil,
+    preferences: PracticePreferences = .default
+  ) {
     self.meClient = meClient
+    self.reminders = reminders
     self.preferences = preferences
   }
 
@@ -41,29 +47,39 @@ final class PreferencesViewModel {
   }
 
   func setReminderEnabled(_ isOn: Bool) async {
-    await apply(PracticePreferencesPatch(dailyReminderEnabled: isOn)) { $0.dailyReminderEnabled = isOn }
+    guard await apply(PracticePreferencesPatch(dailyReminderEnabled: isOn), { $0.dailyReminderEnabled = isOn })
+    else { return }
+    // Asked here, where the user has just chosen reminders on this
+    // device, and not when the setting arrives from another device.
+    if isOn { await reminders?.requestAuthorization() }
+    await reminders?.preferencesSaved(preferences)
   }
 
   func setReminderTime(_ time: String) async {
-    await apply(PracticePreferencesPatch(dailyReminderTime: time)) { $0.dailyReminderTime = time }
+    guard await apply(PracticePreferencesPatch(dailyReminderTime: time), { $0.dailyReminderTime = time })
+    else { return }
+    await reminders?.preferencesSaved(preferences)
   }
 
   /// Apply `optimistic` locally, PATCH `patch`, and reconcile against
   /// the server's echo — or roll back to the pre-edit snapshot on
   /// failure. The echo (not the local guess) becomes the source of
   /// truth so a server-side normalisation (e.g. `1` → `1.00`) sticks.
+  @discardableResult
   private func apply(
     _ patch: PracticePreferencesPatch,
     _ optimistic: (inout PracticePreferences) -> Void
-  ) async {
+  ) async -> Bool {
     let previous = preferences
     optimistic(&preferences)
     errorMessage = nil
     do {
       preferences = try await meClient.updatePreferences(patch)
+      return true
     } catch {
       preferences = previous
       errorMessage = Self.saveFailedMessage
+      return false
     }
   }
 

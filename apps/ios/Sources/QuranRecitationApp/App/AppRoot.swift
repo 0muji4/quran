@@ -14,6 +14,7 @@ struct AppRoot: View {
   private let telemetry: Telemetry
   private let historyStore: HistoryStore
   private let accountDataSync: AccountDataSync
+  private let reminderSync: ReminderSync?
   private let session: SessionStore
   @Environment(\.scenePhase) private var scenePhase
   @State private var selectedTab: AppTab = .library
@@ -28,7 +29,8 @@ struct AppRoot: View {
     accountDataSync: AccountDataSync,
     referenceClient: ReferenceAudioClient? = nil,
     meClient: MeClient? = nil,
-    profileService: ProfileService? = nil
+    profileService: ProfileService? = nil,
+    reminderSync: ReminderSync? = nil
   ) {
     self.session = session
     self.backend = backend
@@ -39,6 +41,7 @@ struct AppRoot: View {
     self.referenceClient = referenceClient ?? HTTPReferenceAudioClient()
     self.meClient = meClient
     self.profileService = profileService
+    self.reminderSync = reminderSync
     // Default Practice opens at Al-Fatihah ayah 1. The Library Continue
     // card overrides via `practiceContext` when the user resumes.
     self._practiceContext = State(initialValue: PracticeContext(surahId: "1", ayahNumber: 1))
@@ -59,6 +62,10 @@ struct AppRoot: View {
     }
     .task(id: session.currentUser?.id) {
       await accountDataSync.sessionChanged(isSignedIn: session.isSignedIn)
+    }
+    .onReceive(historyStore.changes) {
+      // A practice recorded today removes today's reminder.
+      Task { await reminderSync?.reschedule() }
     }
     .onChange(of: scenePhase) { _, newPhase in
       guard newPhase == .active else { return }
@@ -124,6 +131,7 @@ struct AppRoot: View {
       telemetry: telemetry,
       profileService: profileService,
       meClient: meClient,
+      reminderSync: reminderSync,
       historyStore: historyStore
     )
     .tabItem { Label("Profile", systemImage: "person.crop.circle") }
