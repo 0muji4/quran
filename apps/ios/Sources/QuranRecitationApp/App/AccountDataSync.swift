@@ -1,8 +1,9 @@
 import Foundation
 
-/// Decides when the signed-in account's data (history and suggestion)
-/// is pulled from BFF into the device, and wipes it on sign-out so the
-/// previous account's data never shows up for the next one.
+/// Decides when the signed-in account's data (history, suggestion and
+/// reminder setting) is pulled from BFF into the device, and wipes it on
+/// sign-out so the previous account's data never shows up for the next
+/// one.
 @MainActor
 final class AccountDataSync {
   /// Matches the web client's `REFRESH_INTERVAL_MS`, so both surfaces
@@ -11,16 +12,19 @@ final class AccountDataSync {
 
   private let historyStore: HistoryStore
   private let suggestionSync: SuggestionSync
+  private let reminderSync: ReminderSync
   private let now: () -> Date
   private var lastRefreshAt: Date?
 
   init(
     historyStore: HistoryStore,
     suggestionSync: SuggestionSync,
+    reminderSync: ReminderSync,
     now: @escaping () -> Date = Date.init
   ) {
     self.historyStore = historyStore
     self.suggestionSync = suggestionSync
+    self.reminderSync = reminderSync
     self.now = now
   }
 
@@ -31,6 +35,7 @@ final class AccountDataSync {
       historyStore.clear()
       suggestionSync.clear()
       lastRefreshAt = nil
+      await reminderSync.clear()
     }
   }
 
@@ -47,8 +52,11 @@ final class AccountDataSync {
 
   private func refresh() async {
     async let history: Void = historyStore.refreshFromRemote()
-    await suggestionSync.refresh()
+    async let suggestion: Void = suggestionSync.refresh()
+    await reminderSync.refreshPreferences()
     await history
+    await suggestion
+    await reminderSync.reschedule()
     lastRefreshAt = now()
   }
 }

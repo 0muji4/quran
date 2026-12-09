@@ -282,3 +282,6 @@
 "profile.reactivation.title" = "Welcome back!";
 "profile.reactivation.body" = "Your account has been restored. Picking up where you left off.";
 "profile.reactivation.dismiss.a11y" = "Dismiss welcome-back message";
+
+/* Daily reminder notification */
+"reminder.notification.body" = "A gentle nudge to practise each day.";

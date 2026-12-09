@@ -67,6 +67,45 @@ final class PreferencesViewModelTests: XCTestCase {
     XCTAssertFalse(sut.preferences.dailyReminderEnabled)
     XCTAssertEqual(sut.errorMessage, PreferencesViewModel.saveFailedMessage)
   }
+
+  // MARK: - Reminders
+
+  func test_setReminderEnabled_on_asksForPermissionAndSchedules() async {
+    let reminders = ReminderFixture()
+    let mock = MockMeClient()
+    mock.updatePreferencesResult = .success(fixture(reminder: true))
+    let sut = PreferencesViewModel(meClient: mock, reminders: reminders.sync)
+
+    await sut.setReminderEnabled(true)
+
+    XCTAssertEqual(reminders.scheduler.authorizationRequestCount, 1)
+    XCTAssertEqual(reminders.scheduler.pending.count, ReminderCoordinator.pendingLimit)
+  }
+
+  func test_setReminderEnabled_whenSaveFails_neitherAsksNorSchedules() async {
+    let reminders = ReminderFixture()
+    let mock = MockMeClient()
+    mock.updatePreferencesResult = .failure(.backendUnavailable(operation: "test"))
+    let sut = PreferencesViewModel(meClient: mock, reminders: reminders.sync)
+
+    await sut.setReminderEnabled(true)
+
+    XCTAssertEqual(reminders.scheduler.authorizationRequestCount, 0)
+    XCTAssertEqual(reminders.scheduler.replaceCount, 0)
+  }
+
+  func test_setReminderTime_reschedulesWithoutAskingForPermission() async {
+    let reminders = ReminderFixture()
+    let mock = MockMeClient()
+    mock.updatePreferencesResult = .success(fixture(reminder: true, time: "21:15"))
+    let sut = PreferencesViewModel(meClient: mock, reminders: reminders.sync, preferences: fixture(reminder: true))
+
+    await sut.setReminderTime("21:15")
+
+    XCTAssertEqual(reminders.scheduler.authorizationRequestCount, 0)
+    XCTAssertEqual(reminders.scheduler.pending.first?.fireDate.hour, 21)
+    XCTAssertEqual(reminders.scheduler.pending.first?.fireDate.minute, 15)
+  }
 }
 
 final class PracticePreferencesHelperTests: XCTestCase {
