@@ -10,6 +10,7 @@ public struct QuranRecitationApp: App {
   private let meClient: MeClient
   private let profileService: ProfileService
   private let historyStore: HistoryStore
+  private let accountDataSync: AccountDataSync
   private let telemetry: Telemetry
 
   public init() {
@@ -43,6 +44,14 @@ public struct QuranRecitationApp: App {
       ),
       isSignedIn: { session.isSignedIn }
     )
+    let accountDataSync = AccountDataSync(
+      historyStore: historyStore,
+      suggestionSync: SuggestionSync(
+        me: meClient,
+        store: UserDefaultsSuggestionStore(),
+        telemetry: telemetry
+      )
+    )
 
     self.telemetry = telemetry
     self.backend = backend
@@ -50,6 +59,7 @@ public struct QuranRecitationApp: App {
     self.meClient = meClient
     self.profileService = profileService
     self.historyStore = historyStore
+    self.accountDataSync = accountDataSync
     self._session = State(initialValue: session)
   }
 
@@ -61,6 +71,7 @@ public struct QuranRecitationApp: App {
         authService: authService,
         telemetry: telemetry,
         historyStore: historyStore,
+        accountDataSync: accountDataSync,
         meClient: meClient,
         profileService: profileService
       )

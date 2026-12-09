@@ -15,6 +15,7 @@ final class MockMeClient: MeClient {
   var recordAttemptResult: Result<Attempt, AppError>?
   var preferencesResult: Result<PracticePreferences, AppError>?
   var updatePreferencesResult: Result<PracticePreferences, AppError>?
+  var suggestionResult: Result<SurahSuggestion, AppError>?
 
   private(set) var lastPracticedCallCount = 0
   private(set) var putLastPracticedCallCount = 0
@@ -24,6 +25,7 @@ final class MockMeClient: MeClient {
   private(set) var recordAttemptCallCount = 0
   private(set) var preferencesCallCount = 0
   private(set) var updatePreferencesCallCount = 0
+  private(set) var suggestionCallCount = 0
 
   private(set) var lastPutLastPracticed: LastPracticed?
   private(set) var lastPutBestScoreKey: String?
@@ -96,6 +98,11 @@ final class MockMeClient: MeClient {
     updatePreferencesCallCount += 1
     lastPreferencesPatch = patch
     return try Self.unwrap(updatePreferencesResult, operation: "mock.me.updatePreferences")
+  }
+
+  func suggestion() async throws -> SurahSuggestion {
+    suggestionCallCount += 1
+    return try Self.unwrap(suggestionResult, operation: "mock.me.suggestion")
   }
 
   private static func unwrap<T>(_ result: Result<T, AppError>?, operation: String) throws -> T {
