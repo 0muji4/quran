@@ -27,6 +27,7 @@ class ReminderSyncTest {
         alarms = ReminderAlarms(
             settings = settings,
             historyStore = InMemoryHistoryStore(),
+            suggestions = InMemorySuggestionStore(),
             scheduler = scheduler,
             notifier = FakeReminderNotifier(),
             now = { Instant.parse("2026-12-09T22:00:00Z") },

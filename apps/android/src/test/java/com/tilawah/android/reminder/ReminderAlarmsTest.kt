@@ -16,12 +16,14 @@ class ReminderAlarmsTest {
     private val on = ReminderSetting(enabled = true, time = "08:00")
     private val settings = InMemoryReminderSettingStore()
     private val history = InMemoryHistoryStore()
+    private val suggestions = InMemorySuggestionStore()
     private val scheduler = FakeAlarmScheduler()
     private val notifier = FakeReminderNotifier()
     private var clock = local("2026-12-10T07:00")
     private val alarms = ReminderAlarms(
         settings = settings,
         historyStore = history,
+        suggestions = suggestions,
         scheduler = scheduler,
         notifier = notifier,
         now = { clock },
@@ -63,6 +65,27 @@ class ReminderAlarmsTest {
     }
 
     @Test
+    fun `the notification names the stored suggestion`() = runTest {
+        alarms.apply(on)
+        suggestions.setSuggestion(Ikhlas)
+        clock = local("2026-12-10T08:00")
+
+        alarms.alarmFired()
+
+        assertEquals(listOf(Ikhlas), notifier.shown)
+    }
+
+    @Test
+    fun `without a stored suggestion the notification is the general nudge`() = runTest {
+        alarms.apply(on)
+        clock = local("2026-12-10T08:00")
+
+        alarms.alarmFired()
+
+        assertEquals(listOf<SuggestedSurah?>(null), notifier.shown)
+    }
+
+    @Test
     fun `the alarm stays silent when the user has practised today and sets tomorrow's`() = runTest {
         alarms.apply(on)
         history.setLastPracticed(practice(at = local("2026-12-10T06:30")))
@@ -101,7 +124,7 @@ class ReminderAlarmsTest {
     fun `reschedule sets the alarm at the set time in the new time zone`() = runTest {
         alarms.apply(on)
         val newYork = ZoneId.of("America/New_York")
-        val movedAlarms = ReminderAlarms(settings, history, scheduler, notifier, now = { clock }, zone = { newYork })
+        val movedAlarms = ReminderAlarms(settings, history, suggestions, scheduler, notifier, now = { clock }, zone = { newYork })
 
         movedAlarms.reschedule()
 

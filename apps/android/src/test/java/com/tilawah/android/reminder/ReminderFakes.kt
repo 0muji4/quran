@@ -17,10 +17,11 @@ class FakeAlarmScheduler : ReminderAlarmScheduler {
 }
 
 class FakeReminderNotifier : ReminderNotifier {
-    var shownCount = 0
-        private set
+    /** The suggestion each notification was shown with, oldest first. */
+    val shown = mutableListOf<SuggestedSurah?>()
+    val shownCount: Int get() = shown.size
 
-    override fun show() {
-        shownCount += 1
+    override fun show(suggestion: SuggestedSurah?) {
+        shown += suggestion
     }
 }

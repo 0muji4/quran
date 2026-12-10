@@ -15,12 +15,12 @@ import com.tilawah.android.MainActivity
 import com.tilawah.android.R
 
 interface ReminderNotifier {
-    fun show()
+    fun show(suggestion: SuggestedSurah?)
 }
 
 class SystemReminderNotifier(private val context: Context) : ReminderNotifier {
 
-    override fun show() {
+    override fun show(suggestion: SuggestedSurah?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
@@ -43,7 +43,7 @@ class SystemReminderNotifier(private val context: Context) : ReminderNotifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentText(context.getString(R.string.reminder_notification_body))
+            .setContentText(reminderBody(context.resources, suggestion))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

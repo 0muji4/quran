@@ -23,6 +23,7 @@ private val mutex = Mutex()
 class ReminderAlarms(
     private val settings: ReminderSettingStore,
     private val historyStore: HistoryStore,
+    private val suggestions: SuggestionStore,
     private val scheduler: ReminderAlarmScheduler,
     private val notifier: ReminderNotifier,
     private val now: () -> Instant = Instant::now,
@@ -43,7 +44,7 @@ class ReminderAlarms(
         val localNow = now().atZone(zone())
         val lastPracticedAt = historyStore.lastPracticed().first()?.practicedAt
         if (setting?.enabled == true && !ReminderCoordinator.practicedToday(lastPracticedAt, localNow)) {
-            notifier.show()
+            notifier.show(suggestions.suggestion())
         }
         schedule(setting)
     }
@@ -64,6 +65,7 @@ class ReminderAlarms(
             return ReminderAlarms(
                 settings = DataStoreReminderSettingStore(app.reminderDataStore),
                 historyStore = DataStoreHistoryStore(app.historyDataStore),
+                suggestions = DataStoreSuggestionStore(app.reminderDataStore),
                 scheduler = AlarmManagerReminderScheduler(app),
                 notifier = SystemReminderNotifier(app),
             )
