@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.tilawah.android.backend.PracticePreferences
 import com.tilawah.android.backend.PracticePreferencesPatch
 import com.tilawah.android.backend.PreferencesClient
+import com.tilawah.android.reminder.ReminderSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
  */
 class PreferencesViewModel(
     private val client: PreferencesClient,
+    private val reminders: ReminderSync? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -56,10 +58,16 @@ class PreferencesViewModel(
         applyEdit(PracticePreferencesPatch(defaultPlaybackSpeed = speed)) { it.copy(defaultPlaybackSpeed = speed) }
 
     fun setReminderEnabled(enabled: Boolean) =
-        applyEdit(PracticePreferencesPatch(dailyReminderEnabled = enabled)) { it.copy(dailyReminderEnabled = enabled) }
+        applyEdit(
+            PracticePreferencesPatch(dailyReminderEnabled = enabled),
+            onSaved = { reminders?.preferencesSaved(it) },
+        ) { it.copy(dailyReminderEnabled = enabled) }
 
     fun setReminderTime(time: String) =
-        applyEdit(PracticePreferencesPatch(dailyReminderTime = time)) { it.copy(dailyReminderTime = time) }
+        applyEdit(
+            PracticePreferencesPatch(dailyReminderTime = time),
+            onSaved = { reminders?.preferencesSaved(it) },
+        ) { it.copy(dailyReminderTime = time) }
 
     /**
      * Apply [optimistic] locally, PATCH [patch], and reconcile against the
@@ -67,17 +75,20 @@ class PreferencesViewModel(
      */
     private fun applyEdit(
         patch: PracticePreferencesPatch,
+        onSaved: suspend (PracticePreferences) -> Unit = {},
         optimistic: (PracticePreferences) -> PracticePreferences,
     ) {
         val previous = _state.value.preferences
         _state.update { it.copy(preferences = optimistic(it.preferences), errorMessage = null) }
         viewModelScope.launch {
-            try {
-                val echoed = client.updatePreferences(patch)
-                _state.update { it.copy(preferences = echoed) }
+            val echoed = try {
+                client.updatePreferences(patch)
             } catch (_: Throwable) {
                 _state.update { it.copy(preferences = previous, errorMessage = SAVE_FAILED_MESSAGE) }
+                return@launch
             }
+            _state.update { it.copy(preferences = echoed) }
+            onSaved(echoed)
         }
     }
 
