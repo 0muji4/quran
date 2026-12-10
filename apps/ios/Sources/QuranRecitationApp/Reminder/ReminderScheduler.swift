@@ -3,11 +3,16 @@ import UserNotifications
 
 /// What a daily reminder says.
 struct ReminderContent: Equatable {
+  static let surahIdKey = "surahId"
+
   let body: String
+  /// The surah a tap opens; `nil` opens the Library.
+  let surahId: String?
 
   /// Names the suggested surah, or nudges in general before the first
   /// suggestion has been fetched.
   init(suggestion: SuggestedSurah?) {
+    surahId = suggestion?.surahId
     guard let suggestion else {
       body = NSLocalizedString("reminder.notification.body", bundle: .module, comment: "")
       return
@@ -65,6 +70,9 @@ final class UserNotificationReminderScheduler: ReminderScheduler {
       let notification = UNMutableNotificationContent()
       notification.body = content.body
       notification.sound = .default
+      if let surahId = content.surahId {
+        notification.userInfo = [ReminderContent.surahIdKey: surahId]
+      }
       try await center.add(UNNotificationRequest(
         identifier: reminder.identifier,
         content: notification,

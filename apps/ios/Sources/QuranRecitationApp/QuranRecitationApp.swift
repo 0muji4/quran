@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// The app: builds the services once and shows `AppRoot` with them. It lives in the
 /// `QuranRecitationApp` library so tests can link everything the app is made of;
@@ -12,6 +13,8 @@ public struct QuranRecitationApp: App {
   private let historyStore: HistoryStore
   private let accountDataSync: AccountDataSync
   private let reminderSync: ReminderSync
+  private let reminderTapRouter: ReminderTapRouter
+  private let notificationDelegate: ReminderNotificationDelegate
   private let telemetry: Telemetry
 
   public init() {
@@ -72,6 +75,13 @@ public struct QuranRecitationApp: App {
     self.historyStore = historyStore
     self.accountDataSync = accountDataSync
     self.reminderSync = reminderSync
+    // Set before launch finishes, so a tap that launched the app is
+    // delivered.
+    let reminderTapRouter = ReminderTapRouter()
+    let notificationDelegate = ReminderNotificationDelegate(router: reminderTapRouter)
+    UNUserNotificationCenter.current().delegate = notificationDelegate
+    self.reminderTapRouter = reminderTapRouter
+    self.notificationDelegate = notificationDelegate
     self._session = State(initialValue: session)
   }
 
@@ -86,7 +96,8 @@ public struct QuranRecitationApp: App {
         accountDataSync: accountDataSync,
         meClient: meClient,
         profileService: profileService,
-        reminderSync: reminderSync
+        reminderSync: reminderSync,
+        reminderTapRouter: reminderTapRouter
       )
     }
   }
