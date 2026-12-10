@@ -284,3 +284,4 @@
 
 /* Daily reminder notification */
 "reminder.notification.body" = "A gentle nudge to practise each day.";
+"reminder.notification.body.suggested" = "Today's suggestion: %1$@ (%2$ld ayahs)";

@@ -3,7 +3,7 @@ import XCTest
 
 @MainActor
 final class ReminderSyncTests: XCTestCase {
-  func test_refreshPreferences_thenReschedule_registersRemindersWithTheGenericBody() async {
+  func test_refreshPreferences_thenReschedule_registersRemindersWithTheGeneralBody() async {
     let f = ReminderFixture()
     f.me.preferencesResult = .success(ReminderFixture.preferences(enabled: true))
 
@@ -12,7 +12,28 @@ final class ReminderSyncTests: XCTestCase {
 
     XCTAssertEqual(f.scheduler.pending.count, ReminderCoordinator.pendingLimit)
     XCTAssertEqual(f.scheduler.pending.first?.identifier, "daily-reminder-2026-12-10")
-    XCTAssertEqual(f.scheduler.content, .generic)
+    XCTAssertEqual(f.scheduler.content?.body, "A gentle nudge to practise each day.")
+  }
+
+  func test_reschedule_withAStoredSuggestion_namesTheSurahInTheBody() async {
+    let f = ReminderFixture()
+    f.suggestions.setSuggestion(.ikhlas)
+
+    await f.sync.preferencesSaved(ReminderFixture.preferences(enabled: true))
+
+    XCTAssertEqual(f.scheduler.content?.body, "Today's suggestion: Al-Ikhlas (4 ayahs)")
+  }
+
+  func test_reschedule_afterTheSuggestionChanges_replacesTheReminders() async {
+    let f = ReminderFixture()
+    f.suggestions.setSuggestion(.ikhlas)
+    await f.sync.preferencesSaved(ReminderFixture.preferences(enabled: true))
+
+    f.suggestions.setSuggestion(.asr)
+    await f.sync.reschedule()
+
+    XCTAssertEqual(f.scheduler.replaceCount, 2)
+    XCTAssertEqual(f.scheduler.content?.body, "Today's suggestion: Al-Asr (3 ayahs)")
   }
 
   func test_reschedule_beforeTheSettingIsKnown_leavesTheRemindersAlone() async {
@@ -105,6 +126,7 @@ final class ReminderSyncTests: XCTestCase {
 struct ReminderFixture {
   let me = MockMeClient()
   let history = InMemoryHistoryStore()
+  let suggestions = InMemorySuggestionStore()
   let scheduler = FakeReminderScheduler()
   let telemetry = TelemetrySpy()
   let now: Date
@@ -118,6 +140,7 @@ struct ReminderFixture {
     sync = ReminderSync(
       me: me,
       historyStore: history,
+      suggestions: suggestions,
       scheduler: scheduler,
       telemetry: telemetry,
       now: { now },

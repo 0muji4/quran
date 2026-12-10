@@ -12,7 +12,7 @@ final class AccountDataSyncTests: XCTestCase {
     await f.sync.sessionChanged(isSignedIn: true)
 
     XCTAssertEqual(f.history.refreshCount, 1)
-    XCTAssertEqual(f.suggestions.suggestion(), SurahSuggestion(surahId: "112"))
+    XCTAssertEqual(f.suggestions.suggestion(), .ikhlas)
   }
 
   func test_signIn_schedulesRemindersFromTheFetchedSetting() async {
@@ -26,7 +26,7 @@ final class AccountDataSyncTests: XCTestCase {
 
   func test_signOut_clearsHistoryAndSuggestionWithoutFetching() async {
     let f = Fixture()
-    f.suggestions.setSuggestion(SurahSuggestion(surahId: "103"))
+    f.suggestions.setSuggestion(.asr)
 
     await f.sync.sessionChanged(isSignedIn: false)
 
@@ -43,6 +43,39 @@ final class AccountDataSyncTests: XCTestCase {
     await f.sync.sessionChanged(isSignedIn: false)
 
     XCTAssertEqual(f.scheduler.pending, [])
+  }
+
+  // MARK: - History changes
+
+  func test_historyChanged_withANewPractice_refetchesTheSuggestionForTheReminder() async {
+    let f = Fixture()
+    await f.sync.sessionChanged(isSignedIn: true)
+    f.me.suggestionResult = .success(SurahSuggestion(surahId: "103"))
+
+    f.history.setLastPracticed(practice(at: f.clock.now))
+    await f.sync.historyChanged(isSignedIn: true)
+
+    XCTAssertEqual(f.me.suggestionCallCount, 2)
+    XCTAssertEqual(f.scheduler.content, ReminderContent(suggestion: .asr))
+  }
+
+  func test_historyChanged_withThePracticeTheRefreshAlreadySaw_doesNotRefetch() async {
+    let f = Fixture()
+    f.history.setLastPracticed(practice(at: f.clock.now - 3600))
+    await f.sync.sessionChanged(isSignedIn: true)
+
+    await f.sync.historyChanged(isSignedIn: true)
+
+    XCTAssertEqual(f.me.suggestionCallCount, 1)
+  }
+
+  func test_historyChanged_whileSignedOut_doesNotFetch() async {
+    let f = Fixture()
+
+    f.history.setLastPracticed(practice(at: f.clock.now))
+    await f.sync.historyChanged(isSignedIn: false)
+
+    XCTAssertEqual(f.me.suggestionCallCount, 0)
   }
 
   // MARK: - Return to the foreground
@@ -101,6 +134,17 @@ final class AccountDataSyncTests: XCTestCase {
   }
 }
 
+private func practice(at date: Date) -> LastPracticed {
+  LastPracticed(
+    surahId: "112",
+    ayahNumber: 1,
+    surahNameEn: "Al-Ikhlas",
+    surahNameAr: "الإخلاص",
+    ayahCount: 4,
+    practicedAt: date
+  )
+}
+
 @MainActor
 private struct Fixture {
   let history = CountingHistoryStore()
@@ -115,10 +159,16 @@ private struct Fixture {
     me.preferencesResult = .success(ReminderFixture.preferences(enabled: true))
     sync = AccountDataSync(
       historyStore: history,
-      suggestionSync: SuggestionSync(me: me, store: suggestions, telemetry: TelemetrySpy()),
+      suggestionSync: SuggestionSync(
+        me: me,
+        surahs: MockBackend.knowingSuggestedSurahs(),
+        store: suggestions,
+        telemetry: TelemetrySpy()
+      ),
       reminderSync: ReminderSync(
         me: me,
         historyStore: history,
+        suggestions: suggestions,
         scheduler: scheduler,
         telemetry: TelemetrySpy(),
         now: { [clock] in clock.now }

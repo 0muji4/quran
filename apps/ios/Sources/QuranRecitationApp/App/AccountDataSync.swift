@@ -15,6 +15,7 @@ final class AccountDataSync {
   private let reminderSync: ReminderSync
   private let now: () -> Date
   private var lastRefreshAt: Date?
+  private var lastSeenPracticedAt: Date?
 
   init(
     historyStore: HistoryStore,
@@ -35,6 +36,7 @@ final class AccountDataSync {
       historyStore.clear()
       suggestionSync.clear()
       lastRefreshAt = nil
+      lastSeenPracticedAt = nil
       await reminderSync.clear()
     }
   }
@@ -50,7 +52,22 @@ final class AccountDataSync {
     await refresh()
   }
 
+  /// A new practice changes what the BFF suggests next, and removes
+  /// today's reminder.
+  func historyChanged(isSignedIn: Bool) async {
+    let practicedAt = historyStore.lastPracticed()?.practicedAt
+    if isSignedIn, let practicedAt, practicedAt != lastSeenPracticedAt {
+      lastSeenPracticedAt = practicedAt
+      await suggestionSync.refresh()
+    }
+    await reminderSync.reschedule()
+  }
+
   private func refresh() async {
+    // This refresh fetches the suggestion itself; only a practice newer
+    // than the one already on the device makes `historyChanged` fetch
+    // it again.
+    lastSeenPracticedAt = historyStore.lastPracticed()?.practicedAt
     async let history: Void = historyStore.refreshFromRemote()
     async let suggestion: Void = suggestionSync.refresh()
     await reminderSync.refreshPreferences()
