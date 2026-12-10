@@ -13,6 +13,7 @@ final class ReminderSyncTests: XCTestCase {
     XCTAssertEqual(f.scheduler.pending.count, ReminderCoordinator.pendingLimit)
     XCTAssertEqual(f.scheduler.pending.first?.identifier, "daily-reminder-2026-12-10")
     XCTAssertEqual(f.scheduler.content?.body, "A gentle nudge to practise each day.")
+    XCTAssertNil(f.scheduler.content?.surahId)
   }
 
   func test_reschedule_withAStoredSuggestion_namesTheSurahInTheBody() async {
@@ -22,6 +23,7 @@ final class ReminderSyncTests: XCTestCase {
     await f.sync.preferencesSaved(ReminderFixture.preferences(enabled: true))
 
     XCTAssertEqual(f.scheduler.content?.body, "Today's suggestion: Al-Ikhlas (4 ayahs)")
+    XCTAssertEqual(f.scheduler.content?.surahId, "112")
   }
 
   func test_reschedule_afterTheSuggestionChanges_replacesTheReminders() async {

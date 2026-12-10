@@ -15,6 +15,7 @@ struct AppRoot: View {
   private let historyStore: HistoryStore
   private let accountDataSync: AccountDataSync
   private let reminderSync: ReminderSync?
+  private let reminderTapRouter: ReminderTapRouter?
   private let session: SessionStore
   @Environment(\.scenePhase) private var scenePhase
   @State private var selectedTab: AppTab = .library
@@ -30,7 +31,8 @@ struct AppRoot: View {
     referenceClient: ReferenceAudioClient? = nil,
     meClient: MeClient? = nil,
     profileService: ProfileService? = nil,
-    reminderSync: ReminderSync? = nil
+    reminderSync: ReminderSync? = nil,
+    reminderTapRouter: ReminderTapRouter? = nil
   ) {
     self.session = session
     self.backend = backend
@@ -42,6 +44,7 @@ struct AppRoot: View {
     self.meClient = meClient
     self.profileService = profileService
     self.reminderSync = reminderSync
+    self.reminderTapRouter = reminderTapRouter
     // Default Practice opens at Al-Fatihah ayah 1. The Library Continue
     // card overrides via `practiceContext` when the user resumes.
     self._practiceContext = State(initialValue: PracticeContext(surahId: "1", ayahNumber: 1))
@@ -62,6 +65,17 @@ struct AppRoot: View {
     }
     .task(id: session.currentUser?.id) {
       await accountDataSync.sessionChanged(isSignedIn: session.isSignedIn)
+    }
+    .onChange(of: reminderTapRouter?.pending, initial: true) {
+      switch reminderTapRouter?.take() {
+      case let .practice(surahId):
+        practiceContext = PracticeContext(surahId: surahId, ayahNumber: 1)
+        selectedTab = .practice
+      case .library:
+        selectedTab = .library
+      case nil:
+        break
+      }
     }
     .onReceive(historyStore.changes) {
       Task { await accountDataSync.historyChanged(isSignedIn: session.isSignedIn) }
