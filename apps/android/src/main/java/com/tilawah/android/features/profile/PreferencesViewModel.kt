@@ -2,9 +2,12 @@ package com.tilawah.android.features.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tilawah.android.app.AppError
 import com.tilawah.android.backend.PracticePreferences
 import com.tilawah.android.backend.PracticePreferencesPatch
 import com.tilawah.android.backend.PreferencesClient
+import com.tilawah.android.reminder.ReminderAuthorization
+import com.tilawah.android.reminder.ReminderPermission
 import com.tilawah.android.reminder.ReminderSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +25,7 @@ import kotlinx.coroutines.launch
 class PreferencesViewModel(
     private val client: PreferencesClient,
     private val reminders: ReminderSync? = null,
+    private val permission: ReminderPermission? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -48,6 +52,29 @@ class PreferencesViewModel(
                 null
             }
             _state.update { it.copy(preferences = loaded ?: it.preferences, isLoaded = true) }
+        }
+    }
+
+    /** Read whenever the screen resumes, since the user can change it in the system settings at any time. */
+    fun refreshReminderAuthorization() {
+        val permission = permission ?: return
+        viewModelScope.launch {
+            val authorization = permission.authorization()
+            _state.update { it.copy(reminderAuthorization = authorization) }
+        }
+    }
+
+    fun notificationPromptAnswered() {
+        val permission = permission ?: return
+        viewModelScope.launch {
+            try {
+                permission.markAsked()
+            } catch (_: AppError) {
+                // The notice then offers the prompt again, which Android
+                // answers at once if the user has declined for good.
+            }
+            val authorization = permission.authorization()
+            _state.update { it.copy(reminderAuthorization = authorization) }
         }
     }
 
@@ -103,4 +130,27 @@ data class PreferencesUiState(
     /** Whether the first GET has resolved — gates the loading affordance. */
     val isLoaded: Boolean,
     val errorMessage: String?,
-)
+    /** Null until first read, and without a [ReminderPermission]. */
+    val reminderAuthorization: ReminderAuthorization? = null,
+) {
+    /** Shown when the reminder is on for the account but this device will not show it. */
+    val reminderPermissionNotice: ReminderPermissionNotice?
+        get() = if (!preferences.dailyReminderEnabled) {
+            null
+        } else {
+            when (reminderAuthorization) {
+                ReminderAuthorization.NotAsked -> ReminderPermissionNotice.NotAsked
+                ReminderAuthorization.Denied -> ReminderPermissionNotice.Denied
+                ReminderAuthorization.Allowed, null -> null
+            }
+        }
+}
+
+/** Why a reminder that is on will not show on this device. */
+enum class ReminderPermissionNotice {
+    /** The app can show the system prompt. */
+    NotAsked,
+
+    /** Only the system settings can change it. */
+    Denied,
+}

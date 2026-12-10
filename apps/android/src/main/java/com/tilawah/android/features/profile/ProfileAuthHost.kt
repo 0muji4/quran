@@ -17,6 +17,7 @@ import com.tilawah.android.features.auth.AuthMode
 import com.tilawah.android.features.auth.AuthViewModel
 import com.tilawah.android.features.auth.SignInScreen
 import com.tilawah.android.features.auth.SignUpScreen
+import com.tilawah.android.reminder.ReminderPermission
 import com.tilawah.android.reminder.ReminderSync
 import com.tilawah.android.storage.AuthSession
 import com.tilawah.android.storage.toAuthUser
@@ -39,6 +40,7 @@ fun ProfileAuthHost(
     preferencesClient: PreferencesClient,
     profileViewModel: ProfileViewModel,
     reminderSync: ReminderSync? = null,
+    reminderPermission: ReminderPermission? = null,
     modifier: Modifier = Modifier,
 ) {
     val session by profileViewModel.session.collectAsStateWithLifecycle()
@@ -65,7 +67,13 @@ fun ProfileAuthHost(
             val preferencesViewModel: PreferencesViewModel = viewModel(
                 key = "preferences-${session?.user?.id}",
                 factory = viewModelFactory {
-                    initializer { PreferencesViewModel(client = preferencesClient, reminders = reminderSync) }
+                    initializer {
+                        PreferencesViewModel(
+                            client = preferencesClient,
+                            reminders = reminderSync,
+                            permission = reminderPermission,
+                        )
+                    }
                 },
             )
             ProfileScreen(

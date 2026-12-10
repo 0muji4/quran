@@ -38,6 +38,7 @@ class ProfileContentSnapshotTest(
                     user = scene.user,
                     preferences = scene.preferences,
                     preferencesError = null,
+                    reminderPermissionNotice = scene.notice,
                     streakDays = 5,
                     showReactivationBanner = scene.banner,
                     actions = ProfileActions(),
@@ -52,6 +53,7 @@ class ProfileContentSnapshotTest(
         val user: StoredAuthUser?,
         val preferences: PracticePreferences = PracticePreferences.Default,
         val banner: Boolean = false,
+        val notice: ReminderPermissionNotice? = null,
         val height: Dp = PHONE_HEIGHT,
     ) {
         override fun toString(): String = id
@@ -73,12 +75,29 @@ class ProfileContentSnapshotTest(
             passwordChangedAt = "2026-11-02T10:00:00Z",
         )
 
+        private val reminderOn =
+            PracticePreferences.Default.copy(dailyReminderEnabled = true, dailyReminderTime = "08:00")
+
         private val scenes = listOf(
             Scene("signedIn", amina, height = FULL_PAGE),
             Scene(
                 "reminderOn",
                 amina,
-                preferences = PracticePreferences.Default.copy(dailyReminderEnabled = true, dailyReminderTime = "08:00"),
+                preferences = reminderOn,
+                height = FULL_PAGE,
+            ),
+            Scene(
+                "reminderOn_notificationsNotAskedYet",
+                amina,
+                preferences = reminderOn,
+                notice = ReminderPermissionNotice.NotAsked,
+                height = FULL_PAGE,
+            ),
+            Scene(
+                "reminderOn_notificationsDenied",
+                amina,
+                preferences = reminderOn,
+                notice = ReminderPermissionNotice.Denied,
                 height = FULL_PAGE,
             ),
             Scene("welcomeBack", amina, banner = true),

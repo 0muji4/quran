@@ -14,6 +14,8 @@ import androidx.core.content.ContextCompat
 import com.tilawah.android.MainActivity
 import com.tilawah.android.R
 
+const val REMINDER_CHANNEL_ID = "daily_reminder"
+
 interface ReminderNotifier {
     fun show(suggestion: SuggestedSurah?)
 }
@@ -30,7 +32,7 @@ class SystemReminderNotifier(private val context: Context) : ReminderNotifier {
         val manager = NotificationManagerCompat.from(context)
         manager.createNotificationChannel(
             NotificationChannel(
-                CHANNEL_ID,
+                REMINDER_CHANNEL_ID,
                 context.getString(R.string.reminder_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
@@ -41,7 +43,7 @@ class SystemReminderNotifier(private val context: Context) : ReminderNotifier {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, REMINDER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentText(reminderBody(context.resources, suggestion))
             .setContentIntent(open)
@@ -51,7 +53,6 @@ class SystemReminderNotifier(private val context: Context) : ReminderNotifier {
     }
 
     private companion object {
-        const val CHANNEL_ID = "daily_reminder"
         const val NOTIFICATION_ID = 1
     }
 }

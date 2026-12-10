@@ -1,7 +1,9 @@
 package com.tilawah.android.features.profile
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,10 +49,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tilawah.android.R
 import com.tilawah.android.backend.PracticePreferences
@@ -97,13 +103,23 @@ fun ProfileScreen(
     // Resolve the stored row when the tab first appears; the ViewModel no-ops
     // on repeat calls, and a failed load degrades to the rendered defaults.
     LaunchedEffect(preferencesViewModel) { preferencesViewModel?.load() }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { preferencesViewModel?.refreshReminderAuthorization() }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        preferencesViewModel?.notificationPromptAnswered()
+    }
+    val askForNotifications = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    val context = LocalContext.current
 
     AppTheme {
         ProfileContent(
             user = session?.user,
             preferences = preferencesState?.preferences ?: PracticePreferences.Default,
             preferencesError = preferencesState?.errorMessage,
+            reminderPermissionNotice = preferencesState?.reminderPermissionNotice,
             streakDays = streakDays,
             showReactivationBanner = showReactivationBanner,
             actions = ProfileActions(
@@ -121,10 +137,15 @@ fun ProfileScreen(
                     // Asked here, where the user has just chosen reminders on
                     // this device, and not when the setting arrives from
                     // another device.
-                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
+                    if (enabled) askForNotifications()
                     preferencesViewModel?.setReminderEnabled(enabled)
+                },
+                onAllowNotifications = askForNotifications,
+                onOpenNotificationSettings = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                    )
                 },
                 onReminderTimeChange = { time -> preferencesViewModel?.setReminderTime(time) },
             ),
@@ -147,6 +168,8 @@ internal data class ProfileActions(
     val onPlaybackSpeedChange: (Double) -> Unit = {},
     val onReminderEnabledChange: (Boolean) -> Unit = {},
     val onReminderTimeChange: (String) -> Unit = {},
+    val onAllowNotifications: () -> Unit = {},
+    val onOpenNotificationSettings: () -> Unit = {},
 )
 
 /**
@@ -155,6 +178,7 @@ internal data class ProfileActions(
  *
  * @param user the signed-in user, or null when signed out.
  * @param preferencesError a failed preference save, shown under the preferences.
+ * @param reminderPermissionNotice shown under the reminder rows when this device will not show the reminder.
  */
 @Composable
 internal fun ProfileContent(
@@ -165,6 +189,7 @@ internal fun ProfileContent(
     showReactivationBanner: Boolean,
     actions: ProfileActions,
     modifier: Modifier = Modifier,
+    reminderPermissionNotice: ReminderPermissionNotice? = null,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = AppTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -176,6 +201,7 @@ internal fun ProfileContent(
                     user = user,
                     preferences = preferences,
                     preferencesError = preferencesError,
+                    reminderPermissionNotice = reminderPermissionNotice,
                     streakDays = streakDays,
                     showReactivationBanner = showReactivationBanner,
                     actions = actions,
@@ -234,6 +260,7 @@ private fun SignedIn(
     user: StoredAuthUser,
     preferences: PracticePreferences,
     preferencesError: String?,
+    reminderPermissionNotice: ReminderPermissionNotice?,
     streakDays: Int,
     showReactivationBanner: Boolean,
     actions: ProfileActions,
@@ -251,7 +278,12 @@ private fun SignedIn(
             ReactivationBanner(onDismiss = actions.onAcknowledgeReactivation)
         }
         ProfileCard(user = user, streakDays = streakDays, onEditProfile = actions.onEditProfile)
-        PreferencesSection(preferences = preferences, error = preferencesError, actions = actions)
+        PreferencesSection(
+            preferences = preferences,
+            error = preferencesError,
+            reminderPermissionNotice = reminderPermissionNotice,
+            actions = actions,
+        )
         AccountSection(
             email = user.email,
             passwordChangedAt = user.passwordChangedAt,
@@ -359,6 +391,7 @@ private fun ProfileBadge(text: String, streak: Boolean = false) {
 private fun PreferencesSection(
     preferences: PracticePreferences,
     error: String?,
+    reminderPermissionNotice: ReminderPermissionNotice?,
     actions: ProfileActions,
 ) {
     var editingTime by remember { mutableStateOf(false) }
@@ -396,6 +429,10 @@ private fun PreferencesSection(
                 colors = rowColors(),
             )
         }
+        reminderPermissionNotice?.let {
+            RowDivider()
+            ReminderPermissionRow(notice = it, actions = actions)
+        }
     }
     error?.let {
         Text(text = it, style = AppTheme.typography.bodySmall, color = AppTheme.colorScheme.error)
@@ -410,6 +447,25 @@ private fun PreferencesSection(
             onDismiss = { editingTime = false },
         )
     }
+}
+
+@Composable
+private fun ReminderPermissionRow(notice: ReminderPermissionNotice, actions: ProfileActions) {
+    ListItem(
+        leadingContent = { Icon(imageVector = Icons.Outlined.NotificationsOff, contentDescription = null) },
+        headlineContent = { Text(text = stringResource(R.string.profile_pref_reminder_permission_message)) },
+        supportingContent = {
+            when (notice) {
+                ReminderPermissionNotice.NotAsked -> TextButton(onClick = actions.onAllowNotifications) {
+                    Text(text = stringResource(R.string.profile_pref_reminder_permission_allow))
+                }
+                ReminderPermissionNotice.Denied -> TextButton(onClick = actions.onOpenNotificationSettings) {
+                    Text(text = stringResource(R.string.profile_pref_reminder_permission_open_settings))
+                }
+            }
+        },
+        colors = rowColors(),
+    )
 }
 
 /** A preference chosen from a dropdown anchored to the row; a check marks the current choice. */

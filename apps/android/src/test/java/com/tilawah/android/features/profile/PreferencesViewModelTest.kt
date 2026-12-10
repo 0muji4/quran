@@ -5,8 +5,10 @@ import com.tilawah.android.backend.MockPreferencesClient
 import com.tilawah.android.backend.PracticePreferences
 import com.tilawah.android.reminder.FakeAlarmScheduler
 import com.tilawah.android.reminder.FakeReminderNotifier
+import com.tilawah.android.reminder.FakeReminderPermission
 import com.tilawah.android.reminder.InMemoryReminderSettingStore
 import com.tilawah.android.reminder.InMemorySuggestionStore
+import com.tilawah.android.reminder.ReminderAuthorization
 import com.tilawah.android.reminder.ReminderAlarms
 import com.tilawah.android.reminder.ReminderSetting
 import com.tilawah.android.reminder.ReminderSync
@@ -177,6 +179,98 @@ class PreferencesViewModelTest {
 
         assertNull(reminders.settings.setting())
         assertNull(reminders.alarm.scheduledAt)
+    }
+
+    // Notification permission notice
+
+    private val reminderOn = PracticePreferences.Default.copy(dailyReminderEnabled = true)
+
+    private fun permissionViewModel(
+        permission: FakeReminderPermission,
+        preferences: PracticePreferences = reminderOn,
+    ): PreferencesViewModel {
+        val viewModel = PreferencesViewModel(
+            MockPreferencesClient(preferencesResult = Result.success(preferences)),
+            permission = permission,
+        )
+        viewModel.load()
+        return viewModel
+    }
+
+    @Test
+    fun `no notice before this device's permission has been read`() = runTest {
+        val viewModel = permissionViewModel(FakeReminderPermission(ReminderAuthorization.Denied))
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.reminderPermissionNotice)
+    }
+
+    @Test
+    fun `a reminder on a device never asked offers the system prompt`() = runTest {
+        val viewModel = permissionViewModel(FakeReminderPermission(ReminderAuthorization.NotAsked))
+
+        viewModel.refreshReminderAuthorization()
+        advanceUntilIdle()
+
+        assertEquals(ReminderPermissionNotice.NotAsked, viewModel.state.value.reminderPermissionNotice)
+    }
+
+    @Test
+    fun `a reminder on a device that declined offers the settings`() = runTest {
+        val viewModel = permissionViewModel(FakeReminderPermission(ReminderAuthorization.Denied))
+
+        viewModel.refreshReminderAuthorization()
+        advanceUntilIdle()
+
+        assertEquals(ReminderPermissionNotice.Denied, viewModel.state.value.reminderPermissionNotice)
+    }
+
+    @Test
+    fun `no notice when this device shows notifications`() = runTest {
+        val viewModel = permissionViewModel(FakeReminderPermission(ReminderAuthorization.Allowed))
+
+        viewModel.refreshReminderAuthorization()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.reminderPermissionNotice)
+    }
+
+    @Test
+    fun `no notice while the reminder is off`() = runTest {
+        val viewModel = permissionViewModel(
+            FakeReminderPermission(ReminderAuthorization.Denied),
+            preferences = PracticePreferences.Default,
+        )
+
+        viewModel.refreshReminderAuthorization()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.reminderPermissionNotice)
+    }
+
+    @Test
+    fun `declining the prompt turns the notice into the settings one`() = runTest {
+        val permission = FakeReminderPermission(ReminderAuthorization.NotAsked, answer = ReminderAuthorization.Denied)
+        val viewModel = permissionViewModel(permission)
+        viewModel.refreshReminderAuthorization()
+
+        viewModel.notificationPromptAnswered()
+        advanceUntilIdle()
+
+        assertEquals(1, permission.askedCount)
+        assertEquals(ReminderPermissionNotice.Denied, viewModel.state.value.reminderPermissionNotice)
+    }
+
+    @Test
+    fun `allowing in the prompt hides the notice`() = runTest {
+        val permission = FakeReminderPermission(ReminderAuthorization.NotAsked, answer = ReminderAuthorization.Allowed)
+        val viewModel = permissionViewModel(permission)
+        viewModel.refreshReminderAuthorization()
+
+        viewModel.notificationPromptAnswered()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.reminderPermissionNotice)
     }
 
     private class ReminderFixture(client: MockPreferencesClient) {
