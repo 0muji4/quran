@@ -158,9 +158,7 @@ fun AppRoot(
     reminderTapRouter: ReminderTapRouter? = null,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelTab.Library) }
-    var practiceTarget by remember { mutableStateOf(DefaultPractice) }
-    var resultJobId: String? by remember { mutableStateOf(null) }
-    var resultRecordingPath: String? by remember { mutableStateOf(null) }
+    val practice = remember { PracticeTabState(DefaultPractice) }
 
     // Compose the history-store chain:
     //   DataStoreHistoryStore (or InMemoryHistoryStore in dev/test)
@@ -216,13 +214,15 @@ fun AppRoot(
     LaunchedEffect(reminderTapRouter?.pending) {
         when (val destination = reminderTapRouter?.take()) {
             is ReminderDestination.Practice -> {
-                practiceTarget = LastPracticed(
-                    surahId = destination.surahId,
-                    ayahNumber = 1,
-                    surahNameEn = "",
-                    surahNameAr = "",
-                    ayahCount = 0,
-                    practicedAt = java.time.Instant.EPOCH,
+                practice.open(
+                    LastPracticed(
+                        surahId = destination.surahId,
+                        ayahNumber = 1,
+                        surahNameEn = "",
+                        surahNameAr = "",
+                        ayahCount = 0,
+                        practicedAt = java.time.Instant.EPOCH,
+                    ),
                 )
                 selectedTab = TopLevelTab.Practice
             }
@@ -279,52 +279,45 @@ fun AppRoot(
                     telemetry = telemetry,
                     historyStore = historyStore,
                     onResume = { entry ->
-                        practiceTarget = entry
+                        practice.open(entry)
                         selectedTab = TopLevelTab.Practice
                     },
                     onSurahOpened = { surah ->
-                        practiceTarget = LastPracticed(
-                            surahId = surah.id,
-                            ayahNumber = 1,
-                            surahNameEn = surah.nameEn,
-                            surahNameAr = surah.nameAr,
-                            ayahCount = surah.ayahCount,
-                            practicedAt = java.time.Instant.EPOCH,
+                        practice.open(
+                            LastPracticed(
+                                surahId = surah.id,
+                                ayahNumber = 1,
+                                surahNameEn = surah.nameEn,
+                                surahNameAr = surah.nameAr,
+                                ayahCount = surah.ayahCount,
+                                practicedAt = java.time.Instant.EPOCH,
+                            ),
                         )
                         selectedTab = TopLevelTab.Practice
                     },
                 )
                 TopLevelTab.Practice -> {
-                    val activeResult = resultJobId
+                    val activeResult = practice.result
                     if (activeResult != null) {
                         ResultTabHost(
                             backend = backend,
                             telemetry = telemetry,
-                            jobId = activeResult,
-                            recordingPath = resultRecordingPath,
-                            target = practiceTarget,
-                            onNavigateBack = { resultJobId = null },
-                            onTryAgain = { resultJobId = null },
-                            onContinue = {
-                                practiceTarget = practiceTarget.copy(
-                                    ayahNumber = practiceTarget.ayahNumber + 1,
-                                )
-                                resultJobId = null
-                                resultRecordingPath = null
-                            },
+                            jobId = activeResult.jobId,
+                            recordingPath = activeResult.recordingPath,
+                            target = practice.target,
+                            onNavigateBack = practice::closeResult,
+                            onTryAgain = practice::closeResult,
+                            onContinue = practice::continueToNextAyah,
                         )
                     } else {
                         PracticeTabHost(
-                            target = practiceTarget,
+                            target = practice.target,
                             backend = backend,
                             telemetry = telemetry,
                             historyStore = historyStore,
                             onNavigateBack = { selectedTab = TopLevelTab.Library },
-                            onResultRequested = { jobId, recPath ->
-                                resultJobId = jobId
-                                resultRecordingPath = recPath
-                            },
-                            onNavigateToAyah = { practiceTarget = practiceTarget.copy(ayahNumber = it) },
+                            onResultRequested = practice::showResult,
+                            onNavigateToAyah = practice::goToAyah,
                         )
                     }
                 }
