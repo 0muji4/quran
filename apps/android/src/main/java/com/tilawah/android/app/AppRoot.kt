@@ -158,7 +158,7 @@ fun AppRoot(
     reminderTapRouter: ReminderTapRouter? = null,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelTab.Library) }
-    val practice = remember { PracticeTabState(DefaultPractice) }
+    val practice = rememberPracticeTabState(DefaultPractice)
 
     // Compose the history-store chain:
     //   DataStoreHistoryStore (or InMemoryHistoryStore in dev/test)
