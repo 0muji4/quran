@@ -62,7 +62,9 @@ import com.tilawah.android.designsystem.AppTheme
 import com.tilawah.android.reminder.DataStoreSuggestionStore
 import com.tilawah.android.reminder.InMemorySuggestionStore
 import com.tilawah.android.reminder.ReminderAlarms
+import com.tilawah.android.reminder.ReminderDestination
 import com.tilawah.android.reminder.ReminderSync
+import com.tilawah.android.reminder.ReminderTapRouter
 import com.tilawah.android.reminder.SystemReminderPermission
 import com.tilawah.android.reminder.SuggestionStore
 import com.tilawah.android.reminder.SuggestionSync
@@ -153,6 +155,7 @@ fun AppRoot(
     },
     suggestionStore: SuggestionStore = defaultSuggestionStore(),
     reminderAlarms: ReminderAlarms = defaultReminderAlarms(),
+    reminderTapRouter: ReminderTapRouter? = null,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelTab.Library) }
     var practiceTarget by remember { mutableStateOf(DefaultPractice) }
@@ -208,6 +211,24 @@ fun AppRoot(
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         syncScope.launch { accountDataSync.didBecomeActive(signedIn = signedIn.value) }
+    }
+
+    LaunchedEffect(reminderTapRouter?.pending) {
+        when (val destination = reminderTapRouter?.take()) {
+            is ReminderDestination.Practice -> {
+                practiceTarget = LastPracticed(
+                    surahId = destination.surahId,
+                    ayahNumber = 1,
+                    surahNameEn = "",
+                    surahNameAr = "",
+                    ayahCount = 0,
+                    practicedAt = java.time.Instant.EPOCH,
+                )
+                selectedTab = TopLevelTab.Practice
+            }
+            ReminderDestination.Library -> selectedTab = TopLevelTab.Library
+            null -> Unit
+        }
     }
 
     LaunchedEffect(selectedTab) {
