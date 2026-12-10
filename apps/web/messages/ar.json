@@ -386,7 +386,7 @@
       "speedLabel": "سرعة التشغيل الافتراضية",
       "speedHelper": "تُستخدم عند فتح أي آية",
       "reminderLabel": "تذكير يومي بالتدريب",
-      "reminderHelper": "محفوظ في حسابك — سيُستخدم عندما تتوفر التذكيرات اليومية.",
+      "reminderHelper": "محفوظ في حسابك. تصلك التذكيرات في تطبيق الجوّال.",
       "reminderStatusOn": "مفعّل · {time}",
       "reminderStatusOff": "متوقف",
       "reminderTimeLabel": "وقت التذكير",

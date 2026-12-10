@@ -386,7 +386,7 @@
       "speedLabel": "Default playback speed",
       "speedHelper": "Used when opening any ayah",
       "reminderLabel": "Daily practice reminder",
-      "reminderHelper": "Saved to your account — used once daily reminders are available.",
+      "reminderHelper": "Saved to your account. Reminders arrive in the mobile app.",
       "reminderStatusOn": "On · {time}",
       "reminderStatusOff": "Off",
       "reminderTimeLabel": "Reminder time",
