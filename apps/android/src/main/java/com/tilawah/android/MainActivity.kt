@@ -1,5 +1,6 @@
 package com.tilawah.android
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +13,7 @@ import com.tilawah.android.app.authDataStore
 import com.tilawah.android.backend.AuthApi
 import com.tilawah.android.backend.OkHttpAuthApi
 import com.tilawah.android.designsystem.AppTheme
+import com.tilawah.android.reminder.ReminderTapRouter
 import com.tilawah.android.storage.AuthSession
 import com.tilawah.android.storage.DataStoreAuthSession
 import com.tilawah.android.storage.InMemoryAuthSession
@@ -20,8 +22,12 @@ import com.tilawah.android.telemetry.Telemetry
 import com.tilawah.android.telemetry.TraceTelemetry
 
 class MainActivity : ComponentActivity() {
+    private val reminderTapRouter = ReminderTapRouter()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A recreated activity has already opened its intent's destination.
+        if (savedInstanceState == null) reminderTapRouter.intentReceived(intent)
         // AppTheme follows the system's light or dark setting, so the bars
         // take the default auto style, which follows it too.
         enableEdgeToEdge()
@@ -41,9 +47,15 @@ class MainActivity : ComponentActivity() {
                     telemetry = telemetry,
                     authApi = authApi,
                     authSession = authSession,
+                    reminderTapRouter = reminderTapRouter,
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        reminderTapRouter.intentReceived(intent)
     }
 }
 
