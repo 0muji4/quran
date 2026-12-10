@@ -34,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -49,12 +51,18 @@ import com.tilawah.android.backend.HistoryRemoteClient
 import com.tilawah.android.backend.HttpHistoryRemoteClient
 import com.tilawah.android.backend.HttpPreferencesClient
 import com.tilawah.android.backend.HttpProfileService
+import com.tilawah.android.backend.HttpSuggestionClient
 import com.tilawah.android.backend.OkHttpAuthApi
 import com.tilawah.android.backend.PreferencesClient
 import com.tilawah.android.backend.ProfileService
 import com.tilawah.android.backend.QuranBackend
+import com.tilawah.android.backend.SuggestionClient
 import com.tilawah.android.backend.TokenRefresher
 import com.tilawah.android.designsystem.AppTheme
+import com.tilawah.android.reminder.DataStoreSuggestionStore
+import com.tilawah.android.reminder.InMemorySuggestionStore
+import com.tilawah.android.reminder.SuggestionStore
+import com.tilawah.android.reminder.SuggestionSync
 import com.tilawah.android.features.library.LibraryScreen
 import com.tilawah.android.features.library.LibraryViewModel
 import com.tilawah.android.features.practice.PracticeScreen
@@ -79,6 +87,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import com.tilawah.android.telemetry.NoOpTelemetry
 import com.tilawah.android.telemetry.Telemetry
 import com.tilawah.android.telemetry.TelemetryEvent
@@ -136,6 +145,10 @@ fun AppRoot(
     preferencesClient: PreferencesClient = remember(authedHttp) {
         HttpPreferencesClient(http = authedHttp)
     },
+    suggestionClient: SuggestionClient = remember(authedHttp) {
+        HttpSuggestionClient(http = authedHttp)
+    },
+    suggestionStore: SuggestionStore = defaultSuggestionStore(),
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelTab.Library) }
     var practiceTarget by remember { mutableStateOf(DefaultPractice) }
@@ -146,8 +159,6 @@ fun AppRoot(
     //   DataStoreHistoryStore (or InMemoryHistoryStore in dev/test)
     //     wrapped by RemoteSyncedHistoryStore (writes-through + refresh)
     //     wrapped by SignInGatedHistoryStore (anonymous reads → empty)
-    // Sign-in / sign-out trigger refresh and clear respectively via the
-    // LaunchedEffect below.
     val syncScope = rememberCoroutineScope()
     val signedIn = remember(authSession) {
         authSession.sessionFlow()
@@ -166,21 +177,29 @@ fun AppRoot(
         SignInGatedHistoryStore(base = remoteSynced, signedIn = signedIn)
     }
 
+    val accountDataSync = remember(historyStore, suggestionClient, backend, suggestionStore, telemetry) {
+        AccountDataSync(
+            historyStore = historyStore,
+            suggestionSync = SuggestionSync(suggestionClient, backend, suggestionStore, telemetry),
+        )
+    }
+
     LaunchedEffect(signedIn) {
         var wasSignedIn = false
         signedIn.collect { now ->
-            if (now && !wasSignedIn) {
-                // Transition: signed-out → signed-in. Pull the server
-                // view before any view binds to the cache flows.
-                historyStore.refreshFromRemote()
-            } else if (!now && wasSignedIn) {
-                // Transition: signed-in → signed-out. Wipe the cache so
-                // the next sign-in starts clean and a different identity
-                // doesn't see the previous user's records mid-refresh.
-                historyStore.clear()
-            }
+            if (now != wasSignedIn) accountDataSync.sessionChanged(signedIn = now)
             wasSignedIn = now
         }
+    }
+
+    LaunchedEffect(historyStore) {
+        historyStore.lastPracticed().collect {
+            accountDataSync.historyChanged(signedIn = signedIn.value)
+        }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        syncScope.launch { accountDataSync.didBecomeActive(signedIn = signedIn.value) }
     }
 
     LaunchedEffect(selectedTab) {
@@ -455,6 +474,18 @@ private fun defaultHistoryStore(): HistoryCache {
             DataStoreHistoryStore(context.applicationContext.historyDataStore)
         } catch (_: Throwable) {
             InMemoryHistoryStore()
+        }
+    }
+}
+
+@Composable
+private fun defaultSuggestionStore(): SuggestionStore {
+    val context = LocalContext.current
+    return remember(context) {
+        try {
+            DataStoreSuggestionStore(context.applicationContext.reminderDataStore)
+        } catch (_: Throwable) {
+            InMemorySuggestionStore()
         }
     }
 }
