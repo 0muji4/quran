@@ -5,9 +5,16 @@ struct SurahSuggestion: Codable, Equatable {
   let surahId: String
 }
 
+/// A `SurahSuggestion` with what the reminder needs to name the surah.
+struct SuggestedSurah: Codable, Equatable {
+  let surahId: String
+  let nameEn: String
+  let ayahCount: Int
+}
+
 protocol SuggestionStore {
-  func suggestion() -> SurahSuggestion?
-  func setSuggestion(_ suggestion: SurahSuggestion)
+  func suggestion() -> SuggestedSurah?
+  func setSuggestion(_ suggestion: SuggestedSurah)
   func clear()
 }
 
@@ -20,13 +27,13 @@ final class UserDefaultsSuggestionStore: SuggestionStore {
     self.defaults = defaults
   }
 
-  func suggestion() -> SurahSuggestion? {
+  func suggestion() -> SuggestedSurah? {
     guard let data = defaults.data(forKey: Self.key) else { return nil }
-    return try? JSONDecoder().decode(SurahSuggestion.self, from: data)
+    return try? JSONDecoder().decode(SuggestedSurah.self, from: data)
   }
 
-  func setSuggestion(_ suggestion: SurahSuggestion) {
-    // Encoding a struct of one String cannot fail.
+  func setSuggestion(_ suggestion: SuggestedSurah) {
+    // Encoding strings and an integer cannot fail.
     guard let data = try? JSONEncoder().encode(suggestion) else { return }
     defaults.set(data, forKey: Self.key)
   }
@@ -38,17 +45,17 @@ final class UserDefaultsSuggestionStore: SuggestionStore {
 
 /// In-memory `SuggestionStore` for SwiftUI Previews and unit tests.
 final class InMemorySuggestionStore: SuggestionStore {
-  private var stored: SurahSuggestion?
+  private var stored: SuggestedSurah?
 
-  init(suggestion: SurahSuggestion? = nil) {
+  init(suggestion: SuggestedSurah? = nil) {
     self.stored = suggestion
   }
 
-  func suggestion() -> SurahSuggestion? {
+  func suggestion() -> SuggestedSurah? {
     stored
   }
 
-  func setSuggestion(_ suggestion: SurahSuggestion) {
+  func setSuggestion(_ suggestion: SuggestedSurah) {
     stored = suggestion
   }
 

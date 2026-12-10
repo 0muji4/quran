@@ -5,8 +5,18 @@ import UserNotifications
 struct ReminderContent: Equatable {
   let body: String
 
-  static var generic: ReminderContent {
-    ReminderContent(body: NSLocalizedString("reminder.notification.body", bundle: .module, comment: ""))
+  /// Names the suggested surah, or nudges in general before the first
+  /// suggestion has been fetched.
+  init(suggestion: SuggestedSurah?) {
+    guard let suggestion else {
+      body = NSLocalizedString("reminder.notification.body", bundle: .module, comment: "")
+      return
+    }
+    body = String(
+      format: NSLocalizedString("reminder.notification.body.suggested", bundle: .module, comment: ""),
+      suggestion.nameEn,
+      suggestion.ayahCount
+    )
   }
 }
 

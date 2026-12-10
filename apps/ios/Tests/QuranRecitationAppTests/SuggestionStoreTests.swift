@@ -24,16 +24,16 @@ final class SuggestionStoreTests: XCTestCase {
   }
 
   func test_setSuggestion_survivesANewStoreOnTheSameDefaults() {
-    UserDefaultsSuggestionStore(defaults: defaults).setSuggestion(SurahSuggestion(surahId: "112"))
+    UserDefaultsSuggestionStore(defaults: defaults).setSuggestion(.ikhlas)
 
     let reopened = UserDefaultsSuggestionStore(defaults: defaults)
 
-    XCTAssertEqual(reopened.suggestion(), SurahSuggestion(surahId: "112"))
+    XCTAssertEqual(reopened.suggestion(), .ikhlas)
   }
 
   func test_clear_removesTheStoredSuggestion() {
     let store = UserDefaultsSuggestionStore(defaults: defaults)
-    store.setSuggestion(SurahSuggestion(surahId: "112"))
+    store.setSuggestion(.ikhlas)
 
     store.clear()
 

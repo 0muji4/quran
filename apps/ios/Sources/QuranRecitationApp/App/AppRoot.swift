@@ -64,8 +64,7 @@ struct AppRoot: View {
       await accountDataSync.sessionChanged(isSignedIn: session.isSignedIn)
     }
     .onReceive(historyStore.changes) {
-      // A practice recorded today removes today's reminder.
-      Task { await reminderSync?.reschedule() }
+      Task { await accountDataSync.historyChanged(isSignedIn: session.isSignedIn) }
     }
     .onChange(of: scenePhase) { _, newPhase in
       guard newPhase == .active else { return }

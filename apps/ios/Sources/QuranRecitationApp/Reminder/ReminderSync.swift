@@ -6,6 +6,7 @@ import Foundation
 final class ReminderSync {
   private let me: MeClient
   private let historyStore: HistoryStore
+  private let suggestions: SuggestionStore
   private let scheduler: ReminderScheduler
   private let telemetry: Telemetry
   private let now: () -> Date
@@ -13,12 +14,13 @@ final class ReminderSync {
   /// `nil` until the setting is first known, and again after sign-out.
   /// Without it the pending reminders are left as they are.
   private var preferences: PracticePreferences?
-  private var applied: [ScheduledReminder]?
+  private var applied: (reminders: [ScheduledReminder], content: ReminderContent)?
   private var lastOperation: Task<Void, Never>?
 
   init(
     me: MeClient,
     historyStore: HistoryStore,
+    suggestions: SuggestionStore,
     scheduler: ReminderScheduler,
     telemetry: Telemetry,
     now: @escaping () -> Date = Date.init,
@@ -26,6 +28,7 @@ final class ReminderSync {
   ) {
     self.me = me
     self.historyStore = historyStore
+    self.suggestions = suggestions
     self.scheduler = scheduler
     self.telemetry = telemetry
     self.now = now
@@ -66,11 +69,12 @@ final class ReminderSync {
       now: now(),
       calendar: calendar
     )
-    guard reminders != applied else { return }
-    applied = reminders
+    let content = ReminderContent(suggestion: suggestions.suggestion())
+    if let applied, applied.reminders == reminders, applied.content == content { return }
+    applied = (reminders, content)
     await serially { [self] in
       do {
-        try await scheduler.replacePending(with: reminders, content: .generic)
+        try await scheduler.replacePending(with: reminders, content: content)
       } catch {
         applied = nil
         telemetry.event(

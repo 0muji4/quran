@@ -45,9 +45,11 @@ public struct QuranRecitationApp: App {
       ),
       isSignedIn: { session.isSignedIn }
     )
+    let suggestionStore = UserDefaultsSuggestionStore()
     let reminderSync = ReminderSync(
       me: meClient,
       historyStore: historyStore,
+      suggestions: suggestionStore,
       scheduler: UserNotificationReminderScheduler(),
       telemetry: telemetry
     )
@@ -55,7 +57,8 @@ public struct QuranRecitationApp: App {
       historyStore: historyStore,
       suggestionSync: SuggestionSync(
         me: meClient,
-        store: UserDefaultsSuggestionStore(),
+        surahs: backend,
+        store: suggestionStore,
         telemetry: telemetry
       ),
       reminderSync: reminderSync
