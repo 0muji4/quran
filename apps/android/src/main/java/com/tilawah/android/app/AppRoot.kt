@@ -63,6 +63,7 @@ import com.tilawah.android.reminder.DataStoreSuggestionStore
 import com.tilawah.android.reminder.InMemorySuggestionStore
 import com.tilawah.android.reminder.ReminderAlarms
 import com.tilawah.android.reminder.ReminderSync
+import com.tilawah.android.reminder.SystemReminderPermission
 import com.tilawah.android.reminder.SuggestionStore
 import com.tilawah.android.reminder.SuggestionSync
 import com.tilawah.android.features.library.LibraryScreen
@@ -329,6 +330,7 @@ private fun ProfileTabHost(
     historyStore: HistoryStore,
     reminderSync: ReminderSync,
 ) {
+    val context = LocalContext.current
     val viewModel: ProfileViewModel = viewModel(
         factory = viewModelFactory {
             initializer { ProfileViewModel(authSession = authSession, historyStore = historyStore) }
@@ -341,6 +343,7 @@ private fun ProfileTabHost(
         preferencesClient = preferencesClient,
         profileViewModel = viewModel,
         reminderSync = reminderSync,
+        reminderPermission = remember(context) { SystemReminderPermission(context.applicationContext) },
     )
 }
 

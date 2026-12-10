@@ -25,3 +25,19 @@ class FakeReminderNotifier : ReminderNotifier {
         shown += suggestion
     }
 }
+
+class FakeReminderPermission(
+    var authorization: ReminderAuthorization = ReminderAuthorization.NotAsked,
+    /** What the user answers in the system prompt. */
+    var answer: ReminderAuthorization = ReminderAuthorization.Denied,
+) : ReminderPermission {
+    var askedCount = 0
+        private set
+
+    override suspend fun authorization(): ReminderAuthorization = authorization
+
+    override suspend fun markAsked() {
+        askedCount += 1
+        authorization = answer
+    }
+}
