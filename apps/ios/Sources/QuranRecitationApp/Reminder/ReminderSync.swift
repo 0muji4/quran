@@ -57,6 +57,10 @@ final class ReminderSync {
     await reschedule()
   }
 
+  func authorizationStatus() async -> ReminderAuthorization {
+    await scheduler.authorizationStatus()
+  }
+
   func requestAuthorization() async {
     await scheduler.requestAuthorization()
   }

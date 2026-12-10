@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Profile tab: feeds the session, the practice preferences and the sheets
 /// into `ProfileContent`.
@@ -116,6 +117,8 @@ struct ProfileActions {
   var onPlaybackSpeedChange: (Double) -> Void = { _ in }
   var onReminderEnabledChange: (Bool) -> Void = { _ in }
   var onReminderTimeChange: (String) -> Void = { _ in }
+  var onAllowNotifications: () -> Void = {}
+  var onOpenNotificationSettings: () -> Void = {}
 }
 
 /// Owns the signed-in tab's practice preferences and sheets, and feeds them
@@ -127,6 +130,8 @@ private struct ProfileSignedInScreen: View {
   let profileService: ProfileService?
   let streakDays: Int
   let onSignOut: () -> Void
+  @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.openURL) private var openURL
   /// `nil` without a `MeClient`, which hides the preferences.
   @State private var preferencesViewModel: PreferencesViewModel?
   @State private var editViewModel: EditProfileViewModel?
@@ -160,9 +165,18 @@ private struct ProfileSignedInScreen: View {
       preferencesError: preferencesViewModel?.errorMessage,
       streakDays: streakDays,
       showReactivationBanner: session.pendingReactivationNotice,
+      reminderPermissionNotice: preferencesViewModel?.reminderPermissionNotice,
       actions: actions
     )
-    .task { await preferencesViewModel?.loadIfNeeded() }
+    .task {
+      await preferencesViewModel?.loadIfNeeded()
+      await preferencesViewModel?.refreshReminderAuthorization()
+    }
+    .onChange(of: scenePhase) { _, newPhase in
+      // The user may be back from turning notifications on in Settings.
+      guard newPhase == .active else { return }
+      Task { await preferencesViewModel?.refreshReminderAuthorization() }
+    }
     .sheet(item: $editViewModel) { viewModel in
       EditProfileSheet(viewModel: viewModel, onDismiss: { editViewModel = nil })
     }
@@ -184,6 +198,10 @@ private struct ProfileSignedInScreen: View {
     actions.onPlaybackSpeedChange = { speed in Task { await preferences?.setPlaybackSpeed(speed) } }
     actions.onReminderEnabledChange = { isOn in Task { await preferences?.setReminderEnabled(isOn) } }
     actions.onReminderTimeChange = { time in Task { await preferences?.setReminderTime(time) } }
+    actions.onAllowNotifications = { Task { await preferences?.allowNotifications() } }
+    actions.onOpenNotificationSettings = {
+      if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+    }
     guard let profileService else { return actions }
     actions.onEditProfile = {
       editViewModel = EditProfileViewModel(user: user, profileService: profileService, session: session)
@@ -217,6 +235,8 @@ struct ProfileContent: View {
   let preferencesError: String?
   let streakDays: Int
   let showReactivationBanner: Bool
+  /// Shown under the reminder rows when this device will not show it.
+  var reminderPermissionNotice: ReminderPermissionNotice?
   var actions = ProfileActions()
 
   var body: some View {
@@ -365,6 +385,9 @@ struct ProfileContent: View {
         ) {
           Text("profile.preferences.reminderTime.label", bundle: .module)
         }
+        if let reminderPermissionNotice {
+          reminderPermissionRow(reminderPermissionNotice)
+        }
       }
     } header: {
       Text("profile.section.preferences", bundle: .module)
@@ -375,6 +398,30 @@ struct ProfileContent: View {
       }
     }
     .listRowBackground(AppTheme.Colors.surfaceContainer)
+  }
+
+  private func reminderPermissionRow(_ notice: ReminderPermissionNotice) -> some View {
+    VStack(alignment: .leading, spacing: AppTheme.Spacing.space2) {
+      Label {
+        Text("profile.preferences.reminderPermission.message", bundle: .module)
+      } icon: {
+        Image(systemName: "bell.slash")
+      }
+      .font(AppTheme.Typography.footnote)
+      .foregroundStyle(AppTheme.Colors.onSurfaceVariant)
+      switch notice {
+      case .notAsked:
+        Button(action: actions.onAllowNotifications) {
+          Text("profile.preferences.reminderPermission.allow", bundle: .module)
+        }
+      case .denied:
+        Button(action: actions.onOpenNotificationSettings) {
+          Text("profile.preferences.reminderPermission.openSettings", bundle: .module)
+        }
+      }
+    }
+    // Only the button reacts to a tap, not the whole row.
+    .buttonStyle(.borderless)
   }
 
   /// Bridges the stored "HH:mm" and the picker's `Date`. Only the hour and

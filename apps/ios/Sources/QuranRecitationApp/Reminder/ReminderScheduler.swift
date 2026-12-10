@@ -20,8 +20,16 @@ struct ReminderContent: Equatable {
   }
 }
 
+/// Whether this device shows the app's notifications.
+enum ReminderAuthorization: Equatable {
+  case notDetermined
+  case denied
+  case authorized
+}
+
 /// Registers daily reminders with the OS.
 protocol ReminderScheduler {
+  func authorizationStatus() async -> ReminderAuthorization
   /// Shows the system prompt the first time; later calls return at once.
   func requestAuthorization() async
   /// Replaces every pending daily reminder with `reminders`.
@@ -34,6 +42,15 @@ final class UserNotificationReminderScheduler: ReminderScheduler {
 
   init(center: UNUserNotificationCenter = .current()) {
     self.center = center
+  }
+
+  func authorizationStatus() async -> ReminderAuthorization {
+    switch await center.notificationSettings().authorizationStatus {
+    case .notDetermined: return .notDetermined
+    case .denied: return .denied
+    case .authorized, .provisional, .ephemeral: return .authorized
+    @unknown default: return .authorized
+    }
   }
 
   func requestAuthorization() async {
