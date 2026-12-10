@@ -1,5 +1,6 @@
 package com.tilawah.android.app
 
+import com.tilawah.android.reminder.ReminderSync
 import com.tilawah.android.reminder.SuggestionSync
 import com.tilawah.android.storage.HistoryStore
 import kotlinx.coroutines.coroutineScope
@@ -9,13 +10,14 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Decides when the signed-in account's data (history and suggestion) is
- * pulled from BFF into the device, and wipes it on sign-out so the
- * previous account's data never shows up for the next one.
+ * Decides when the signed-in account's data (history, suggestion and
+ * reminder setting) is pulled from BFF into the device, and wipes it on
+ * sign-out so the previous account's data never shows up for the next one.
  */
 class AccountDataSync(
     private val historyStore: HistoryStore,
     private val suggestionSync: SuggestionSync,
+    private val reminderSync: ReminderSync,
     private val now: () -> Instant = Instant::now,
 ) {
     private var lastRefreshAt: Instant? = null
@@ -27,6 +29,7 @@ class AccountDataSync(
         } else {
             historyStore.clear()
             suggestionSync.clear()
+            reminderSync.clear()
             lastRefreshAt = null
             lastSeenPracticedAt = null
         }
@@ -57,6 +60,7 @@ class AccountDataSync(
         coroutineScope {
             launch { historyStore.refreshFromRemote() }
             launch { suggestionSync.refresh() }
+            launch { reminderSync.refreshPreferences() }
         }
         lastRefreshAt = now()
     }

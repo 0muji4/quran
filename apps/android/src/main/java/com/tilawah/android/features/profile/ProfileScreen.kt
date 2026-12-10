@@ -1,5 +1,9 @@
 package com.tilawah.android.features.profile
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,6 +97,7 @@ fun ProfileScreen(
     // Resolve the stored row when the tab first appears; the ViewModel no-ops
     // on repeat calls, and a failed load degrades to the rendered defaults.
     LaunchedEffect(preferencesViewModel) { preferencesViewModel?.load() }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     AppTheme {
         ProfileContent(
@@ -112,7 +117,15 @@ fun ProfileScreen(
                 onAcknowledgeReactivation = onAcknowledgeReactivation,
                 onReciterChange = { id -> preferencesViewModel?.setReciter(id) },
                 onPlaybackSpeedChange = { speed -> preferencesViewModel?.setPlaybackSpeed(speed) },
-                onReminderEnabledChange = { enabled -> preferencesViewModel?.setReminderEnabled(enabled) },
+                onReminderEnabledChange = { enabled ->
+                    // Asked here, where the user has just chosen reminders on
+                    // this device, and not when the setting arrives from
+                    // another device.
+                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    preferencesViewModel?.setReminderEnabled(enabled)
+                },
                 onReminderTimeChange = { time -> preferencesViewModel?.setReminderTime(time) },
             ),
             modifier = modifier,

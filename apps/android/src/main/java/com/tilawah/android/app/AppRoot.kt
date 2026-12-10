@@ -61,6 +61,8 @@ import com.tilawah.android.backend.TokenRefresher
 import com.tilawah.android.designsystem.AppTheme
 import com.tilawah.android.reminder.DataStoreSuggestionStore
 import com.tilawah.android.reminder.InMemorySuggestionStore
+import com.tilawah.android.reminder.ReminderAlarms
+import com.tilawah.android.reminder.ReminderSync
 import com.tilawah.android.reminder.SuggestionStore
 import com.tilawah.android.reminder.SuggestionSync
 import com.tilawah.android.features.library.LibraryScreen
@@ -149,6 +151,7 @@ fun AppRoot(
         HttpSuggestionClient(http = authedHttp)
     },
     suggestionStore: SuggestionStore = defaultSuggestionStore(),
+    reminderAlarms: ReminderAlarms = defaultReminderAlarms(),
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelTab.Library) }
     var practiceTarget by remember { mutableStateOf(DefaultPractice) }
@@ -177,10 +180,14 @@ fun AppRoot(
         SignInGatedHistoryStore(base = remoteSynced, signedIn = signedIn)
     }
 
-    val accountDataSync = remember(historyStore, suggestionClient, backend, suggestionStore, telemetry) {
+    val reminderSync = remember(preferencesClient, reminderAlarms, telemetry) {
+        ReminderSync(preferencesClient, reminderAlarms, telemetry)
+    }
+    val accountDataSync = remember(historyStore, suggestionClient, backend, suggestionStore, reminderSync, telemetry) {
         AccountDataSync(
             historyStore = historyStore,
             suggestionSync = SuggestionSync(suggestionClient, backend, suggestionStore, telemetry),
+            reminderSync = reminderSync,
         )
     }
 
@@ -306,6 +313,7 @@ fun AppRoot(
                     profileService = profileService,
                     preferencesClient = preferencesClient,
                     historyStore = historyStore,
+                    reminderSync = reminderSync,
                 )
             }
         }
@@ -319,6 +327,7 @@ private fun ProfileTabHost(
     profileService: ProfileService,
     preferencesClient: PreferencesClient,
     historyStore: HistoryStore,
+    reminderSync: ReminderSync,
 ) {
     val viewModel: ProfileViewModel = viewModel(
         factory = viewModelFactory {
@@ -331,6 +340,7 @@ private fun ProfileTabHost(
         profileService = profileService,
         preferencesClient = preferencesClient,
         profileViewModel = viewModel,
+        reminderSync = reminderSync,
     )
 }
 
@@ -488,6 +498,12 @@ private fun defaultSuggestionStore(): SuggestionStore {
             InMemorySuggestionStore()
         }
     }
+}
+
+@Composable
+private fun defaultReminderAlarms(): ReminderAlarms {
+    val context = LocalContext.current
+    return remember(context) { ReminderAlarms.create(context) }
 }
 
 @Composable

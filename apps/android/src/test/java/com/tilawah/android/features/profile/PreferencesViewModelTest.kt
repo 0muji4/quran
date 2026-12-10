@@ -3,6 +3,14 @@ package com.tilawah.android.features.profile
 import com.tilawah.android.app.AppError
 import com.tilawah.android.backend.MockPreferencesClient
 import com.tilawah.android.backend.PracticePreferences
+import com.tilawah.android.reminder.FakeAlarmScheduler
+import com.tilawah.android.reminder.FakeReminderNotifier
+import com.tilawah.android.reminder.InMemoryReminderSettingStore
+import com.tilawah.android.reminder.ReminderAlarms
+import com.tilawah.android.reminder.ReminderSetting
+import com.tilawah.android.reminder.ReminderSync
+import com.tilawah.android.storage.InMemoryHistoryStore
+import com.tilawah.android.telemetry.TelemetrySpy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -18,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PreferencesViewModelTest {
@@ -125,5 +134,63 @@ class PreferencesViewModelTest {
         assertEquals(before, viewModel.state.value.preferences)
         assertFalse(viewModel.state.value.preferences.dailyReminderEnabled)
         assertNotNull(viewModel.state.value.errorMessage)
+    }
+
+    @Test
+    fun `switching the reminder on sets the alarm from the saved setting`() = runTest {
+        val saved = PracticePreferences.Default.copy(dailyReminderEnabled = true, dailyReminderTime = "07:30")
+        val client = MockPreferencesClient(updateResult = { Result.success(saved) })
+        val reminders = ReminderFixture(client)
+        val viewModel = PreferencesViewModel(client, reminders.sync)
+
+        viewModel.setReminderEnabled(true)
+        advanceUntilIdle()
+
+        assertEquals(ReminderSetting(enabled = true, time = "07:30"), reminders.settings.setting())
+        assertNotNull(reminders.alarm.scheduledAt)
+    }
+
+    @Test
+    fun `changing the reminder time moves the alarm`() = runTest {
+        val saved = PracticePreferences.Default.copy(dailyReminderEnabled = true, dailyReminderTime = "21:00")
+        val client = MockPreferencesClient(updateResult = { Result.success(saved) })
+        val reminders = ReminderFixture(client)
+        val viewModel = PreferencesViewModel(client, reminders.sync)
+
+        viewModel.setReminderTime("21:00")
+        advanceUntilIdle()
+
+        assertEquals(ReminderSetting(enabled = true, time = "21:00"), reminders.settings.setting())
+    }
+
+    @Test
+    fun `a rejected reminder edit leaves the alarm as it was`() = runTest {
+        val client = MockPreferencesClient(
+            updateResult = { Result.failure(AppError.BackendUnavailable("me.preferences.patch")) },
+        )
+        val reminders = ReminderFixture(client)
+        val viewModel = PreferencesViewModel(client, reminders.sync)
+
+        viewModel.setReminderEnabled(true)
+        advanceUntilIdle()
+
+        assertNull(reminders.settings.setting())
+        assertNull(reminders.alarm.scheduledAt)
+    }
+
+    private class ReminderFixture(client: MockPreferencesClient) {
+        val settings = InMemoryReminderSettingStore()
+        val alarm = FakeAlarmScheduler()
+        val sync = ReminderSync(
+            client = client,
+            alarms = ReminderAlarms(
+                settings = settings,
+                historyStore = InMemoryHistoryStore(),
+                scheduler = alarm,
+                notifier = FakeReminderNotifier(),
+                now = { Instant.parse("2026-12-10T07:00:00Z") },
+            ),
+            telemetry = TelemetrySpy(),
+        )
     }
 }

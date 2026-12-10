@@ -185,6 +185,8 @@
     <string name="profile_pref_reminder_time_title">Reminder time</string>
     <string name="profile_pref_reminder_time_confirm">Set</string>
     <string name="profile_pref_reminder_time_cancel">Cancel</string>
+    <string name="reminder_channel_name">Daily reminder</string>
+    <string name="reminder_notification_body">A gentle nudge to practise each day.</string>
     <string name="profile_account_section">Account</string>
     <string name="profile_account_email">Email</string>
     <string name="profile_account_email_action">Change</string>
