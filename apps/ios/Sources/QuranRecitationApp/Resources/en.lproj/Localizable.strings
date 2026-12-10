@@ -229,6 +229,9 @@
 "profile.preferences.reminder.label" = "Daily reminder";
 "profile.preferences.reminder.helper" = "A gentle nudge to practise each day.";
 "profile.preferences.reminderTime.label" = "Reminder time";
+"profile.preferences.reminderPermission.message" = "Notifications aren't allowed on this device.";
+"profile.preferences.reminderPermission.allow" = "Allow notifications";
+"profile.preferences.reminderPermission.openSettings" = "Open settings";
 
 "profile.dangerZone.helper" = "Deleting keeps your account for 30 days. Sign back in within that time to restore it.";
 "profile.dangerZone.cta" = "Delete account";

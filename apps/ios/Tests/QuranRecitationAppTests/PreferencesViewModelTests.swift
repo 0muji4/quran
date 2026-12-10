@@ -94,6 +94,68 @@ final class PreferencesViewModelTests: XCTestCase {
     XCTAssertEqual(reminders.scheduler.replaceCount, 0)
   }
 
+  func test_setReminderEnabled_on_whenTheUserDeclines_keepsTheSettingOnAndShowsTheNotice() async {
+    let reminders = ReminderFixture()
+    reminders.scheduler.authorization = .notDetermined
+    reminders.scheduler.answerToPrompt = .denied
+    let mock = MockMeClient()
+    mock.updatePreferencesResult = .success(fixture(reminder: true))
+    let sut = PreferencesViewModel(meClient: mock, reminders: reminders.sync)
+
+    await sut.setReminderEnabled(true)
+
+    XCTAssertTrue(sut.preferences.dailyReminderEnabled)
+    XCTAssertEqual(sut.reminderPermissionNotice, .denied)
+  }
+
+  func test_permissionNotice_dependsOnTheSettingAndThisDevicesPermission() async {
+    let cases: [(reminder: Bool, authorization: ReminderAuthorization, notice: ReminderPermissionNotice?)] = [
+      (true, .notDetermined, .notAsked),
+      (true, .denied, .denied),
+      (true, .authorized, nil),
+      (false, .denied, nil),
+    ]
+    for (reminder, authorization, notice) in cases {
+      let reminders = ReminderFixture()
+      reminders.scheduler.authorization = authorization
+      let sut = PreferencesViewModel(
+        meClient: MockMeClient(),
+        reminders: reminders.sync,
+        preferences: fixture(reminder: reminder)
+      )
+
+      await sut.refreshReminderAuthorization()
+
+      XCTAssertEqual(sut.reminderPermissionNotice, notice, "reminder \(reminder), \(authorization)")
+    }
+  }
+
+  func test_permissionNotice_beforeThePermissionIsRead_isHidden() {
+    let sut = PreferencesViewModel(
+      meClient: MockMeClient(),
+      reminders: ReminderFixture().sync,
+      preferences: fixture(reminder: true)
+    )
+
+    XCTAssertNil(sut.reminderPermissionNotice)
+  }
+
+  func test_allowNotifications_whenTheUserAccepts_hidesTheNotice() async {
+    let reminders = ReminderFixture()
+    reminders.scheduler.authorization = .notDetermined
+    let sut = PreferencesViewModel(
+      meClient: MockMeClient(),
+      reminders: reminders.sync,
+      preferences: fixture(reminder: true)
+    )
+    await sut.refreshReminderAuthorization()
+
+    await sut.allowNotifications()
+
+    XCTAssertEqual(reminders.scheduler.authorizationRequestCount, 1)
+    XCTAssertNil(sut.reminderPermissionNotice)
+  }
+
   func test_setReminderTime_reschedulesWithoutAskingForPermission() async {
     let reminders = ReminderFixture()
     let mock = MockMeClient()

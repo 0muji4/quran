@@ -12,6 +12,8 @@ final class PreferencesViewModel {
   /// spinner instead of flashing the optimistic defaults as if loaded.
   private(set) var isLoaded = false
   var errorMessage: String?
+  /// `nil` until first read, and without `ReminderSync`.
+  private(set) var reminderAuthorization: ReminderAuthorization?
 
   private let meClient: MeClient
   private let reminders: ReminderSync?
@@ -46,12 +48,34 @@ final class PreferencesViewModel {
     await apply(PracticePreferencesPatch(defaultPlaybackSpeed: speed)) { $0.defaultPlaybackSpeed = speed }
   }
 
+  /// Shown when the reminder is on for the account but this device will
+  /// not show it.
+  var reminderPermissionNotice: ReminderPermissionNotice? {
+    guard preferences.dailyReminderEnabled else { return nil }
+    switch reminderAuthorization {
+    case .notDetermined: return .notAsked
+    case .denied: return .denied
+    case .authorized, nil: return nil
+    }
+  }
+
+  /// Read again whenever the screen shows, since the user can change it
+  /// in the Settings app at any time.
+  func refreshReminderAuthorization() async {
+    reminderAuthorization = await reminders?.authorizationStatus()
+  }
+
+  func allowNotifications() async {
+    await reminders?.requestAuthorization()
+    await refreshReminderAuthorization()
+  }
+
   func setReminderEnabled(_ isOn: Bool) async {
     guard await apply(PracticePreferencesPatch(dailyReminderEnabled: isOn), { $0.dailyReminderEnabled = isOn })
     else { return }
     // Asked here, where the user has just chosen reminders on this
     // device, and not when the setting arrives from another device.
-    if isOn { await reminders?.requestAuthorization() }
+    if isOn { await allowNotifications() }
     await reminders?.preferencesSaved(preferences)
   }
 
@@ -84,4 +108,12 @@ final class PreferencesViewModel {
   }
 
   static let saveFailedMessage = "Couldn't save preference. Try again."
+}
+
+/// Why a reminder that is on will not show on this device.
+enum ReminderPermissionNotice: Equatable {
+  /// Not asked yet on this device, so the app can show the system prompt.
+  case notAsked
+  /// Declined; only the Settings app can change it.
+  case denied
 }

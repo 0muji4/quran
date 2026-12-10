@@ -14,6 +14,14 @@ final class ProfileContentSnapshotTests: XCTestCase {
     snapshot(user: Self.amina, preferences: preferences)
   }
 
+  func test_reminderOn_notificationsNotAskedYet() {
+    snapshot(user: Self.amina, preferences: Self.reminderOn, notice: .notAsked)
+  }
+
+  func test_reminderOn_notificationsDenied() {
+    snapshot(user: Self.amina, preferences: Self.reminderOn, notice: .denied)
+  }
+
   func test_welcomeBack() { snapshot(user: Self.amina, preferences: .default, banner: true) }
 
   func test_signedOut() { snapshot(user: nil, preferences: nil) }
@@ -22,6 +30,7 @@ final class ProfileContentSnapshotTests: XCTestCase {
     user: AuthenticatedUser?,
     preferences: PracticePreferences?,
     banner: Bool = false,
+    notice: ReminderPermissionNotice? = nil,
     testName: String = #function,
     line: UInt = #line
   ) {
@@ -31,6 +40,7 @@ final class ProfileContentSnapshotTests: XCTestCase {
       preferencesError: nil,
       streakDays: 5,
       showReactivationBanner: banner,
+      reminderPermissionNotice: notice,
       // Enabled sheet actions, as when the profile service is available.
       actions: ProfileActions(
         onEditProfile: {}, onChangeEmail: {}, onUpdatePassword: {}, onDeleteAccount: {})
@@ -45,6 +55,13 @@ final class ProfileContentSnapshotTests: XCTestCase {
       assertSnapshot(of: screen, in: variant, testName: testName, line: line)
     }
   }
+
+  private static let reminderOn: PracticePreferences = {
+    var preferences = PracticePreferences.default
+    preferences.dailyReminderEnabled = true
+    preferences.dailyReminderTime = "08:00"
+    return preferences
+  }()
 
   private static let amina = AuthenticatedUser(
     id: "user-1",
