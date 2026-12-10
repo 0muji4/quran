@@ -6,6 +6,7 @@ import com.tilawah.android.backend.PracticePreferences
 import com.tilawah.android.reminder.FakeAlarmScheduler
 import com.tilawah.android.reminder.FakeReminderNotifier
 import com.tilawah.android.reminder.InMemoryReminderSettingStore
+import com.tilawah.android.reminder.InMemorySuggestionStore
 import com.tilawah.android.reminder.ReminderAlarms
 import com.tilawah.android.reminder.ReminderSetting
 import com.tilawah.android.reminder.ReminderSync
@@ -186,6 +187,7 @@ class PreferencesViewModelTest {
             alarms = ReminderAlarms(
                 settings = settings,
                 historyStore = InMemoryHistoryStore(),
+                suggestions = InMemorySuggestionStore(),
                 scheduler = alarm,
                 notifier = FakeReminderNotifier(),
                 now = { Instant.parse("2026-12-10T07:00:00Z") },

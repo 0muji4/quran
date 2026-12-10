@@ -41,7 +41,7 @@ class AccountDataSyncTest {
             client = MockPreferencesClient(
                 preferencesResult = Result.success(PracticePreferences.Default.copy(dailyReminderEnabled = true)),
             ),
-            alarms = ReminderAlarms(reminderSettings, history, alarm, FakeReminderNotifier(), now = { clock }),
+            alarms = ReminderAlarms(reminderSettings, history, suggestions, alarm, FakeReminderNotifier(), now = { clock }),
             telemetry = TelemetrySpy(),
         ),
         now = { clock },
