@@ -24,7 +24,6 @@ final class SessionStoreTests: XCTestCase {
   }
 
   func test_init_withTokensButNoUser_isSignedOut() {
-    // Defensive: a half-written store must not present as signed in.
     let store = InMemoryTokenStore(
       tokens: AuthTokens(accessToken: "a", refreshToken: "r"),
       user: nil
@@ -61,7 +60,7 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertNil(store.loadUser())
   }
 
-  // MARK: - Reactivation notice (ADR-0024 §4)
+  // MARK: - Reactivation notice
 
   func test_init_pendingReactivationNotice_isFalse() {
     let session = SessionStore(tokenStore: InMemoryTokenStore())
@@ -105,8 +104,6 @@ final class SessionStoreTests: XCTestCase {
   }
 
   func test_signOut_clearsReactivationFlag() {
-    // A stale notice from a previous session must not survive into
-    // the next sign-in.
     let session = SessionStore(tokenStore: InMemoryTokenStore())
     let success = AuthSuccess(
       tokens: AuthTokens(accessToken: "a", refreshToken: "r"),

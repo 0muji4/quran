@@ -2,7 +2,6 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders each component specimen in every `RenderVariant` (ADR 0027).
 @MainActor
 final class AppComponentsSnapshotTests: XCTestCase {
   func test_buttons() { snapshot(AppButtonsSpecimen()) }

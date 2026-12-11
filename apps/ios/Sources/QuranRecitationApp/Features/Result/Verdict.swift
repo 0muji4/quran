@@ -1,22 +1,11 @@
 import Foundation
 
-/// Score-band verdict copy. A pure function intentionally mirroring the
-/// web client's `apps/web/app/(app)/practice/result/verdict.ts` so the
-/// two clients show the same badge / headline / subhead for the same
-/// numeric score.
-///
-/// The BFF returns a `verdict: String?` field that nothing on the
-/// server side actually populates (the `scoring_jobs.verdict` column is
-/// never written), so both clients converge by computing the band
-/// locally instead. If the BFF starts owning this in the future, the
-/// migration is a per-client swap from this helper to the server field;
-/// for now the two `verdictForScore` implementations are deliberately
-/// kept structurally identical.
+/// Computed here because the server never sets `verdict`. Must match
+/// `verdictForScore` in apps/web/app/(app)/practice/result/verdict.ts.
 struct VerdictBand: Equatable {
   let badge: String
   let headline: String
   let subhead: String
-  /// The verdict chip the band shows; none while the score is not in yet.
   let verdict: AppVerdict?
 }
 

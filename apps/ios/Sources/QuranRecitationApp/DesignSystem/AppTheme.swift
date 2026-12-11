@@ -1,30 +1,15 @@
 import CoreText
 import SwiftUI
 
-/// Layer 5 of the design system (ADR 0026): the entry point between the
-/// generated tokens in `DesignSystem/Generated/` and SwiftUI. This is the
-/// only source file outside that directory that names a generated type;
-/// components and views read colours, spacing, corner radii and type
-/// through `AppTheme`.
-///
-/// - `AppTheme.Colors`: the Material 3 colour roles plus the roles Material 3
-///   has no slot for (recording, verdicts, ornament). Each colour resolves
-///   to its light or dark value from the current trait collection, so views
-///   need no colour-scheme handling of their own.
-/// - `AppTheme.Spacing`: spacing steps on a 4pt grid (`space4` is 16pt).
-/// - `AppTheme.Shape`: corner radii on the Material 3 shape scale. Pill
-///   shapes use `Capsule`.
-/// - `AppTheme.Typography`: Apple's text styles and the Quran text styles
-///   (ADR 0028).
+/// The only source file outside `DesignSystem/Generated/` that names a
+/// generated type; components and views read tokens through `AppTheme`.
 enum AppTheme {
   typealias Colors = TokenColor
   typealias Spacing = TokenSpacing
   typealias Shape = TokenShape
 
-  /// The iOS type scale is Apple's text styles. Quran text uses the bundled
-  /// Amiri subset and scales with Dynamic Type by the factor of `body`, the
-  /// style for reading text. Call `registerFonts()` before the first view
-  /// uses it.
+  /// Quran text scales with Dynamic Type by the factor of `body`. Call
+  /// `registerFonts()` before the first view uses it.
   enum Typography {
     static let largeTitle = Font.largeTitle
     static let title = Font.title
@@ -47,9 +32,8 @@ enum AppTheme {
     static let quranFontName = "TilawahAmiriQuranSubset-Regular"
   }
 
-  /// Registers the bundled Amiri subset with the process. The app is a Swift
-  /// package with no `Info.plist` font list, so the font is registered from
-  /// `Bundle.module`. Safe to call more than once.
+  /// A Swift package has no `Info.plist` font list, so the font is registered
+  /// from `Bundle.module`. Safe to call more than once.
   static func registerFonts() {
     _ = fontRegistration
   }

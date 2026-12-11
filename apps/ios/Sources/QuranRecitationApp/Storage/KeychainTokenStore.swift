@@ -1,17 +1,9 @@
 import Foundation
 import Security
 
-/// Production `TokenStore` backed by the iOS Keychain. Each item is a
-/// `kSecClassGenericPassword` keyed by `(service, account)`; the user
-/// profile is JSON-encoded. Items use
-/// `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` so the signed-in
-/// session survives relaunches, stays available while the device is
-/// locked post-unlock, and is never synced to iCloud.
-///
-/// `SecItem` failures are swallowed rather than thrown — exactly like
-/// `UserDefaultsHistoryStore` drops write failures. A failed write just
-/// means the user re-authenticates on the next launch; it must not
-/// crash the auth flow. Read failures return `nil`.
+/// `AfterFirstUnlockThisDeviceOnly`, so the session survives relaunch and is
+/// never synced to iCloud. SecItem failures are swallowed: a failed write only
+/// means signing in again.
 final class KeychainTokenStore: TokenStore {
   private let service: String
 
@@ -81,9 +73,6 @@ final class KeychainTokenStore: TokenStore {
     read(account: account).flatMap { String(data: $0, encoding: .utf8) }
   }
 
-  /// Upsert: try to update an existing item, fall back to add. Both
-  /// outcomes are best-effort; a non-success status is intentionally
-  /// ignored (see type doc).
   private func write(_ data: Data, account: String) {
     let query = baseQuery(account: account)
     let updateStatus = SecItemUpdate(

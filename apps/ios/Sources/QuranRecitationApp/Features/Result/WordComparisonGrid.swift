@@ -1,10 +1,5 @@
 import SwiftUI
 
-/// The ayah's words as the recognizer aligned them, right to left and
-/// wrapping: green for a match, amber for a substitution with what was heard
-/// under it, a dashed struck-through word for one that is missing, and blue
-/// for an extra word. A legend and a note that a difference may come from the
-/// recognizer follow. The header carries the word error rate.
 struct WordComparisonGrid: View {
   let alignments: [WordAlignmentPayload]
   let werPercent: Int?
@@ -56,7 +51,6 @@ struct WordComparisonGrid: View {
   }
 }
 
-/// How the recognizer aligned a word with the ayah.
 private enum WordOp: CaseIterable {
   case match, substituted, missing, extra
 
@@ -78,7 +72,6 @@ private enum WordOp: CaseIterable {
     }
   }
 
-  /// The fill; a missing word has none and a dashed outline instead.
   var container: Color {
     switch self {
     case .match: AppTheme.Colors.passContainer
@@ -98,8 +91,6 @@ private enum WordOp: CaseIterable {
   }
 }
 
-/// A word's container: a filled rounded rectangle, or a dashed outline for a
-/// missing word.
 private struct WordContainer: ViewModifier {
   let op: WordOp
   let cornerRadius: CGFloat
@@ -181,10 +172,8 @@ private struct LegendItem: View {
   }
 }
 
-/// Lays its subviews out in rows, wrapping to a new row when one is full.
-/// Rows start at the left edge, or at the right edge when `fromRight`. The
-/// layout places the subviews itself, so callers set a left-to-right
-/// environment around it and pass the direction they want.
+/// Places the subviews itself, so callers set a left-to-right environment
+/// around it and pass the direction in `fromRight`.
 private struct WrappingFlow: Layout {
   let fromRight: Bool
   let spacing: CGFloat

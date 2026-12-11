@@ -1,35 +1,23 @@
 import Foundation
 import SwiftUI
 
-/// State container shared by `SignInView` and `SignUpView`. A single
-/// view model backs both screens — exactly like the web `AuthForm` and
-/// the Android `AuthViewModel` — so anything the user has typed
-/// survives the sign-in ↔ sign-up toggle.
-///
-/// `signIn` / `signUp` wrap the `AuthService` call, persist the result
-/// through `SessionStore`, and then invoke the caller's `onSuccess`
-/// (which dismisses the auth screen). Every failure path lands in
-/// `error` as an `AppError` — the one error vocabulary the views read.
+/// One view model backs both screens, so typed input survives switching between
+/// sign-in and sign-up.
 @MainActor
 @Observable
 final class AuthViewModel {
-  // Form fields. Editing any text field clears a stale error banner,
-  // matching the Android `AuthViewModel` setters.
+  // Editing any text field clears a stale error.
   var email: String = "" { didSet { clearError() } }
   var password: String = "" { didSet { clearError() } }
   var displayName: String = "" { didSet { clearError() } }
   var isPasswordVisible: Bool = false
   var selectedLevel: PracticeLevel = .beginner
-  /// Terms-of-Service gate on sign-up. Checking the box clears the error.
   var agreedToTerms: Bool = false {
     didSet { if agreedToTerms { termsError = false } }
   }
 
-  /// Set when sign-up is attempted without accepting the Terms.
   private(set) var termsError: Bool = false
-  /// True while a sign-in / sign-up request is in flight.
   private(set) var isSubmitting: Bool = false
-  /// The most recent failure, shown in the form's error banner.
   private(set) var error: AppError? = nil
 
   private let authService: AuthService
@@ -42,18 +30,15 @@ final class AuthViewModel {
     self.telemetry = telemetry
   }
 
-  /// Whether the form has the minimum input to submit. The BFF zod
-  /// schema stays the authority on email format and password length;
-  /// this only keeps the submit button from firing an obviously-empty
-  /// request (parity with the Android screens).
+  /// The BFF validates email format and password length; this only blocks an
+  /// obviously empty request.
   var canSubmit: Bool {
     !email.trimmedForAuth.isEmpty && !password.isEmpty
   }
 
-  /// Stricter gate for the sign-up screen: also requires 8+ characters,
-  /// matching the BFF zod schema (`password.min(8)` on `/auth/sign-up`).
-  /// Sign-in deliberately stays on `canSubmit` so accounts created before
-  /// this rule existed can still authenticate.
+  /// Sign-up also requires 8+ characters, matching the BFF schema. Sign-in
+  /// stays on `canSubmit`, so accounts created before the rule can still sign
+  /// in.
   var canSubmitSignUp: Bool {
     canSubmit && password.count >= AuthViewModel.minSignUpPasswordLength
   }
@@ -78,8 +63,6 @@ final class AuthViewModel {
 
   func signUp(onSuccess: @escaping () -> Void) async {
     guard !isSubmitting else { return }
-    // Terms gate: block the request and surface the inline error rather
-    // than silently doing nothing.
     guard agreedToTerms else {
       termsError = true
       return
@@ -106,10 +89,7 @@ final class AuthViewModel {
     }
   }
 
-  /// Google sign-in. `getIdToken` is the GoogleSignIn SDK call (the
-  /// server-issued nonce is passed in); it returns the ID token, or nil
-  /// if the user cancels. Passed in so the view model stays free of the
-  /// SDK / UIKit and testable.
+  /// `getIdToken` returns nil when the user cancels.
   func signInWithGoogle(
     getIdToken: @escaping (_ nonce: String) async throws -> String?,
     onSuccess: @escaping () -> Void
@@ -150,8 +130,6 @@ final class AuthViewModel {
 }
 
 private extension String {
-  /// Whitespace-trimmed copy, used when normalising form fields before
-  /// submission (matches the Android `AuthViewModel`'s `.trim()`).
   var trimmedForAuth: String {
     trimmingCharacters(in: .whitespacesAndNewlines)
   }

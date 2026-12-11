@@ -1,7 +1,6 @@
 import Foundation
 
-// Top-level aliases for the operations and types codegen places under
-// the QuranSchema namespace. Keeps the rest of the app code unchanged.
+// Aliases for the types codegen puts under the QuranSchema namespace.
 public typealias GetSignedUploadUrlMutation = QuranSchema.GetSignedUploadUrlMutation
 public typealias CreateScoringJobMutation = QuranSchema.CreateScoringJobMutation
 public typealias ScoringJobQuery = QuranSchema.ScoringJobQuery
@@ -23,24 +22,12 @@ public struct SignedUploadPayload {
     uploadKey = Self.derivedUploadKey(from: data.url)
   }
 
-  /// Extract the object key the BFF stored in
-  /// `user_data_objects.audio_key` from a presigned upload URL.
-  ///
-  /// The presigned URL path is `/<bucket>/<key…>`, so we drop the
-  /// leading slash and the bucket segment and keep everything after
-  /// it — including any prefix like `uploads/`. The earlier
-  /// implementation used `URL.lastPathComponent`, which kept only the
-  /// final filename and made `createScoringJob` fail with
-  /// "Session ID not found for upload key" on S3-style deployments
-  /// where the key contains slashes (Cloudflare R2 with
-  /// `OBJECT_STORE_UPLOAD_PREFIX=uploads/`). Mirrors the Android fix landed
-  /// in PR #439.
+  /// The object key: the URL path after the bucket segment, `uploads/` prefix
+  /// included.
   static func derivedUploadKey(from urlString: String) -> String {
     guard let path = URL(string: urlString)?.path else { return "" }
     let withoutLeadingSlash = path.hasPrefix("/") ? String(path.dropFirst()) : path
     guard let firstSlash = withoutLeadingSlash.firstIndex(of: "/") else {
-      // Path has no further slashes after the bucket segment — there
-      // is no key to extract.
       return ""
     }
     return String(withoutLeadingSlash[withoutLeadingSlash.index(after: firstSlash)...])
@@ -150,7 +137,6 @@ public struct ScoringResultPayload {
 }
 
 extension ScoringResultPayload {
-  /// A result built from its values, for previews and tests.
   init(
     jobId: String,
     status: ScoringStatus,
@@ -170,9 +156,6 @@ extension ScoringResultPayload {
 
 // MARK: - Library / Practice DTOs
 
-/// View-friendly surah summary used by the Library list and Continue
-/// card. Initialised from either `GetSurahsQuery` (paginated list) or
-/// `GetSurahQuery` (single).
 public struct SurahSummary: Identifiable, Hashable {
   public let id: String
   public let nameAr: String
@@ -209,7 +192,6 @@ public struct SurahSummary: Identifiable, Hashable {
   }
 }
 
-/// View-friendly single ayah used by the Practice screen.
 public struct AyahDetail: Identifiable, Hashable {
   public let id: String
   public let surahId: String

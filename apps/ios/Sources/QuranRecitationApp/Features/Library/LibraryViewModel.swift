@@ -2,10 +2,6 @@ import Combine
 import Foundation
 import SwiftUI
 
-/// State container for the Library tab. Holds the loaded surah list,
-/// the user's free-text search query, and the active difficulty filter,
-/// and exposes a `filteredSurahs` view derived from all three. The
-/// Continue-card behaviour lands in PR 11.
 @MainActor
 @Observable
 final class LibraryViewModel {
@@ -25,10 +21,6 @@ final class LibraryViewModel {
     }
   }
 
-  /// Difficulty / origin filter shown as the bottom row of chips.
-  /// `.all` is the default (no filter). The other cases group surahs by
-  /// revelation place + length so users can warm up on shorter Meccan
-  /// surahs before tackling longer Medinan ones.
   enum Filter: Hashable {
     case all
     case mecca
@@ -40,7 +32,6 @@ final class LibraryViewModel {
   var query: String = ""
   var filter: Filter = .all
   private(set) var lastPracticed: LastPracticed?
-  /// Best score per surah on a 0–100 scale, keyed by surah id.
   private(set) var bestScores: [String: Int] = [:]
 
   private let backend: QuranBackend
@@ -97,10 +88,7 @@ final class LibraryViewModel {
     )
   }
 
-  /// Surahs visible to the View after applying the search query and
-  /// chip filter. Returns an empty array unless the load state is
-  /// `.loaded`. Search matches both English and Arabic names case-
-  /// insensitively.
+  /// Search matches English and Arabic names, ignoring case.
   var filteredSurahs: [SurahSummary] {
     guard case let .loaded(items) = state else { return [] }
     return items

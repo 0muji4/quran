@@ -1,9 +1,5 @@
 import Foundation
 
-/// State machine for the Practice screen. Replaces the legacy
-/// `statusText: String` with a typed enum so the View switches
-/// exhaustively and the analysing sub-steps have first-class
-/// representation. See ADR 0005.
 enum PracticeRecordingState: Equatable {
   case idle
   case recording(meters: [Float], duration: TimeInterval)
@@ -32,7 +28,6 @@ enum PracticeRecordingState: Equatable {
   }
 }
 
-/// Three-step progress shown while the worker scores a recording.
 enum AnalysingStep: Hashable {
   case transcribing
   case comparing

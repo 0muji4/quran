@@ -1,12 +1,6 @@
 import AuthenticationServices
 import SwiftUI
 
-// The pieces the sign-in and create-account screens share, on `AppTheme` and
-// system controls (ADR 0030).
-
-/// The frame of an auth screen: an inset grouped form under a large title,
-/// pushed onto the Profile tab's navigation stack, so the system back button
-/// and swipe leave it.
 struct AuthForm<Content: View>: View {
   let title: LocalizedStringKey
   @ViewBuilder let content: () -> Content
@@ -25,13 +19,10 @@ struct AuthForm<Content: View>: View {
 }
 
 extension View {
-  /// The row background every auth field sits on.
   func authRow() -> some View {
     listRowBackground(AppTheme.Colors.surfaceContainer)
   }
 
-  /// A section drawn straight on the screen background, without a row
-  /// background or insets: the buttons and lines between the field groups.
   func authBareSection() -> some View {
     listRowBackground(Color.clear)
       .listRowInsets(EdgeInsets())
@@ -39,9 +30,8 @@ extension View {
   }
 }
 
-/// What the screen is for, as the header of its first section. A header
-/// sizes to its text; as a form row of its own, the lede's last line lost the
-/// bottom of its descenders.
+/// A section header, not a form row: as a row, its last line lost the bottom of
+/// its descenders.
 struct AuthLede: View {
   let text: LocalizedStringKey
 
@@ -61,7 +51,6 @@ struct AuthLede: View {
   }
 }
 
-/// The email field, its label as the placeholder.
 struct AuthEmailField: View {
   @Binding var text: String
 
@@ -76,8 +65,6 @@ struct AuthEmailField: View {
   }
 }
 
-/// The password field, its label as the placeholder, with a button that
-/// shows or hides the text.
 struct AuthPasswordField: View {
   @Binding var text: String
   @Binding var isVisible: Bool
@@ -112,7 +99,6 @@ struct AuthPasswordField: View {
   }
 }
 
-/// A failed sign-in or sign-up and what to do next, in the error colour.
 struct AuthErrorSection: View {
   let error: AppError
 
@@ -138,9 +124,7 @@ struct AuthErrorSection: View {
   }
 }
 
-/// The full-width prominent submit button. While submitting it shows a
-/// spinner and the pending label, and stays disabled. Sign in also shows
-/// Forgot password?, which is not built yet (ADR 0010) and stays disabled.
+/// Forgot password? is not built yet and stays disabled.
 struct AuthSubmitSection: View {
   let label: LocalizedStringKey
   let pendingLabel: LocalizedStringKey
@@ -179,10 +163,8 @@ struct AuthSubmitSection: View {
   }
 }
 
-/// "or", then Continue with Apple and Continue with Google. Sign in with
-/// Apple is not built yet: Apple's own button, disabled, placed first as
-/// Apple's guidelines ask. Google is enabled when the app is configured for
-/// it and nothing is in flight.
+/// Apple's button comes first, as Apple's guidelines ask. Sign in with Apple is
+/// not built yet, so it is disabled.
 struct AuthProvidersSection: View {
   let googleEnabled: Bool
   let onGoogle: () -> Void
@@ -221,7 +203,6 @@ struct AuthProvidersSection: View {
   }
 }
 
-/// "or" between two hairlines.
 struct AuthOrDivider: View {
   var body: some View {
     HStack(spacing: AppTheme.Spacing.space3) {
@@ -240,7 +221,6 @@ struct AuthOrDivider: View {
   }
 }
 
-/// The way across to the other auth screen: a prompt and a borderless button.
 struct AuthFooterSection: View {
   let prompt: LocalizedStringKey
   let action: LocalizedStringKey
@@ -264,7 +244,6 @@ struct AuthFooterSection: View {
   }
 }
 
-/// Google's "G", drawn in its four colours.
 struct GoogleGlyph: View {
   private static let blue = Color(red: 0.259, green: 0.522, blue: 0.957)
   private static let red = Color(red: 0.918, green: 0.263, blue: 0.208)
@@ -300,7 +279,6 @@ struct GoogleGlyph: View {
       arc(from: 168, to: 256, Self.red)    // top-left → top
       arc(from: 256, to: 338, Self.blue)   // top-right → right
 
-      // Inner blue bar, from the centre to the right edge.
       let barHeight = lineWidth
       let bar = CGRect(
         x: center.x,

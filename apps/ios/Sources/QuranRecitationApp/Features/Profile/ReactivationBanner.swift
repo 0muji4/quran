@@ -1,9 +1,6 @@
 import SwiftUI
 
-/// The one-shot "Welcome back" message above the Profile content after a
-/// sign-in that reactivated a soft-deleted account (ADR 0024 §4). It sits on
-/// the pass container colour, as a good outcome. The close button
-/// acknowledges it on `SessionStore`, so it does not come back on a tab
+/// Closing acknowledges it on `SessionStore`, so it does not come back on a tab
 /// switch.
 struct ReactivationBanner: View {
   let onDismiss: () -> Void

@@ -1,18 +1,10 @@
 import SwiftUI
 
-/// Sign in, pushed onto the Profile tab's `NavigationStack`: feeds the shared
-/// `AuthViewModel` into `SignInForm`. Users leave by signing in, crossing to
-/// create account, or going back.
-///
-/// The `AuthViewModel` is owned by `ProfileView` and shared with
-/// `SignUpView`, so anything typed survives the sign-in ↔ sign-up toggle.
 struct SignInView: View {
   @Bindable var viewModel: AuthViewModel
   let onNavigateToSignUp: () -> Void
   let onAuthenticated: () -> Void
 
-  /// Configured only when both Google client IDs are present; otherwise
-  /// the Google button stays disabled.
   private var googleClient: GoogleSignInClient? {
     let ios = AppConfig.googleIOSClientID
     let server = AppConfig.googleServerClientID
@@ -46,9 +38,6 @@ struct SignInView: View {
   }
 }
 
-/// The sign-in form drawn from values, so any state renders without a
-/// ViewModel: email and password, the error, Sign in, then Apple and Google,
-/// and the way across to create an account.
 struct SignInForm: View {
   @Binding var email: String
   @Binding var password: String

@@ -29,8 +29,6 @@ final class DeleteAccountViewModelTests: XCTestCase {
   }
 
   func test_canSubmit_isFalse_whenPhraseDoesNotMatch() {
-    // Strict equality, including capitalisation. "delete" / " DELETE "
-    // both must fail so the destructive action stays unambiguous.
     let (vm, _, _) = makeViewModel()
     vm.confirmText = "delete"
     XCTAssertFalse(vm.canSubmit)
@@ -62,8 +60,6 @@ final class DeleteAccountViewModelTests: XCTestCase {
   }
 
   func test_submit_phraseMismatch_doesNotCallService() async {
-    // Programmatic call must still pass the same gate — `canSubmit`
-    // controls the button, but submit() is the source of truth.
     let mock = MockProfileService()
     mock.deleteAccountResult = .success(())
     let (vm, session, _) = makeViewModel(service: mock)

@@ -1,10 +1,6 @@
 import Foundation
 import SwiftUI
 
-/// State container for the Practice screen. PR 12 lays the foundation
-/// (idle scaffold, ayah loading, dependency wiring); PR 13 adds teacher
-/// reference playback, PR 14 records, and PR 15 wires the
-/// stop → upload → analyse → result transition end-to-end.
 @MainActor
 @Observable
 final class PracticeViewModel {
@@ -13,14 +9,9 @@ final class PracticeViewModel {
   private(set) var surah: SurahSummary?
   private(set) var teacherState: TeacherReferencePanel.State = .idle
 
-  /// Whether the teacher reference repeats on finish. Mirrors the
-  /// web `TeacherPanel` loop control. Driven by the loop toggle in
-  /// `TeacherReferencePanel`.
   private(set) var isLoopEnabled: Bool = false
 
-  /// Reciter name surfaced on the teacher panel. Hard-coded today —
-  /// when the BFF starts returning reciter metadata, this becomes a
-  /// property set by `loadReference()`.
+  /// Fixed until the BFF returns reciter metadata.
   let reciterName: String = "Husary Mu'allim"
 
   let surahId: String
@@ -55,9 +46,6 @@ final class PracticeViewModel {
     self.telemetry = telemetry
   }
 
-  /// Load the surah header + the active ayah. Called by `PracticeView`
-  /// in `.task`. Failures populate `state = .error(...)` so the View
-  /// renders a recoverable empty surface.
   func load() async {
     do {
       async let surah = backend.surah(id: surahId)
@@ -79,36 +67,23 @@ final class PracticeViewModel {
     }
   }
 
-  /// Currently shown ayah number. Mutates via `goToPreviousAyah()` /
-  /// `goToNextAyah()`. Reset to `initialAyahNumber` on construction
-  /// so deep-link entries (e.g. Library Continue) land where the
-  /// caller expects.
   private(set) var currentAyahNumber: Int
 
-  /// True when there is a previous ayah to navigate to. The UI uses
-  /// this to disable the prev button on ayah 1.
   var canGoToPreviousAyah: Bool { currentAyahNumber > 1 }
 
-  /// True when there is a next ayah to navigate to. The UI uses
-  /// this to disable the next button on the last ayah of the surah.
-  /// Reads `surah?.ayahCount` — until the header has loaded, the
-  /// next button is conservatively disabled.
+  /// Disabled until the surah header has loaded.
   var canGoToNextAyah: Bool {
     guard let count = surah?.ayahCount else { return false }
     return currentAyahNumber < count
   }
 
-  /// Step back one ayah and reload its text and reference audio.
-  /// No-op if already on ayah 1. The teacher player is stopped first
-  /// so a half-played previous-ayah reference can't bleed into the
-  /// new one.
+  /// Stops the teacher player first, so the previous ayah's reference cannot
+  /// play over the new one.
   func goToPreviousAyah() async {
     guard canGoToPreviousAyah else { return }
     await moveTo(ayahNumber: currentAyahNumber - 1, direction: "prev")
   }
 
-  /// Step forward one ayah and reload its text and reference audio.
-  /// No-op once past the surah's final ayah.
   func goToNextAyah() async {
     guard canGoToNextAyah else { return }
     await moveTo(ayahNumber: currentAyahNumber + 1, direction: "next")
@@ -147,11 +122,9 @@ final class PracticeViewModel {
     await loadReference()
   }
 
-  // MARK: - Teacher reference (PR 13)
+  // MARK: - Teacher reference
 
-  /// Fetch the teacher reference URL and load it into `AudioPlayer`.
-  /// Failures route to the panel's `.unavailable` state and log to
-  /// telemetry — the user can still record their attempt.
+  /// A failure leaves the panel unavailable; the user can still record.
   func loadReference() async {
     teacherState = .loading
     do {
@@ -160,9 +133,7 @@ final class PracticeViewModel {
         ayahNumber: currentAyahNumber
       )
       try player.load(url: reference.url)
-      // load() builds a fresh AVAudioPlayer so the previous loop
-      // flag is lost; re-apply it here so the loop toggle survives
-      // ayah changes (and future reloads).
+      // `load()` builds a new AVAudioPlayer, which loses the loop flag.
       player.setLoopEnabled(isLoopEnabled)
       teacherState = .ready(
         duration: player.duration,
@@ -199,11 +170,7 @@ final class PracticeViewModel {
     )
   }
 
-  /// Set the teacher-audio playback rate explicitly. Mirrors the web
-  /// `TeacherPanel` 0.75× / 1× / 1.25× pill row. Values outside the
-  /// supported set are clamped to the nearest neighbour so a future
-  /// caller (e.g. accessibility settings) can't drift the rate into
-  /// territory the player doesn't handle gracefully.
+  /// Clamps to the nearest supported rate.
   func setReferenceRate(_ rate: Float) {
     let clamped = Self.snapToSupportedRate(rate)
     if clamped == playbackRate { return }
@@ -225,15 +192,8 @@ final class PracticeViewModel {
     )
   }
 
-  /// Supported teacher-audio playback rates. Centralised so the pill
-  /// row, telemetry, and the snap-to-nearest helper all stay in sync.
   static let supportedReferenceRates: [Float] = [0.75, 1.0, 1.25]
 
-  /// Toggle the loop-ayah behaviour. When on, the teacher reference
-  /// repeats forever on finish; when off it stops and resets. The
-  /// new state is pushed straight into `AudioPlayer.numberOfLoops`
-  /// — the next reference load reuses the same flag because the
-  /// player is shared.
   func toggleLoop() {
     isLoopEnabled.toggle()
     player.setLoopEnabled(isLoopEnabled)
@@ -247,10 +207,8 @@ final class PracticeViewModel {
     supportedReferenceRates.min(by: { abs($0 - rate) < abs($1 - rate) }) ?? 1.0
   }
 
-  // MARK: - Recording (PR 14)
+  // MARK: - Recording
 
-  /// Tap handler for the circular record button. Toggles between idle
-  /// and recording. The actual stop → upload → score flow lands in PR 15.
   func toggleRecording() {
     switch state {
     case .idle, .error, .done:
@@ -302,15 +260,9 @@ final class PracticeViewModel {
     }
   }
 
-  /// Stop → upload → create job → poll. State transitions to `.uploading`,
-  /// then `.analysing(step:)`, then `.done` (or `.error`). On success the
-  /// final result is appended to `route` for the View to consume, and
-  /// the attempt is persisted via `HistoryStore`.
   var route: [PracticeRoute] = []
 
-  /// Test-only entry point so unit tests can exercise the upload →
-  /// score → telemetry pipeline without holding a real recording.
-  /// Production code goes through `toggleRecording()`.
+  /// For tests: runs the upload and scoring without a real recording.
   func testProcessRecording(at fileURL: URL, durationMs: Int) async {
     await processRecording(at: fileURL, durationMs: durationMs)
   }
@@ -371,13 +323,10 @@ final class PracticeViewModel {
     }
   }
 
-  /// Reset back to idle so the user can retry. Drives the
-  /// "Record again" CTA on the error panel.
   func resetForRetry() {
     state = .idle
   }
 
-  /// Re-trigger the last reference playback as the "Replay" CTA shortcut.
   func replayLastRecording() {
     if case .ready = teacherState {
       toggleReferencePlayback()
@@ -421,9 +370,6 @@ final class PracticeViewModel {
   }
 
   private func observeRecorder() {
-    // Mirror AudioRecorder's meters/duration into the
-    // PracticeRecordingState.recording associated values so the View
-    // binds against the state machine directly.
     Task { @MainActor [weak self] in
       guard let self else { return }
       while case .recording = self.state {

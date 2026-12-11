@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The three scoring steps while the backend scores a recording, with a
-/// progress bar that advances one step at a time. The bar never reaches the
-/// end: the screen moves on to the result when scoring finishes.
+/// The bar never reaches the end: the screen moves on to the result when
+/// scoring finishes.
 struct AnalysingPanel: View {
   let step: AnalysingStep
 

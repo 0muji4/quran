@@ -72,16 +72,12 @@ final class EditProfileViewModelTests: XCTestCase {
   }
 
   func test_canSubmit_isFalse_whenClearingNonEmptyDisplayName() {
-    // BFF zod rejects "" and we have no UX for clearing a name; the
-    // form must keep Save disabled rather than land in a 400.
     let (vm, _, _) = makeViewModel(user: makeUser(displayName: "Noor"))
     vm.displayName = ""
     XCTAssertFalse(vm.canSubmit)
   }
 
   func test_canSubmit_isTrue_whenInitialDisplayNameEmpty_andOnlyLevelChanges() {
-    // Initial nil/empty name is a valid persistent state; the form
-    // should still allow editing the level without forcing a name.
     let (vm, _, _) = makeViewModel(user: makeUser(displayName: nil, level: nil))
     vm.level = "beginner"
     XCTAssertTrue(vm.canSubmit)
@@ -109,7 +105,6 @@ final class EditProfileViewModelTests: XCTestCase {
     XCTAssertEqual(vm.status, .idle)
     XCTAssertEqual(session.currentUser?.displayName, "Noor Updated")
     XCTAssertEqual(session.currentUser?.level, "advanced")
-    // Both fields changed → both PATCHed.
     XCTAssertEqual(service.lastUpdateProfileDisplayName, .some("Noor Updated"))
     XCTAssertEqual(service.lastUpdateProfileLevel, .some("advanced"))
   }
@@ -129,8 +124,6 @@ final class EditProfileViewModelTests: XCTestCase {
 
     _ = await vm.submit()
 
-    // ProfileService treats nil here as "leave the column alone";
-    // we must not echo the unchanged displayName.
     XCTAssertEqual(service.lastUpdateProfileDisplayName, .some(nil))
     XCTAssertEqual(service.lastUpdateProfileLevel, .some("advanced"))
   }
@@ -149,8 +142,6 @@ final class EditProfileViewModelTests: XCTestCase {
     } else {
       XCTFail("expected .error status, got \(vm.status)")
     }
-    // Session must stay on the previous user — failed submit doesn't
-    // get to publish a phantom value.
     XCTAssertEqual(session.currentUser?.displayName, "Noor")
   }
 

@@ -1,8 +1,6 @@
 import Combine
 import Foundation
 
-/// In-memory `HistoryStore` for SwiftUI Previews and unit tests. State
-/// is held in plain dictionaries; nothing is persisted.
 final class InMemoryHistoryStore: HistoryStore {
   private var lastPracticedEntry: LastPracticed?
   private var bestScores: [String: BestScoreEntry] = [:]
@@ -66,6 +64,5 @@ final class InMemoryHistoryStore: HistoryStore {
 
   @MainActor
   func refreshFromRemote() async {
-    // No remote; in-memory state is the source of truth.
   }
 }

@@ -1,11 +1,9 @@
 import Foundation
 
-/// The surah the BFF suggests practising next.
 struct SurahSuggestion: Codable, Equatable {
   let surahId: String
 }
 
-/// A `SurahSuggestion` with what the reminder needs to name the surah.
 struct SuggestedSurah: Codable, Equatable {
   let surahId: String
   let nameEn: String
@@ -43,7 +41,6 @@ final class UserDefaultsSuggestionStore: SuggestionStore {
   }
 }
 
-/// In-memory `SuggestionStore` for SwiftUI Previews and unit tests.
 final class InMemorySuggestionStore: SuggestionStore {
   private var stored: SuggestedSurah?
 

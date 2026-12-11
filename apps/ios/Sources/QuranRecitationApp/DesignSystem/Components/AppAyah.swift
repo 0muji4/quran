@@ -11,9 +11,7 @@ func arabicIndicDigits(_ number: Int) -> String {
     })
 }
 
-/// An ayah number in Arabic-Indic digits inside an ornament ring, 40pt tall
-/// at the default text size and wider for three digits. `accessibilityLabel`,
-/// such as "Ayah 255", replaces the digits for VoiceOver.
+/// `accessibilityLabel`, such as "Ayah 255", replaces the digits for VoiceOver.
 struct AppAyahNumber: View {
   let number: Int
   let accessibilityLabel: Text
@@ -35,9 +33,7 @@ struct AppAyahNumber: View {
   }
 }
 
-/// The Arabic text of an ayah, centred and right to left whatever the UI
-/// direction. Set `long` for an ayah too long for the regular size, such as
-/// 2:255.
+/// Right to left whatever the UI direction.
 struct AppAyahText: View {
   let text: String
   var long = false
@@ -52,8 +48,6 @@ struct AppAyahText: View {
   }
 }
 
-/// The transliteration, in italics, and the translation of an ayah, centred.
-/// Either may be missing, as not every ayah has both.
 struct AppAyahGloss: View {
   let transliteration: String?
   let translation: String?
@@ -74,7 +68,6 @@ struct AppAyahGloss: View {
   }
 }
 
-/// A short ayah with its gloss and a long ayah, for `#Preview` and the snapshot tests.
 struct AppAyahSpecimen: View {
   init() {
     AppTheme.registerFonts()

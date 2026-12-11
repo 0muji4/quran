@@ -1,22 +1,9 @@
 import AVFoundation
 
-/// AVAudioRecorder wrapper that keeps recent meter samples and the
-/// elapsed duration so the Recording panel can drive a live waveform
-/// without reaching into AVFoundation directly.
-///
-/// `startRecording()` retains its synchronous signature for backwards
-/// compatibility with the legacy `RecordingViewModel`. Microphone
-/// permission is requested asynchronously via
-/// `requestMicrophonePermission()` from the new `PracticeViewModel`
-/// (PR 12); existing callers continue to rely on iOS's implicit prompt
-/// behavior.
 @MainActor
 final class AudioRecorder {
-  /// Recent meter samples normalised to 0…1. Length capped at
-  /// `meterBufferSize` to bound memory.
   private(set) var meters: [Float] = []
 
-  /// Elapsed seconds of the active recording. 0 when idle.
   private(set) var duration: TimeInterval = 0
 
   private(set) var isRecording = false
@@ -28,14 +15,8 @@ final class AudioRecorder {
   func startRecording() throws {
     try AudioSessionCoordinator.shared.ensureMode(.record)
 
-    // LINEAR16 PCM in a WAV container so Google Cloud Speech-to-Text v2
-    // can auto-decode the upload. Apple's `AVAudioRecorder` does not
-    // expose an Opus encoder, so iOS cannot mirror Android's OGG/Opus
-    // path (PR #438) directly — LINEAR16 is the smallest
-    // Speech-v2-supported encoding `AVAudioRecorder` can produce
-    // natively. 16 kHz mono 16-bit is the canonical input rate for
-    // Speech v2 and yields ~160 KB for a 5-second recording, which is
-    // acceptable for free-tier verification.
+    // LINEAR16 WAV, which Speech-to-Text v2 decodes: AVAudioRecorder has no
+    // Opus encoder. 16 kHz mono is Speech v2's native rate.
     let settings: [String: Any] = [
       AVFormatIDKey: Int(kAudioFormatLinearPCM),
       AVSampleRateKey: 16_000,
@@ -80,9 +61,6 @@ final class AudioRecorder {
     return fileURL
   }
 
-  /// Returns true if microphone access is granted (already or after
-  /// prompting). Callers that need permission upfront (the new Practice
-  /// flow) should await this before tapping record.
   static func requestMicrophonePermission() async -> Bool {
     switch AVAudioApplication.shared.recordPermission {
     case .granted:
@@ -122,8 +100,7 @@ final class AudioRecorder {
     meterTimer = nil
   }
 
-  /// Map AVAudioRecorder's dBFS reading (−160…0) to a 0…1 amplitude.
-  /// `−60 dBFS` is treated as the noise floor; below that becomes 0.
+  /// Maps dBFS (−160…0) to 0…1, with −60 dBFS as the noise floor.
   private func normalize(dBFS: Float) -> Float {
     let clamped = max(-60, min(0, dBFS))
     return (clamped + 60) / 60

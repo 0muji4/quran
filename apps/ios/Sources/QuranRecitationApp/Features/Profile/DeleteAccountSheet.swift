@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Delete account: drives the soft delete through `DeleteAccountViewModel`.
-/// It leads with what deleting does and enables its red Delete only once
-/// DELETE is typed.
 struct DeleteAccountSheet: View {
   let viewModel: DeleteAccountViewModel
   let onDismiss: () -> Void
@@ -21,8 +18,6 @@ struct DeleteAccountSheet: View {
   }
 }
 
-/// The delete-account form drawn from values, so any state renders without a
-/// ViewModel.
 struct DeleteAccountForm: View {
   @Binding var confirmText: String
   let canSubmit: Bool
@@ -75,7 +70,6 @@ struct DeleteAccountForm: View {
 }
 
 extension DeleteAccountViewModel.Status {
-  /// The message of a failed delete, or nil.
   var errorMessage: String? {
     if case .error(let message) = self { return message }
     return nil

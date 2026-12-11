@@ -63,7 +63,6 @@ final class PreferencesViewModelTests: XCTestCase {
 
     await sut.setReminderEnabled(true)
 
-    // Optimistic flip reverted to the pre-edit value.
     XCTAssertFalse(sut.preferences.dailyReminderEnabled)
     XCTAssertEqual(sut.errorMessage, PreferencesViewModel.saveFailedMessage)
   }

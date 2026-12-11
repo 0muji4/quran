@@ -4,8 +4,6 @@ import SwiftUI
 
 final class AttemptRowTests: XCTestCase {
   func test_verdict_followsTheResultBands() {
-    // The Result screen's bands: 70 and up pass, 40 to 69 warn, below 40 fail.
-    // Boundaries are inclusive at the lower edge of each band.
     XCTAssertEqual(AttemptRow.verdict(for: 92), .pass)
     XCTAssertEqual(AttemptRow.verdict(for: 70), .pass)
     XCTAssertEqual(AttemptRow.verdict(for: 69), .warn)

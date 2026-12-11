@@ -2,7 +2,6 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders the Profile tab in each state, in every `RenderVariant` (ADR 0027).
 @MainActor
 final class ProfileContentSnapshotTests: XCTestCase {
   func test_signedIn() { snapshot(user: Self.amina, preferences: .default) }
@@ -41,7 +40,6 @@ final class ProfileContentSnapshotTests: XCTestCase {
       streakDays: 5,
       showReactivationBanner: banner,
       reminderPermissionNotice: notice,
-      // Enabled sheet actions, as when the profile service is available.
       actions: ProfileActions(
         onEditProfile: {}, onChangeEmail: {}, onUpdatePassword: {}, onDeleteAccount: {})
     )

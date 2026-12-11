@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// The live input level as a row of bars, one per entry of `levels` (0 to 1),
-/// oldest first. It is 56pt tall; each bar is 4pt wide with a 3pt gap, so 28
-/// levels take 193pt. It is drawn only: VoiceOver skips it.
+/// Drawn only: VoiceOver skips it.
 struct AppWaveform: View {
   let levels: [Float]
   var color: Color = AppTheme.Colors.recording
@@ -28,9 +26,7 @@ struct AppWaveform: View {
   }
 }
 
-/// A waveform at speech levels and at silence, for `#Preview` and the snapshot tests.
 struct AppWaveformSpecimen: View {
-  /// Fixed levels that look like speech.
   static let levels: [Float] = (0..<28).map { i in
     let wave = abs(sin(Double(i) * 0.7) * cos(Double(i) * 0.23))
     return Float(0.1 + 0.75 * wave)

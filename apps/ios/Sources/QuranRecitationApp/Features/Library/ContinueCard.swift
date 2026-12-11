@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The card at the top of the Library that resumes the last session: the
-/// surah in English and Arabic, how far into it the user got and when, and a
-/// button to resume at that ayah.
 struct ContinueCard: View {
   let entry: LastPracticed
   let onResume: (LastPracticed) -> Void
@@ -36,8 +33,6 @@ struct ContinueCard: View {
   }
 }
 
-/// The same card for a user with no session yet: an invitation to start, with
-/// a button that opens the first surah at ayah 1.
 struct GetStartedCard: View {
   let onStart: () -> Void
 
@@ -56,9 +51,8 @@ struct GetStartedCard: View {
   }
 }
 
-/// A small primary label with a symbol, above the card's title. An `HStack`
-/// rather than a `Label`: inside a list row a `Label` lays its icon out in the
-/// row's icon column, which is wider than this small symbol needs.
+/// An `HStack`, not a `Label`: in a list row a `Label` puts its icon in the
+/// row's icon column, which is too wide.
 private struct LibraryCardEyebrow: View {
   let symbol: String
   let label: LocalizedStringKey
@@ -74,7 +68,6 @@ private struct LibraryCardEyebrow: View {
   }
 }
 
-/// The card's main action with a forward arrow, at the card's trailing edge.
 private struct LibraryCardAction: View {
   let label: LocalizedStringKey
   let action: () -> Void
@@ -93,8 +86,7 @@ private struct LibraryCardAction: View {
   }
 }
 
-/// When the user last practised: "today", "yesterday", or the month and day,
-/// counted in calendar days in the user's time zone.
+/// Counted in calendar days in the user's time zone.
 func relativeLastPracticed(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
   let days = calendar.dateComponents(
     [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)

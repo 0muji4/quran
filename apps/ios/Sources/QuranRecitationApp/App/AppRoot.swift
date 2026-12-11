@@ -1,10 +1,7 @@
 import SwiftUI
 
-/// Tab-based shell with four tabs: Library, Practice, History, Profile.
-/// Each tab owns its own `NavigationStack` so drilling in one does not
-/// reset the others. The app is usable anonymously — sign-in lives
-/// inside the Profile tab, there is no launch gate (see ADR 0005, ADR
-/// 0010, and the Android `AppRoot` it mirrors).
+/// Each tab owns its own `NavigationStack`, so drilling into one does not reset
+/// the others.
 struct AppRoot: View {
   private let backend: QuranBackend
   private let authService: AuthService
@@ -45,8 +42,6 @@ struct AppRoot: View {
     self.profileService = profileService
     self.reminderSync = reminderSync
     self.reminderTapRouter = reminderTapRouter
-    // Default Practice opens at Al-Fatihah ayah 1. The Library Continue
-    // card overrides via `practiceContext` when the user resumes.
     self._practiceContext = State(initialValue: PracticeContext(surahId: "1", ayahNumber: 1))
   }
 
@@ -152,17 +147,11 @@ struct AppRoot: View {
   }
 }
 
-/// Lightweight value the Library Continue card writes into to redirect
-/// Practice. PR 21's "Continue to ayah N+1" action mutates the same
-/// state from the Result screen.
 private struct PracticeContext: Equatable {
   var surahId: String
   var ayahNumber: Int
 }
 
-/// Hosts the Practice `NavigationStack` and the typed `PracticeRoute`
-/// destinations (`.result(...)` here, future ones layer on). Extracted
-/// so the routing graph is readable in one place.
 private struct PracticeNavigationStack: View {
   @Binding var practiceContext: PracticeContext
   let backend: QuranBackend

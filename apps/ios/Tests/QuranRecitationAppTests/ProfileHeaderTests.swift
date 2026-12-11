@@ -1,9 +1,6 @@
 import XCTest
 @testable import QuranRecitationApp
 
-/// Pure-helper tests for `ProfileHeader`. The SwiftUI body itself is
-/// snapshot-fragile and gets exercised via the build; here we cover the
-/// branching that determines what the header *shows*.
 final class ProfileHeaderTests: XCTestCase {
   // MARK: - initial(displayName:email:)
 
@@ -54,11 +51,7 @@ final class ProfileHeaderTests: XCTestCase {
   }
 
   func test_joinedText_validISO_containsYear() {
-    // We can't pin the month label (it follows the test runner's
-    // locale), but the year is locale-stable and proves the parser
-    // and formatter ran. The "Joined %@" template comes from
-    // Localizable.strings; we only assert on the year component to
-    // stay robust to locale and bundle wiring.
+    // The month follows the runner's locale, so only the year is checked.
     let text = ProfileHeader.joinedText("2026-01-04T12:00:00.000Z")
     XCTAssertNotNil(text)
     XCTAssertTrue(text?.contains("2026") == true, "expected year in '\(text ?? "")'")

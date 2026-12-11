@@ -1,23 +1,16 @@
 import SwiftUI
 
-/// Where an `AppStep` is in a sequence.
 enum AppStepStatus {
   case done
   case active
   case todo
 }
 
-/// One step of an `AppStepList`.
 struct AppStep {
   let label: String
   let status: AppStepStatus
 }
 
-/// Steps that run in order, such as transcribing, comparing and scoring: a
-/// filled check on the pass colour for each step done, the system activity
-/// indicator for the active step, and an empty circle for the steps to come.
-/// Progress bars are the system's `ProgressView(value:)`, used as it is
-/// (ADR 0030).
 struct AppStepList: View {
   let steps: [AppStep]
 
@@ -67,8 +60,6 @@ private struct AppStepMarker: View {
   }
 }
 
-/// The step list in a panel, with the system progress views for the ayah
-/// position and the analysing progress, for `#Preview` and the snapshot tests.
 struct AppProgressSpecimen: View {
   var body: some View {
     ProgressView(value: 1.0 / 7.0)

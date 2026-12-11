@@ -1,9 +1,6 @@
 import SwiftUI
 
-/// The score out of 100 with its verdict chip, then the verdict band's
-/// headline and advice. `score` is whole points out of 100; nil shows a dash
-/// and no chip. `verdict` comes from `verdictForScore(_:)`, so iOS shows the
-/// same band as the web for the same score.
+/// `nil` shows a dash and no chip.
 struct ScoreHero: View {
   let score: Int?
   let verdict: VerdictBand

@@ -1,25 +1,9 @@
 import Combine
 import Foundation
 
-/// Decorator that gates every `HistoryStore` operation by the signed-in
-/// state of the current session. Reads return nil / empty for
-/// anonymous users, writes are silently dropped, and `clear()` always
-/// delegates to the base so callers can wipe the cache irrespective
-/// of session state (used on sign-out — see `AppRoot`).
-///
-/// Why a decorator rather than inline gates at each ViewModel call
-/// site: a new write path could be added later and forget the
-/// `session.isSignedIn` check; centralising the gate at the storage
-/// seam prevents that drift. ADR 0021 §"Decision (1)" defines the
-/// invariant the gate enforces.
-///
-/// `isSignedIn` is a closure rather than a `SessionStore` reference
-/// so the gate keeps no opinion on how signed-in state is observed —
-/// tests pass `{ false }` / `{ true }` directly, and production
-/// captures `session.isSignedIn`. The closure runs on whatever actor
-/// the caller is on; in practice ViewModels are `@MainActor` and the
-/// captured `SessionStore` is `@MainActor`, so the access is already
-/// linearised.
+/// Gating at the storage seam means a new write path cannot forget the
+/// signed-in check. While signed out, reads return empty and writes are
+/// dropped.
 final class SignInGatedHistoryStore: HistoryStore {
   private let base: HistoryStore
   private let isSignedIn: () -> Bool
@@ -72,19 +56,15 @@ final class SignInGatedHistoryStore: HistoryStore {
 
   // MARK: - Clear
 
-  /// Always delegates to the base — callers (sign-out) need to wipe
-  /// the cache **regardless** of the current session state, otherwise
-  /// a race where `isSignedIn` flips before `clear()` lands would
-  /// strand the previous user's records.
+  /// Always delegates: sign-out must wipe the cache even after `isSignedIn` has
+  /// flipped.
   func clear() {
     base.clear()
   }
 
   var changes: AnyPublisher<Void, Never> { base.changes }
 
-  /// Delegates without gating. AppRoot calls this exactly when the
-  /// gate is about to flip to signed-in, so a guard here would race
-  /// the bridge that flips it.
+  /// Not gated: AppRoot calls this just as the gate flips to signed in.
   @MainActor
   func refreshFromRemote() async {
     await base.refreshFromRemote()

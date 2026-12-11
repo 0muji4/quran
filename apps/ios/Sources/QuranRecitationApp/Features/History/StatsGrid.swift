@@ -1,9 +1,6 @@
 import SwiftUI
 
-/// The four totals above the History list: this week's attempts, the average
-/// score, the best score with its surah, and the day streak, as tiles in a
-/// 2×2 grid. The average is the emphasised one, its value in the primary
-/// colour. The totals always cover every attempt, whatever the list's filter.
+/// The totals cover every attempt, whatever the list's filter.
 struct StatsGrid: View {
   let stats: HistoryStats
 
@@ -54,9 +51,6 @@ struct StatsGrid: View {
   }
 }
 
-/// Pure-function-friendly aggregate over an attempt history. Lives on
-/// its own so unit tests can assert on the math without standing up a
-/// HistoryStore.
 struct HistoryStats: Equatable {
   let thisWeekCount: Int
   let averageScore: Double?

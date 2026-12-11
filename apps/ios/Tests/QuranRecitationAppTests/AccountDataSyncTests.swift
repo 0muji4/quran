@@ -182,8 +182,6 @@ private final class TestClock {
   var now = Date(timeIntervalSince1970: 1_765_000_000)
 }
 
-/// `HistoryStore` that counts the calls `AccountDataSync` makes and
-/// keeps its data in an `InMemoryHistoryStore`.
 private final class CountingHistoryStore: HistoryStore {
   private let base = InMemoryHistoryStore()
   private(set) var refreshCount = 0

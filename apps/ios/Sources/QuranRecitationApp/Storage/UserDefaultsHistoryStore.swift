@@ -1,10 +1,7 @@
 import Combine
 import Foundation
 
-/// Production `HistoryStore` backed by `UserDefaults`. Encodes Codable
-/// DTOs as JSON Data under the keys defined in `HistoryStoreConstants`.
-/// Date encoding uses ISO 8601 so values are interchangeable with the
-/// web client's `localStorage` schema.
+/// Dates are ISO 8601, so values match the web client's `localStorage` schema.
 final class UserDefaultsHistoryStore: HistoryStore {
   private let defaults: UserDefaults
   private let encoder: JSONEncoder
@@ -79,7 +76,6 @@ final class UserDefaultsHistoryStore: HistoryStore {
 
   @MainActor
   func refreshFromRemote() async {
-    // No remote; the cache is the source of truth.
   }
 
   // MARK: - Helpers
@@ -101,9 +97,8 @@ final class UserDefaultsHistoryStore: HistoryStore {
       let data = try encoder.encode(value)
       defaults.set(data, forKey: key)
     } catch {
-      // Storage write failures are surfaced through AppError.storageUnavailable
-      // by the calling ViewModel; here we silently drop to avoid crashing the
-      // record/playback flow on quota or serialization issues.
+      // Dropped silently, so a quota or encoding failure cannot crash recording
+      // or playback.
     }
   }
 

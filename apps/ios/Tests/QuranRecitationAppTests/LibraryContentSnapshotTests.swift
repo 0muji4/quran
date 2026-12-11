@@ -2,7 +2,6 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders the Library in each state, in every `RenderVariant` (ADR 0027).
 @MainActor
 final class LibraryContentSnapshotTests: XCTestCase {
   func test_resume() { snapshot(.loaded(Self.surahs), visible: Self.surahs, lastPracticed: Self.fatihaAyah3) }

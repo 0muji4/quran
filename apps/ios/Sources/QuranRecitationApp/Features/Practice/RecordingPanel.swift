@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The record button and what goes with it. Before recording: a prompt above
-/// and a hint below. While recording: the elapsed time beside a recording
-/// dot, the live waveform, and the button as a stop button.
 struct RecordingPanel: View {
   let state: PracticeRecordingState
   let onTapRecord: () -> Void

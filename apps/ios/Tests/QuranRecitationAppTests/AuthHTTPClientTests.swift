@@ -87,9 +87,8 @@ final class AuthHTTPClientTests: XCTestCase {
   }
 
   func test_send_on401_thenTransientRefreshFailure_propagatesWithoutSignOut() async {
-    // Refresh failed with a network / 5xx error — that's recoverable
-    // and the caller should be able to retry. Signing the user out
-    // would be over-reaction.
+    // A network or 5xx refresh failure is recoverable, so the user stays signed
+    // in.
     let spy = TransportSpy(responses: [
       { (Data(), httpResponse(status: 401)) }
     ])
@@ -128,12 +127,7 @@ final class AuthHTTPClientTests: XCTestCase {
   }
 
   func test_send_non401StatusReturnsResponseUnchanged() async throws {
-    // Domain status codes (404, 409, 422, 502, …) flow back to the
-    // caller untouched — only 401 triggers the rotate-and-retry
-    // path. Specifically asserting 422 here documents that the
-    // "current password is incorrect" overload was moved off 401
-    // (see BFF PR — fix: 422 for re-verification failure) so
-    // AuthHTTPClient no longer needs a retryOn401 escape hatch.
+    // Only 401 triggers the refresh; domain codes such as 422 reach the caller.
     let spy = TransportSpy(responses: [
       { (Data("wrong-password".utf8), httpResponse(status: 422)) }
     ])

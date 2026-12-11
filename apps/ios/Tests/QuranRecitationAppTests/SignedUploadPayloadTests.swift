@@ -1,13 +1,6 @@
 import XCTest
 @testable import QuranRecitationApp
 
-/// Verifies that `SignedUploadPayload.derivedUploadKey(from:)` strips
-/// only the bucket segment from a presigned URL and keeps any object
-/// prefix (e.g. `uploads/`) intact. Mirrors Android PR #439's
-/// regression tests; the Swift implementation used to call
-/// `URL.lastPathComponent`, which kept only the filename and broke
-/// `createScoringJob` against S3-style buckets that store keys under a
-/// prefix.
 final class SignedUploadPayloadTests: XCTestCase {
 
   func test_keepsPrefixedKey_whenURLHasBucketAndPrefix() {

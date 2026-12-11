@@ -1,23 +1,12 @@
 import Foundation
 import Observation
 
-/// ViewModel for the Delete Account confirm sheet. Drives
-/// `DELETE /auth/me` (soft delete per ADR-0024). On a successful
-/// submit the local session is dropped via `SessionStore.signOut()`
-/// so the UI flips back to the signed-out shell; the row stays in
-/// the BFF database for 30 days, after which the purge job removes
-/// it permanently.
 @MainActor
 @Observable
 final class DeleteAccountViewModel: Identifiable {
-  /// Stable per-instance id so `.sheet(item:)` can drive the modal
-  /// off "create a fresh ViewModel" rather than a bool. Same pattern
-  /// as the other Profile sheet ViewModels.
+  /// Lets `.sheet(item:)` create a fresh view model per presentation.
   let id = UUID()
 
-  /// The phrase the user must type to enable the destructive button.
-  /// Capitalisation is intentional — matches the web modal and makes
-  /// the action feel deliberate instead of a single-tap mistake.
   static let confirmationPhrase = "DELETE"
 
   var confirmText: String = ""
@@ -42,18 +31,13 @@ final class DeleteAccountViewModel: Identifiable {
     return false
   }
 
-  /// True iff the user has typed the exact confirmation phrase. A
-  /// strict equality (not contains, not case-insensitive) keeps the
-  /// destructive button gated until intent is unambiguous.
+  /// Exact match, case-sensitive and untrimmed.
   var canSubmit: Bool {
     !isSubmitting && confirmText == Self.confirmationPhrase
   }
 
-  /// Returns `true` on a successful soft-delete; the caller signs
-  /// out and dismisses the sheet. The local sign-out happens here
-  /// rather than the caller so a successful BFF call can't be
-  /// followed by a UI path that leaves the user signed in with a
-  /// soft-deleted row (would surface as immediate 401s next request).
+  /// Signs out here, not in the caller, so no UI path can leave the user signed
+  /// in to a deleted account.
   func submit() async -> Bool {
     guard confirmText == Self.confirmationPhrase else {
       status = .error(Self.preflightMessage)
@@ -87,11 +71,8 @@ final class DeleteAccountViewModel: Identifiable {
     case .network:
       return "Network error. Check your connection and try again."
     case .invalidCredentials:
-      // The DELETE endpoint never returns 422; a 401 here means
-      // AuthHTTPClient already tried to refresh, the refresh failed,
-      // and the sign-out callback has fired. The sheet will be torn
-      // down by the parent's session observer; meanwhile show
-      // neutral copy rather than nothing.
+      // DELETE never returns 422, so this is an expired session; the parent's
+      // session observer closes the sheet.
       return "Your session has expired. Sign in again."
     default:
       return fallbackMessage

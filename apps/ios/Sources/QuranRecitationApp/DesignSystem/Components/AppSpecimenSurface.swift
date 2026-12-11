@@ -1,14 +1,8 @@
 import SwiftUI
 
-/// The page a component specimen is drawn on, in `#Preview` and in the
-/// component snapshot tests: the theme's surface colour and the primary tint,
-/// with the specimen's rows stacked at a 16pt margin. Controls take the large
-/// size and the capsule shape the screens use; the capsule is set rather than
-/// left to `.automatic`, whose shape differs between OS versions.
-///
-/// It sets no foreground style. A foreground style on a container also
-/// recolours the labels of the system buttons inside it, so text sets its own
-/// colour.
+/// The capsule is set rather than left to `.automatic`, whose shape differs
+/// between OS versions. No foreground style: on a container it also recolours
+/// the labels of system buttons.
 struct AppSpecimenSurface<Content: View>: View {
   private let content: Content
 

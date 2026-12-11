@@ -1,10 +1,6 @@
 import Foundation
 @testable import QuranRecitationApp
 
-/// Configurable `MeClient` test double. Each method returns the
-/// configured `Result`, defaulting to a `.backendUnavailable` failure
-/// when unset, and records call counts plus the most-recent input so
-/// tests can assert on the request shape.
 @MainActor
 final class MockMeClient: MeClient {
   var lastPracticedResult: Result<LastPracticed?, AppError>?

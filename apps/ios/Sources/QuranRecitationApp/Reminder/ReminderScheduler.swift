@@ -1,16 +1,12 @@
 import Foundation
 import UserNotifications
 
-/// What a daily reminder says.
 struct ReminderContent: Equatable {
   static let surahIdKey = "surahId"
 
   let body: String
-  /// The surah a tap opens; `nil` opens the Library.
   let surahId: String?
 
-  /// Names the suggested surah, or nudges in general before the first
-  /// suggestion has been fetched.
   init(suggestion: SuggestedSurah?) {
     surahId = suggestion?.surahId
     guard let suggestion else {
@@ -25,14 +21,12 @@ struct ReminderContent: Equatable {
   }
 }
 
-/// Whether this device shows the app's notifications.
 enum ReminderAuthorization: Equatable {
   case notDetermined
   case denied
   case authorized
 }
 
-/// Registers daily reminders with the OS.
 protocol ReminderScheduler {
   func authorizationStatus() async -> ReminderAuthorization
   /// Shows the system prompt the first time; later calls return at once.

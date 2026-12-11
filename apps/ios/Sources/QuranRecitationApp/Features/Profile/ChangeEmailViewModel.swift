@@ -1,20 +1,10 @@
 import Foundation
 import Observation
 
-/// ViewModel for the Change Email sheet. Drives
-/// `POST /auth/me/email` (Phase 2.C-lite — no confirmation mail is
-/// sent; the BFF trusts the re-verified current password as proof of
-/// intent, see ADR-0024 follow-ups).
-///
-/// On success the refreshed `AuthenticatedUser` lands back in
-/// `SessionStore`, so the header / Account card repaint without
-/// forcing a re-sign-in.
 @MainActor
 @Observable
 final class ChangeEmailViewModel: Identifiable {
-  /// Stable per-instance id so `.sheet(item:)` can drive the modal
-  /// off "create a fresh ViewModel" rather than a bool. Same pattern
-  /// as `EditProfileViewModel` / `UpdatePasswordViewModel`.
+  /// Lets `.sheet(item:)` create a fresh view model per presentation.
   let id = UUID()
 
   var currentPassword: String = ""
@@ -42,8 +32,7 @@ final class ChangeEmailViewModel: Identifiable {
     return false
   }
 
-  /// True when every preflight rule passes. `submit()` still re-runs
-  /// the preflight so a programmatic call can't bypass the rules.
+  /// `submit()` re-runs the preflight, so a programmatic call cannot bypass it.
   var canSubmit: Bool {
     !isSubmitting && preflightError() == nil
   }
@@ -95,9 +84,7 @@ final class ChangeEmailViewModel: Identifiable {
     return nil
   }
 
-  /// Minimal local-part@domain.tld check. The BFF zod schema does the
-  /// authoritative validation; this only blocks obvious typos so the
-  /// user gets feedback before spending a network round-trip.
+  /// Catches typos before a round trip; the BFF validates for real.
   static func isPlausibleEmail(_ value: String) -> Bool {
     let pattern = #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#
     return value.range(of: pattern, options: .regularExpression) != nil
@@ -108,11 +95,8 @@ final class ChangeEmailViewModel: Identifiable {
   static func message(for error: AppError) -> String {
     switch error {
     case .invalidCredentials:
-      // ProfileService maps the BFF's 422 ("current password is
-      // incorrect") to .invalidCredentials so this branch covers
-      // the re-verification failure without conflating it with a
-      // genuine expired-token sign-out (which AuthHTTPClient
-      // handles before the response reaches us).
+      // ProfileService maps the BFF's 422 to `.invalidCredentials`;
+      // AuthHTTPClient handles an expired session before this.
       return "Current password is incorrect."
     case .emailInUse:
       return "An account with this email already exists."

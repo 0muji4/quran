@@ -1,12 +1,7 @@
 import SwiftUI
 
-/// The main card of a screen, such as the one that holds the ayah: the low
-/// surface container with the large corner radius. It fills the width it is
-/// given.
-///
-/// Cards and panels set no foreground style. A foreground style on a container
-/// also recolours the labels of the system buttons inside it, so text sets its
-/// own colour: `onSurface`, or `onErrorContainer` in an error panel.
+/// No foreground style: on a container it also recolours the labels of system
+/// buttons inside, so text sets its own colour.
 struct AppCard<Content: View>: View {
   private let alignment: HorizontalAlignment
   private let spacing: CGFloat
@@ -35,17 +30,11 @@ struct AppCard<Content: View>: View {
   }
 }
 
-/// The colour of an `AppPanel`.
 enum AppPanelTone {
-  /// The surface container, for rows and status panels.
   case neutral
-  /// The error container, for a failure and what to do about it.
   case error
 }
 
-/// A panel inside or below a card, such as the teacher recitation row or the
-/// analysing, scored and error panels: the medium corner radius. It fills
-/// the width it is given.
 struct AppPanel<Content: View>: View {
   private let tone: AppPanelTone
   private let padding: CGFloat
@@ -77,7 +66,6 @@ struct AppPanel<Content: View>: View {
   }
 }
 
-/// A card and both panel tones, for `#Preview` and the snapshot tests.
 struct AppSurfacesSpecimen: View {
   var body: some View {
     AppCard {

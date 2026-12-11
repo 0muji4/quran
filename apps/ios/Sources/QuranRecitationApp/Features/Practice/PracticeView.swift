@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Practice screen: feeds `PracticeViewModel` into `PracticeContent` and
-/// loads the ayah on first appearance.
 struct PracticeView: View {
   @State private var viewModel: PracticeViewModel
   let onClose: () -> Void
@@ -41,15 +39,9 @@ struct PracticeView: View {
   }
 }
 
-/// The Practice screen on `AppTheme` and system controls (ADR 0030). The
-/// navigation bar holds the back button and the surah with the ayah position;
-/// the state panel stays at the bottom while the ayah, the teacher recitation
-/// and the ayah navigation scroll above it, so the record button stays on
-/// screen for a long ayah. Takes state rather than the ViewModel, so any state
-/// renders without one.
-///
-/// The screen sits at the root of the Practice tab, so "back" switches to the
-/// Library tab (`onClose`) rather than popping a navigation stack.
+/// The ayah area scrolls above the fixed state panel, so the record button
+/// stays on screen for a long ayah. The screen is the root of the Practice tab,
+/// so back switches to the Library tab (`onClose`).
 struct PracticeContent: View {
   let state: PracticeRecordingState
   let ayah: AyahDetail?
@@ -135,7 +127,6 @@ struct PracticeContent: View {
     }
   }
 
-  /// The surah name with the ayah position under it, in the navigation bar.
   private var titleView: some View {
     VStack(spacing: 0) {
       Text(verbatim: surah?.nameEn ?? "")
@@ -150,8 +141,8 @@ struct PracticeContent: View {
     .accessibilityElement(children: .combine)
   }
 
-  /// The panel for the current state. Scoring finishes by moving on to the
-  /// Result screen, so `.done` shows the record button for the next attempt.
+  /// Scoring finishes by moving on to the Result screen, so `.done` shows the
+  /// record button for the next attempt.
   @ViewBuilder
   private var statePanel: some View {
     switch state {
@@ -166,7 +157,6 @@ struct PracticeContent: View {
     }
   }
 
-  /// Previous and next ayah, each disabled at the surah's ends.
   private var ayahNavRow: some View {
     HStack(spacing: AppTheme.Spacing.space2) {
       Button(action: onPreviousAyah) {

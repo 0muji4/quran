@@ -1,17 +1,10 @@
 import Foundation
 import Observation
 
-/// ViewModel for the Update Password sheet. Owns the three input
-/// fields, the client-side preflight rules, and the submit lifecycle.
-/// Mirrors the web `UpdatePasswordButton` modal — every rule here
-/// also runs server-side (BFF zod + `verifyPassword`), so the client
-/// checks are UX guards, not security boundaries.
 @MainActor
 @Observable
 final class UpdatePasswordViewModel: Identifiable {
-  /// Stable per-instance id so `.sheet(item:)` can drive the modal off
-  /// "create a fresh ViewModel" rather than a bool. Same pattern as
-  /// `EditProfileViewModel`.
+  /// Lets `.sheet(item:)` create a fresh view model per presentation.
   let id = UUID()
 
   var currentPassword: String = ""
@@ -25,8 +18,7 @@ final class UpdatePasswordViewModel: Identifiable {
     case error(String)
   }
 
-  /// Minimum length enforced both here and by the BFF zod schema on
-  /// `/auth/signup`. Kept in lockstep — see `apps/bff/src/auth/routes.ts`.
+  /// Must match the BFF's sign-up minimum in apps/bff/src/auth/routes.ts.
   static let minNewPasswordLength = 8
 
   private let profileService: ProfileService
@@ -40,16 +32,11 @@ final class UpdatePasswordViewModel: Identifiable {
     return false
   }
 
-  /// True when every preflight rule passes. Drives the "Update" button
-  /// enabled state — submit() still runs preflightError() so a
-  /// programmatic call can't bypass the rules.
+  /// `submit()` re-runs the preflight, so a programmatic call cannot bypass it.
   var canSubmit: Bool {
     isSubmitting == false && preflightError() == nil
   }
 
-  /// Try to update the password. Returns `true` on success so the
-  /// caller can dismiss the sheet. `false` leaves the sheet open with
-  /// the error banner.
   func submit() async -> Bool {
     if let validation = preflightError() {
       status = .error(validation)
@@ -99,10 +86,8 @@ final class UpdatePasswordViewModel: Identifiable {
   static func message(for error: AppError) -> String {
     switch error {
     case .invalidCredentials:
-      // ProfileService maps the BFF's 422 ("current password is
-      // incorrect") to .invalidCredentials. A real expired-token
-      // 401 is handled by AuthHTTPClient before reaching here, so
-      // this branch is unambiguously the wrong-password case.
+      // ProfileService maps the BFF's 422 to `.invalidCredentials`, so this is
+      // a wrong current password.
       return "Current password is incorrect."
     case .validationFailed:
       return "Please check the form and try again."

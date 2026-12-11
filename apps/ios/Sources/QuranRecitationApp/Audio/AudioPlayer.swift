@@ -1,8 +1,5 @@
 import AVFoundation
 
-/// Lightweight wrapper around `AVAudioPlayer`. Used for the teacher
-/// reference panel and the listen-back rows on the result screen. The
-/// progress timer updates `currentTime` on the main run loop.
 @MainActor
 final class AudioPlayer: NSObject {
   private(set) var isPlaying = false
@@ -12,8 +9,6 @@ final class AudioPlayer: NSObject {
   private var player: AVAudioPlayer?
   private var progressTimer: Timer?
 
-  /// Load a local file URL. Throws `AppError.audioPlaybackFailed` if the
-  /// file is missing, unreadable, or in an unsupported format.
   func load(url: URL) throws {
     try AudioSessionCoordinator.shared.ensureMode(.playback)
     do {
@@ -52,11 +47,6 @@ final class AudioPlayer: NSObject {
     stopProgressTimer()
   }
 
-  /// Enable or disable infinite looping. `numberOfLoops = -1` makes
-  /// `AVAudioPlayer` repeat the file forever; `0` plays once. We
-  /// intentionally don't expose a finite loop count — the only caller
-  /// today is the Practice teacher panel, where the user wants to
-  /// repeat an ayah until they switch the toggle off.
   func setLoopEnabled(_ enabled: Bool) {
     player?.numberOfLoops = enabled ? -1 : 0
   }

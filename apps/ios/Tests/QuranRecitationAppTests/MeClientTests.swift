@@ -32,9 +32,6 @@ final class MeClientTests: XCTestCase {
   }
 
   func test_lastPracticed_nullBody_returnsNil() async throws {
-    // The BFF emits literal `null` when the row is absent. JSONDecoder
-    // refuses `null` for a non-Optional target, so MeClient probes the
-    // bytes before decoding.
     let spy = TransportSpy(responses: [
       { (Data("null".utf8), httpResponse(status: 200)) }
     ])
@@ -150,9 +147,6 @@ final class MeClientTests: XCTestCase {
     let request = try XCTUnwrap(spy.requests.first)
     XCTAssertEqual(request.httpMethod, "POST")
     XCTAssertEqual(request.url?.path, "/me/attempts")
-    // The server returned a different id ("a1") than the client sent;
-    // MeClient surfaces what the server stored so the caller can
-    // reconcile.
     XCTAssertEqual(returned.id, "a1")
   }
 
@@ -207,15 +201,12 @@ final class MeClientTests: XCTestCase {
     let request = try XCTUnwrap(spy.requests.first)
     XCTAssertEqual(request.httpMethod, "PATCH")
     XCTAssertEqual(request.url?.path, "/me/preferences")
-    // The encoder must omit the unset fields so a single-field edit
-    // never clobbers a sibling column on the server.
     let sentBody = try XCTUnwrap(request.httpBody)
     let sentJSON = try XCTUnwrap(
       JSONSerialization.jsonObject(with: sentBody) as? [String: Any]
     )
     XCTAssertEqual(Array(sentJSON.keys), ["defaultPlaybackSpeed"])
     XCTAssertEqual(sentJSON["defaultPlaybackSpeed"] as? Double, 1.5)
-    // The merged server echo (not the local guess) is returned.
     XCTAssertEqual(returned.defaultPlaybackSpeed, 1.5)
   }
 

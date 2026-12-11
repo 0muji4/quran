@@ -1,10 +1,6 @@
 import XCTest
 @testable import QuranRecitationApp
 
-/// Exercises `TokenStore` behaviour through `InMemoryTokenStore`.
-/// `KeychainTokenStore` shares the same contract but is covered by
-/// manual verification — Keychain access is flaky in the SPM test
-/// runner without an app entitlement / signed host.
 final class TokenStoreTests: XCTestCase {
   func test_roundTripsTokensAndUser() {
     let store = InMemoryTokenStore()

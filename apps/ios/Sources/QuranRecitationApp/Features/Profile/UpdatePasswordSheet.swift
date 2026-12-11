@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Update password: drives the password update through
-/// `UpdatePasswordViewModel`. Cancel dismisses without persisting; Update
-/// persists, then dismisses on success and stays open with the error on failure.
 struct UpdatePasswordSheet: View {
   let viewModel: UpdatePasswordViewModel
   let onDismiss: () -> Void
@@ -27,8 +24,6 @@ struct UpdatePasswordSheet: View {
   }
 }
 
-/// The update-password form drawn from values, so any state renders without a
-/// ViewModel.
 struct UpdatePasswordForm: View {
   @Binding var currentPassword: String
   @Binding var newPassword: String
@@ -78,7 +73,6 @@ struct UpdatePasswordForm: View {
 }
 
 extension UpdatePasswordViewModel.Status {
-  /// The message of a failed save, or nil.
   var errorMessage: String? {
     if case .error(let message) = self { return message }
     return nil

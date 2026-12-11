@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The teacher recitation: a play/pause button, the reciter and the time
-/// left, a loop toggle, and the playback speed as a menu. When the audio is
-/// unavailable, the panel says so and the user can still record on their own.
 struct TeacherReferencePanel: View {
   enum State: Equatable {
     case idle
@@ -57,7 +54,6 @@ struct TeacherReferencePanel: View {
     .accessibilityLabel(Text("practice.teacher.label", bundle: .module))
   }
 
-  /// Repeats the ayah while on; tinted when on so the state shows at a glance.
   private var loopButton: some View {
     Button(action: onToggleLoop) {
       Image(systemName: isLoopEnabled ? "repeat.1" : "repeat")
@@ -75,8 +71,8 @@ struct TeacherReferencePanel: View {
     .accessibilityAddTraits(isLoopEnabled ? [.isSelected] : [])
   }
 
-  /// The speed as a bordered menu button, shown only when the audio is
-  /// ready, since the player ignores a rate change while loading.
+  /// Shown only when the audio is ready: the player ignores a rate change while
+  /// loading.
   private func rateMenu(currentRate: Float) -> some View {
     Menu {
       ForEach(availableRates, id: \.self) { rate in
@@ -117,7 +113,6 @@ struct TeacherReferencePanel: View {
     }
   }
 
-  /// A rate as the menu shows it: "0.75×", "1×", "1.25×".
   static func format(rate: Float) -> String {
     let trimmed = rate.truncatingRemainder(dividingBy: 1) == 0
       ? String(format: "%.0f", rate)

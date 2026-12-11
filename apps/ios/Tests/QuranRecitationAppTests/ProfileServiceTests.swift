@@ -90,9 +90,6 @@ final class ProfileServiceTests: XCTestCase {
   }
 
   func test_updateProfile_allNilFields_fallsBackToFetch() async throws {
-    // No-op update should not waste a PATCH; the service routes
-    // through GET /auth/me instead so the caller still gets a fresh
-    // snapshot to repaint with.
     let body = Data("""
       {
         "user": {
@@ -161,11 +158,8 @@ final class ProfileServiceTests: XCTestCase {
   }
 
   func test_updateEmail_422_throwsInvalidCredentialsWithoutSigningOut() async {
-    // 422 on /auth/me/email means "current password is incorrect".
-    // The BFF chose 422 (not 401) so AuthHTTPClient doesn't try to
-    // refresh and sign the user out for mistyping their password.
-    // The spy is primed with a single response; if a refresh fired,
-    // the spy would XCTFail on exhaustion.
+    // The spy holds one response, so a refresh would fail the test on
+    // exhaustion.
     var signOutFired = false
     let spy = TransportSpy(responses: [
       { (Data(), httpResponse(status: 422)) }
@@ -252,7 +246,6 @@ final class ProfileServiceTests: XCTestCase {
   }
 
   func test_updatePassword_422_throwsInvalidCredentialsWithoutSigningOut() async {
-    // Same 401-vs-422 split as updateEmail above — see that test.
     var signOutFired = false
     let spy = TransportSpy(responses: [
       { (Data(), httpResponse(status: 422)) }

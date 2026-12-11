@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Change email: drives `POST /auth/me/email` through `ChangeEmailViewModel`.
-/// Cancel dismisses without persisting; Save persists, then dismisses on
-/// success and stays open with the error on failure.
 struct ChangeEmailSheet: View {
   let viewModel: ChangeEmailViewModel
   let onDismiss: () -> Void
@@ -24,8 +21,6 @@ struct ChangeEmailSheet: View {
   }
 }
 
-/// The change-email form drawn from values, so any state renders without a
-/// ViewModel: the new address first, then the current password to confirm it.
 struct ChangeEmailForm: View {
   @Binding var newEmail: String
   @Binding var currentPassword: String
@@ -73,7 +68,6 @@ struct ChangeEmailForm: View {
 }
 
 extension ChangeEmailViewModel.Status {
-  /// The message of a failed save, or nil.
   var errorMessage: String? {
     if case .error(let message) = self { return message }
     return nil

@@ -1,10 +1,8 @@
 import GoogleSignIn
 import UIKit
 
-/// Wraps the GoogleSignIn SDK (DD: native Google sign-in, Q4). Given a
-/// server-issued nonce, returns the Google ID token, or nil if the user
-/// cancels. `serverClientID` is the web client ID, so the token's `aud`
-/// is what the BFF verifies; `iosClientID` is the SDK's own client.
+/// `serverClientID` is the web client ID, so the token's `aud` is what the BFF
+/// verifies; `iosClientID` is the SDK's own client.
 @MainActor
 struct GoogleSignInClient {
   let iosClientID: String

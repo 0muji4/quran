@@ -1,14 +1,8 @@
 import SwiftUI
 
-/// The main action of a panel: the system's `.borderedProminent` style with its
-/// label in `onPrimary`. The system draws the label white whatever the tint,
-/// and white on the dark-mode primary is 1.7:1, below WCAG AA; `onPrimary` is
-/// the role made for text on `primary` in both modes (ADR 0030).
-///
-/// The other buttons use the system styles directly: `.bordered` beside the
-/// main action and `.borderless` for a low-emphasis action. Screens set
-/// `.controlSize(.large)`, `.buttonBorderShape(.capsule)` and the primary
-/// `tint` once, around their content.
+/// The system draws a prominent button's label white whatever the tint, and
+/// white on the dark-mode primary is 1.7:1, below WCAG AA; `onPrimary` is the
+/// role for text on `primary`.
 struct AppProminentButtonStyle: PrimitiveButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     Button(configuration)
@@ -21,10 +15,7 @@ extension PrimitiveButtonStyle where Self == AppProminentButtonStyle {
   static var appProminent: AppProminentButtonStyle { AppProminentButtonStyle() }
 }
 
-/// The button that starts and stops a recording: the system's bordered-prominent
-/// button with a circle shape at the extra-large control size. It is tinted
-/// with the primary colour, and with the recording colour while `recording`;
-/// the icon takes the matching on-colour for the same reason as
+/// The icon takes the matching on-colour, for the same reason as
 /// `AppProminentButtonStyle`.
 struct AppRecordButton: View {
   let recording: Bool
@@ -46,8 +37,6 @@ struct AppRecordButton: View {
   }
 }
 
-/// The button styles in every state the screens use, the record button, a
-/// circular play button and the speed menu, for `#Preview` and the snapshot tests.
 struct AppButtonsSpecimen: View {
   var body: some View {
     HStack(spacing: AppTheme.Spacing.space2) {

@@ -1,18 +1,12 @@
 import Foundation
 @testable import QuranRecitationApp
 
-/// Configurable `AuthService` test double. Each method returns the
-/// corresponding `Result`, defaulting to a `.backendUnavailable`
-/// failure when unset, and records what it was called with so tests
-/// can assert on the request shape. Mirrors `MockBackend`.
 final class MockAuthService: AuthService {
   var signInResult: Result<AuthSuccess, AppError>?
   var signUpResult: Result<AuthSuccess, AppError>?
   var refreshResult: Result<AuthTokens, AppError>?
   var requestGoogleNonceResult: Result<String, AppError>?
   var signInWithGoogleResult: Result<AuthSuccess, AppError>?
-  /// Optional pre-await hook for `refresh` so concurrency tests can
-  /// synchronise on the in-flight task before letting it complete.
   var refreshDelay: (@Sendable () async -> Void)?
 
   private(set) var signInCallCount = 0
@@ -87,7 +81,6 @@ final class MockAuthService: AuthService {
 }
 
 extension AuthSuccess {
-  /// Convenience fixture for tests.
   static func fixture(
     accessToken: String = "access-jwt",
     refreshToken: String = "refresh-jwt",

@@ -1,10 +1,8 @@
 import Foundation
 import XCTest
 
-/// Enforces the ADR 0026 dependency rule on iOS: components and views read
-/// tokens through `AppTheme`, so the generated types are named only by the
-/// generated files and the theme binding, and nothing names the old theme
-/// the redesign removed (#596).
+/// Only the generated files and the theme binding name the generated types, and
+/// nothing names the removed Brand theme.
 final class DesignSystemLayerTests: XCTestCase {
   func test_onlyTheThemeBindingNamesGeneratedTokens() throws {
     // This file is Tests/QuranRecitationAppTests/DesignSystemLayerTests.swift,

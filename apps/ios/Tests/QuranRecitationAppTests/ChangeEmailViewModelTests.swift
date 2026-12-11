@@ -49,8 +49,6 @@ final class ChangeEmailViewModelTests: XCTestCase {
   }
 
   func test_canSubmit_isFalse_whenNewEmailMalformed() {
-    // Catch obvious typos before spending a network round-trip; the
-    // BFF zod schema does the authoritative validation.
     let (vm, _, _) = makeViewModel()
     vm.currentPassword = "old-password"
     vm.newEmail = "not-an-email"
@@ -58,8 +56,7 @@ final class ChangeEmailViewModelTests: XCTestCase {
   }
 
   func test_canSubmit_isFalse_whenNewEmailMatchesCurrent_caseInsensitive() {
-    // "Same address" check must ignore case so the BFF doesn't get a
-    // 200 no-op (its own short-circuit) for what the user thinks is a
+    // Ignores case, so the BFF never gets a no-op for what the user thinks is a
     // change.
     let (vm, _, _) = makeViewModel(currentEmail: "noor@example.com")
     vm.currentPassword = "old-password"
@@ -112,8 +109,7 @@ final class ChangeEmailViewModelTests: XCTestCase {
     mock.updateEmailResult = .success(refreshed)
     let (vm, _, _) = makeViewModel(service: mock)
     vm.currentPassword = "old-password"
-    // Paste / autocomplete will sometimes leave a trailing space —
-    // the BFF zod treats that as an invalid email, so trim first.
+    // Paste and autocomplete can leave a trailing space, which the BFF rejects.
     vm.newEmail = "  fresh@example.com  "
 
     _ = await vm.submit()
@@ -139,7 +135,6 @@ final class ChangeEmailViewModelTests: XCTestCase {
     } else {
       XCTFail("expected .error status")
     }
-    // Session stays on the previous email.
     XCTAssertEqual(session.currentUser?.email, "noor@example.com")
   }
 
@@ -166,7 +161,6 @@ final class ChangeEmailViewModelTests: XCTestCase {
     let mock = MockProfileService()
     mock.updateEmailResult = .success(user)
     let (vm, _, _) = makeViewModel(service: mock)
-    // Missing current password — preflight must short-circuit.
     vm.newEmail = "fresh@example.com"
 
     let ok = await vm.submit()

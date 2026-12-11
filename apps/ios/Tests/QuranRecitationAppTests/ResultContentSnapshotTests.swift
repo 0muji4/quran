@@ -2,8 +2,6 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders the Result screen in each state and score band, in every
-/// `RenderVariant` (ADR 0027).
 @MainActor
 final class ResultContentSnapshotTests: XCTestCase {
   func test_great() {

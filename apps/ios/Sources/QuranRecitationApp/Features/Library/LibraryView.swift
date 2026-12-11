@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Library tab: feeds `LibraryViewModel` into `LibraryContent`, loads the
-/// surahs on first appearance and reloads the history when it changes.
 struct LibraryView: View {
   @State private var viewModel: LibraryViewModel
   let onResume: ((LastPracticed) -> Void)?
@@ -45,14 +43,8 @@ struct LibraryView: View {
   }
 }
 
-/// The Library on `AppTheme` and system controls (ADR 0030). The agreed
-/// mockup is the Library page of the canvas linked from #596. A large title
-/// and the system search field head an inset grouped list: the Continue card,
-/// the revelation-place filter as a segmented control, then the surahs. Takes
-/// state rather than the ViewModel, so any state renders without one.
-///
-/// The Continue card resumes `lastPracticed` whenever there is one. Without
-/// one, once the surahs are in, it offers to start at the first surah.
+/// Without `lastPracticed`, the Continue card offers to start at the first
+/// surah once the surahs are in.
 struct LibraryContent: View {
   let state: LibraryViewModel.LoadState
   let visibleSurahs: [SurahSummary]
