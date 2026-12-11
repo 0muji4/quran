@@ -20,5 +20,4 @@ export const consumeScoringQuota = (userId: string, now = Date.now()): void => {
   recentJobs.set(userId, [...inWindow, now]);
 };
 
-/** Clears recorded jobs. Used by tests. */
 export const resetScoringQuota = (): void => recentJobs.clear();

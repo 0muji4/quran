@@ -9,9 +9,7 @@ export type AuthedRequest = Request & {
   signal?: AbortSignal;
 };
 
-// Fixed UUID for the dev / CI mock user. The matching row is seeded in
-// db/seed.sql so writes through the /me endpoints satisfy the FK on
-// users.id without needing real auth.
+// Seeded in db/seed.sql so writes through /me satisfy the users FK.
 export const MOCK_SESSION_USER_ID = '00000000-0000-0000-0000-000000000001';
 
 const buildMockSession = (): UserSession => ({
@@ -20,7 +18,6 @@ const buildMockSession = (): UserSession => ({
   displayName: 'Mock User'
 });
 
-// Exported for testing
 export const decodeJwt = (token: string, secret?: string): UserSession | null => {
   if (!secret) return null;
 
@@ -37,7 +34,6 @@ export const decodeJwt = (token: string, secret?: string): UserSession | null =>
   }
 };
 
-// Exported for testing
 export const parseCookies = (header?: string): Record<string, string> => {
   if (!header) return {};
   return header.split(';').reduce<Record<string, string>>((acc, chunk) => {
@@ -55,12 +51,8 @@ export const authenticateRequest = (req: AuthedRequest): UserSession | null => {
 
   const cookies = parseCookies(req.headers.cookie);
   const cookieToken = cookies[cookieName];
-  // If the caller did present credentials but they failed to decode
-  // (expired token, tampered signature), surface that as 401 rather
-  // than fall through to MOCK_SESSION. The Web client only triggers
-  // its /auth/refresh path on a 401 from the BFF — silently treating
-  // an expired token as the mock user means writes land under the
-  // wrong user_id and refresh never fires.
+  // A token that fails to decode is a 401, not the mock user: the web client
+  // refreshes only on a 401.
   const authAttempted = !!authHeader?.startsWith('Bearer ') || !!cookieToken;
 
   if (authHeader?.startsWith('Bearer ')) {

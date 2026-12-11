@@ -1,15 +1,13 @@
 import { createHash, randomBytes } from 'crypto';
 import { getDatabasePool } from '../infra/storage.js';
 
-// Server-issued single-use nonces for the native ID-token path (DD Q3).
-// Only the hash is stored, mirroring refresh-tokens.
+// Only the hash of a nonce is stored.
 
 const NONCE_TTL_MS = 5 * 60 * 1000;
 
 const hashNonce = (nonce: string): string => createHash('sha256').update(nonce).digest('hex');
 
-// Expired rows are swept on each issue so the table self-bounds without a
-// purge job. Returns null when the DB is unavailable.
+// Expired rows are swept on each issue, so the table needs no purge job.
 export const issueNonce = async (): Promise<string | null> => {
   const pool = getDatabasePool();
   if (!pool) return null;

@@ -1,7 +1,3 @@
-/**
- * Client for calling the backend Go API
- */
-
 import { context, propagation } from '@opentelemetry/api';
 import type { Ayah, Surah } from '../gen/quran/v1/surah.js';
 import { telemetry } from '../telemetry/telemetry.js';
@@ -35,16 +31,12 @@ interface BackendAyah {
 
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:8080';
 
-/**
- * Helper function to create fetch with trace context propagation
- */
 export const fetchWithTracing = async (
   url: string,
   options?: Parameters<typeof fetch>[1]
 ): Promise<Response> => {
   return tracer.startActiveSpan(`HTTP ${options?.method ?? 'GET'} ${url}`, async (span) => {
     try {
-      // Inject trace context into request headers
       const headers: Record<string, string> = {};
       propagation.inject(context.active(), headers);
       const authorization = backendAuthorization();
@@ -58,7 +50,6 @@ export const fetchWithTracing = async (
         }
       });
 
-      // Set span attributes
       span.setAttribute('http.method', options?.method ?? 'GET');
       span.setAttribute('http.url', url);
       span.setAttribute('http.status_code', response.status);
@@ -114,9 +105,6 @@ const fromProtoSurah = (surah: Surah, ayahs: AyahRecord[]): SurahRecord => ({
   ayahs
 });
 
-/**
- * Fetch all surahs from the backend API
- */
 export const fetchSurahsFromBackend = async (): Promise<SurahRecord[]> => {
   const grpc = getBackendGrpc();
   if (grpc) {
@@ -132,7 +120,6 @@ export const fetchSurahsFromBackend = async (): Promise<SurahRecord[]> => {
 
   const backendSurahs = (await response.json()) as BackendSurah[];
 
-  // Transform backend format to BFF format
   return backendSurahs.map((surah) => ({
     id: String(surah.id),
     nameAr: surah.name_ar,
@@ -140,13 +127,10 @@ export const fetchSurahsFromBackend = async (): Promise<SurahRecord[]> => {
     revelationPlace: surah.revelation_place,
     ayahCount: surah.ayah_count,
     metadata: surah.metadata,
-    ayahs: [] // Will be populated when needed
+    ayahs: []
   }));
 };
 
-/**
- * Fetch a specific surah by ID from the backend API
- */
 export const fetchSurahFromBackend = async (surahId: string): Promise<SurahRecord | null> => {
   const grpc = getBackendGrpc();
   if (grpc) {
@@ -166,7 +150,6 @@ export const fetchSurahFromBackend = async (surahId: string): Promise<SurahRecor
 
   const surah = (await response.json()) as BackendSurah;
 
-  // Fetch ayahs for this surah
   const ayahsResponse = await fetchWithTracing(`${BACKEND_URL}/api/surahs/${surahId}/ayahs`);
   let ayahs: AyahRecord[] = [];
 
@@ -194,9 +177,6 @@ export const fetchSurahFromBackend = async (surahId: string): Promise<SurahRecor
   };
 };
 
-/**
- * Fetch ayahs for a specific surah from the backend API
- */
 export const fetchAyahsFromBackend = async (surahId: string): Promise<AyahRecord[]> => {
   const grpc = getBackendGrpc();
   if (grpc) {
@@ -227,9 +207,6 @@ export const fetchAyahsFromBackend = async (surahId: string): Promise<AyahRecord
   }));
 };
 
-/**
- * Find a specific ayah by surah ID and ayah number
- */
 export const fetchAyahFromBackend = async (
   surahId: string,
   ayahNumber: number

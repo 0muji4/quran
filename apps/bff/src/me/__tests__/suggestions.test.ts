@@ -60,7 +60,7 @@ describe('composeSuggestion', () => {
   });
 
   it('skips surahs practised inside the recent window', () => {
-    const recent = new Date(NOW.getTime() - 2 * 24 * 60 * 60 * 1000); // 2 days ago
+    const recent = new Date(NOW.getTime() - 2 * 24 * 60 * 60 * 1000);
     const result = composeSuggestion({
       avgScores: [],
       lastAttempts: [
@@ -75,7 +75,7 @@ describe('composeSuggestion', () => {
   });
 
   it('picks the weakest lapsed surah when all candidates were practised but are stale', () => {
-    const stale = new Date(NOW.getTime() - 30 * 24 * 60 * 60 * 1000); // 30 days ago
+    const stale = new Date(NOW.getTime() - 30 * 24 * 60 * 60 * 1000);
     const result = composeSuggestion({
       avgScores: [
         { surahId: '103', avgScore: 92 },
@@ -91,7 +91,7 @@ describe('composeSuggestion', () => {
   });
 
   it('falls back to Al-Ikhlas when every candidate was practised recently', () => {
-    const recent = new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000); // 1 day ago
+    const recent = new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000);
     const result = composeSuggestion({
       avgScores: [],
       lastAttempts: shortMeccan.map((s) => ({ surahId: s.surahId, latestAt: recent })),

@@ -12,7 +12,6 @@ import {
 } from '../storage.js';
 import { setupTestDB, setupTestMinIO } from '../../__tests__/setup.js';
 
-// Check if PostgreSQL is available
 const isPostgresAvailable = async (): Promise<boolean> => {
   const testPool = new Pool({
     host: process.env.TEST_POSTGRES_HOST || 'localhost',
@@ -43,27 +42,23 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
   let minioCleanup: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
-    // Setup test database
     const dbSetup = await setupTestDB();
     pool = dbSetup.pool;
     dbCleanup = dbSetup.cleanup;
 
-    // Setup test MinIO
     const minioSetup = setupTestMinIO();
     minioClient = minioSetup.client;
     bucket = minioSetup.bucket;
     minioCleanup = minioSetup.cleanup;
 
-    // Set environment variables for the storage module
     process.env.DATABASE_URL = `postgresql://${pool.options.user}:${pool.options.password}@${pool.options.host}:${pool.options.port}/${pool.options.database}`;
     process.env.OBJECT_STORE_ENDPOINT = `${minioClient.host}:${minioClient.port}`;
     process.env.OBJECT_STORE_ACCESS_KEY = minioClient.accessKey;
     process.env.OBJECT_STORE_SECRET_KEY = minioClient.secretKey;
     process.env.OBJECT_STORE_BUCKET = bucket;
     process.env.OBJECT_STORE_USE_SSL = 'false';
-    process.env.OBJECT_STORE_APPLY_BUCKET_POLICY = 'false'; // Skip policy for faster tests
+    process.env.OBJECT_STORE_APPLY_BUCKET_POLICY = 'false';
 
-    // Create bucket for tests
     await minioClient.makeBucket(bucket, '');
   });
 
@@ -76,7 +71,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
   });
 
   beforeEach(async () => {
-    // Clean up test data
     await pool.query('DELETE FROM user_data_objects');
   });
 
@@ -123,7 +117,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
       const exists = await minioClient.bucketExists(newBucket);
       expect(exists).toBe(true);
 
-      // Cleanup
       await minioClient.removeBucket(newBucket);
       process.env.OBJECT_STORE_BUCKET = bucket;
     });
@@ -148,7 +141,7 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
 
   describe('recordUploadKey', () => {
     it('inserts new upload record', async () => {
-      const expiresAt = new Date(Date.now() + 3600000); // 1 hour from now
+      const expiresAt = new Date(Date.now() + 3600000);
 
       await recordUploadKey({
         sessionId: 'session-123',
@@ -173,7 +166,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
       const expiresAt1 = new Date(Date.now() + 3600000);
       const expiresAt2 = new Date(Date.now() + 7200000);
 
-      // Insert first record
       await recordUploadKey({
         sessionId: 'session-789',
         userId: 'user-111',
@@ -181,7 +173,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
         expiresAt: expiresAt1
       });
 
-      // Update with new data
       await recordUploadKey({
         sessionId: 'session-789',
         userId: 'user-222',
@@ -222,7 +213,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
 
   describe('findSessionIdForUploadKey', () => {
     beforeEach(async () => {
-      // Insert test data
       const expiresAt = new Date(Date.now() + 3600000);
 
       await pool.query(
@@ -264,7 +254,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
     beforeEach(async () => {
       const expiresAt = new Date(Date.now() + 3600000);
 
-      // Insert test record
       await pool.query(
         `INSERT INTO user_data_objects (session_id, user_id, audio_key, alignment_object_key, expires_at)
          VALUES ($1, $2, $3, $4, $5)`,
@@ -277,7 +266,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
         ]
       );
 
-      // Upload test objects to MinIO
       await minioClient.putObject(bucket, 'uploads/delete.opus', Buffer.from('test audio data'));
       await minioClient.putObject(
         bucket,
@@ -297,13 +285,11 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
         alignmentKey: 'alignments/delete.json'
       });
 
-      // Verify database deletion
       const dbResult = await pool.query('SELECT * FROM user_data_objects WHERE session_id = $1', [
         'session-delete'
       ]);
       expect(dbResult.rowCount).toBe(0);
 
-      // Verify MinIO object deletion
       await expect(minioClient.statObject(bucket, 'uploads/delete.opus')).rejects.toThrow();
       await expect(minioClient.statObject(bucket, 'alignments/delete.json')).rejects.toThrow();
     });
@@ -359,7 +345,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
         ['session-missing-object', 'user-missing', 'uploads/missing.opus', expiresAt]
       );
 
-      // Object doesn't exist in MinIO, but should still delete from DB
       const result = await deleteUserData({
         sessionId: 'session-missing-object',
         userId: 'user-missing'
@@ -370,7 +355,6 @@ describe.skipIf(!postgresAvailable)('storage integration', () => {
         alignmentKey: null
       });
 
-      // Verify database deletion
       const dbResult = await pool.query('SELECT * FROM user_data_objects WHERE session_id = $1', [
         'session-missing-object'
       ]);

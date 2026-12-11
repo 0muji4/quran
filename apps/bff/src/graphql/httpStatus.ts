@@ -17,8 +17,8 @@ const statusFor = ({ errors, ...result }: ExecutionResult): number | undefined =
 };
 
 /**
- * Sets the HTTP status from the GraphQL result. Mobile clients refresh their
- * access token only on HTTP 401, so authentication errors cannot stay at 200.
+ * Mobile clients refresh their access token only on HTTP 401, so authentication
+ * errors cannot stay at 200.
  */
 export const graphqlHttpStatusPlugin = (): Plugin => ({
   onResultProcess({ result, setResult }) {

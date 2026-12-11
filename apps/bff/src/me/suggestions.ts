@@ -1,17 +1,5 @@
 import { getDatabasePool } from '../infra/storage.js';
 
-// Personalised "what to practice next" + per-surah difficulty hints.
-//
-// The shape returned here is consumed by the Web Library page Server
-// Component. `difficulties` is a sparse map keyed by surahId — surahs
-// without entries fall back to the existing ayahCount heuristic in
-// apps/web/app/lib/classify.ts so the response stays small (the average
-// user only has scores for a handful of surahs at any time).
-//
-// `reason` is not surfaced in the UI today; it is recorded so future
-// telemetry / debugging can attribute why a particular suggestion was
-// chosen without re-running the selection logic.
-
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export type SuggestionReason = 'short_unpracticed' | 'short_low_score' | 'fallback';
@@ -26,24 +14,12 @@ export interface SuggestionResponse {
   difficulties: Record<string, Difficulty>;
 }
 
-// Difficulty thresholds (closed intervals on the lower bound). Easy /
-// medium / hard buckets are calibrated against MVP scoring distribution
-// from manual testing: 85+ is "comfortable", 60–84 is "improving", <60
-// flags surahs that consistently fail. Tweak together with the Web
-// difficulty pill copy if the distribution shifts.
 export const EASY_AVG_THRESHOLD = 85;
 export const MEDIUM_AVG_THRESHOLD = 60;
 
-// "Has the user practiced this surah recently?" — anything inside this
-// window is dropped from the suggestion candidate pool so we recommend
-// something the user has not just done. 7 days picked as a placeholder;
-// expect to tune once we have real usage data.
 export const RECENT_ATTEMPT_WINDOW_DAYS = 7;
 
-// Surah we fall back to when the candidate pool is empty (e.g. brand-new
-// user, or one who has practised every short Meccan surah inside the
-// recent window). Al-Ikhlas is 4 ayahs and broadly familiar so it makes
-// a safe default.
+// Al-Ikhlas: four ayahs and widely known.
 export const FALLBACK_SURAH_ID = '112';
 
 export interface AvgScoreRow {
@@ -74,13 +50,6 @@ const bucketDifficulty = (avg: number): Difficulty => {
   return 'hard';
 };
 
-// Pure selector kept separate from the DB layer so the branching logic
-// is unit-testable without spinning up Postgres. Order of preference:
-//   1. Short Meccan surahs the user has never attempted (oldest first).
-//   2. Short Meccan surahs the user last attempted before the recent
-//      window, ranked by avg best-score ascending (the surah they are
-//      weakest on bubbles up).
-//   3. Hardcoded fallback (Al-Ikhlas) when both candidate pools empty.
 export const composeSuggestion = (inputs: SuggestionInputs): SuggestionResponse => {
   const { avgScores, lastAttempts, shortMeccan, now } = inputs;
 
@@ -114,8 +83,7 @@ export const composeSuggestion = (inputs: SuggestionInputs): SuggestionResponse 
   }
 
   if (unpracticed.length > 0) {
-    // Determinism: sort by numeric surahId ascending so the same user
-    // sees the same suggestion across reloads.
+    // So the same user gets the same suggestion on every load.
     unpracticed.sort((a, b) => Number(a.surahId) - Number(b.surahId));
     return {
       suggested: { surahId: unpracticed[0].surahId, reason: 'short_unpracticed' },
@@ -124,8 +92,6 @@ export const composeSuggestion = (inputs: SuggestionInputs): SuggestionResponse 
   }
 
   if (lapsed.length > 0) {
-    // Rank by avg score ascending (weakest surah first), break ties by
-    // numeric surahId so the order is reproducible.
     lapsed.sort((a, b) => {
       const aAvg = avgBySurah.get(a.surahId) ?? Number.POSITIVE_INFINITY;
       const bAvg = avgBySurah.get(b.surahId) ?? Number.POSITIVE_INFINITY;
@@ -183,9 +149,7 @@ const fetchLastAttempts = async (userId: string): Promise<LastAttemptRow[]> => {
 const fetchShortMeccanSurahs = async (): Promise<CandidateSurahRow[]> => {
   const pool = getDatabasePool();
   if (!pool) return [];
-  // best_scores / practice_attempts store surah_id as TEXT (driven by
-  // the Web layer using string identifiers), so cast surahs.id (SMALLINT)
-  // to text here to keep the join key consistent downstream.
+  // best_scores and practice_attempts store surah_id as TEXT.
   const result = await pool.query(
     `
     SELECT id::text AS surah_id, ayah_count

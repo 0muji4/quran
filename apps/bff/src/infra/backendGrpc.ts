@@ -1,7 +1,4 @@
-/**
- * gRPC client for the Go backend. Enabled by BACKEND_GRPC_ADDR; when unset,
- * callers fall back to the REST client.
- */
+/** Enabled by BACKEND_GRPC_ADDR; when it is unset, callers use the REST client. */
 
 import {
   ChannelCredentials,
@@ -240,7 +237,6 @@ export const getBackendGrpc = (): BackendGrpc | null => {
   return cached;
 };
 
-// Closes the cached client so the next getBackendGrpc() call rebuilds it.
 export const resetBackendGrpc = (): void => {
   cached?.close();
   cached = null;

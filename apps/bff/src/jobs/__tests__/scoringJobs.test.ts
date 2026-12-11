@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// scoringJobs.ts reaches object storage and Postgres through ../infra and the
-// Go backend through ../infra/backendClient. Mock both so these are pure unit
-// tests of the feedback-mapping wiring, not integration tests.
 vi.mock('../../infra/index.js', () => ({
   ensureReferenceAudio: vi.fn(),
   findSessionIdForUploadKey: vi.fn(),
@@ -23,8 +20,6 @@ import { getDatabasePool } from '../../infra/index.js';
 import { UploadNotFoundError } from '../errors.js';
 import { createScoringJob, getScoringJob, mapEvaluationToFeedback } from '../scoringJobs.js';
 
-// A representative completed-job evaluation blob, matching the backend's
-// persisted shape (snake_case alignment keys, pre-computed dimensions).
 const evaluation = {
   accuracy: 0.9,
   fluency: 0.8,
@@ -54,8 +49,6 @@ describe('mapEvaluationToFeedback', () => {
   });
 
   it('regression: fluency / completeness / overall are never hard-zeroed when present', () => {
-    // The previous implementation read from an empty asr_results join and
-    // returned fluency:0, completeness:0, overall:0. Lock that it cannot return.
     const feedback = mapEvaluationToFeedback(evaluation, 0.88, null);
     expect(feedback?.fluency).not.toBe(0);
     expect(feedback?.completeness).not.toBe(0);

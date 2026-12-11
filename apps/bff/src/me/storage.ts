@@ -1,8 +1,6 @@
 import { getDatabasePool } from '../infra/storage.js';
 
-// Row shapes returned to the Web client. Mirror the TS types in
-// apps/web/app/lib/storage.ts so the Server Action wrapper in PR
-// 3.1-D can pass values through unchanged.
+// Must match the types in apps/web/app/lib/storage.ts.
 
 export interface LastPracticedRow {
   surahId: string;
@@ -80,9 +78,7 @@ export const getBestScores = async (userId: string): Promise<BestScoresMap> => {
 export type LastPracticedInput = Omit<LastPracticedRow, never>;
 
 export type PracticeAttemptInput = Omit<PracticeAttemptRow, 'id' | 'createdAt'> & {
-  // The Web is the source of truth for the createdAt; honour it on
-  // INSERT so client-side and BFF-side timestamps don't disagree on
-  // the History view's ordering.
+  // The client's createdAt is kept so both sides order History the same way.
   createdAt: string;
 };
 
@@ -130,13 +126,8 @@ export const upsertBestScore = async (
 ): Promise<BestScoreEntry> => {
   const pool = getDatabasePool();
   if (!pool) throw new Error('database not configured');
-  // Best-score writes are commutative under MAX: a lower-score upload
-  // from a device whose local cache is stale must not clobber a
-  // higher-score row written by another device. `achieved_at` follows
-  // the winning score so the surfaced timestamp matches the surfaced
-  // value. `RETURNING` gives the caller the actually-stored row so
-  // its local cache can converge on the server's view without an
-  // extra round-trip.
+  // MAX, so a stale device's lower score never replaces a higher one. RETURNING
+  // gives the client the stored row.
   const result = await pool.query(
     `
     INSERT INTO best_scores (user_id, surah_id, ayah_number, score, achieved_at)

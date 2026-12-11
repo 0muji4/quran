@@ -1,11 +1,10 @@
 import { getDatabasePool } from '../infra/storage.js';
 
-// Mirror of the web reciter list in apps/web/app/lib/reciters.ts — keep in
-// sync until a reciters source of truth lands (Issue #476).
+// Must match the reciters in apps/web/app/lib/reciters.ts.
 export const KNOWN_RECITER_IDS = ['husary-muallim'] as const;
 export type ReciterId = (typeof KNOWN_RECITER_IDS)[number];
 
-// Mirror of the web PracticePreferences type in apps/web/app/actions.ts.
+// Must match PracticePreferences in apps/web/app/actions.ts.
 export interface PracticePreferences {
   referenceReciterId: string;
   defaultPlaybackSpeed: number;
@@ -15,8 +14,7 @@ export interface PracticePreferences {
 
 export type PracticePreferencesPatch = Partial<PracticePreferences>;
 
-// Returned by GET when the user has no row yet, so the UI always has values
-// to render. Mirrors the migration column defaults.
+// Matches the migration's column defaults.
 export const DEFAULT_PREFERENCES: PracticePreferences = {
   referenceReciterId: 'husary-muallim',
   defaultPlaybackSpeed: 1,
@@ -54,9 +52,7 @@ export const getUserPreferences = async (userId: string): Promise<PracticePrefer
   return mapRow(result.rows[0]);
 };
 
-// Column-level partial upsert: only patched fields are written, so a PATCH
-// never clobbers an unsent column (cf. updateUserProfile). Omitted columns
-// take the table DEFAULTs on INSERT.
+// Writes only the patched columns; omitted ones take the table defaults on insert.
 export const upsertUserPreferences = async (
   userId: string,
   patch: PracticePreferencesPatch

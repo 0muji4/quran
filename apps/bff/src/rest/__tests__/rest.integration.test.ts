@@ -6,7 +6,6 @@ import { restRouter } from '../rest.js';
 import { authMiddleware, MOCK_SESSION_USER_ID } from '../../auth/index.js';
 import { expectZodPathError } from '../../__tests__/zodAssertions.js';
 
-// Mock dependencies
 vi.mock('../../jobs/index.js', async () => {
   const { ScoringQuotaExceededError } = await import('../../jobs/scoringQuota.js');
   const { UploadNotFoundError } = await import('../../jobs/errors.js');
@@ -60,13 +59,11 @@ describe('REST API Integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Create express app for testing
     app = express();
     app.use(express.json());
     app.use(authMiddleware);
     app.use(restRouter);
 
-    // Enable mock session for all tests
     process.env.MOCK_SESSION = 'true';
     process.env.NODE_ENV = 'test';
   });
@@ -513,7 +510,7 @@ describe('REST API Integration', () => {
     it('returns 400 when sessionId is missing', async () => {
       const response = await request(app).delete('/user-data/');
 
-      expect(response.status).toBe(404); // Express returns 404 for no route match
+      expect(response.status).toBe(404);
     });
 
     it('requires authentication', async () => {

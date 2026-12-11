@@ -26,9 +26,7 @@ const isPostgresAvailable = async (): Promise<boolean> => {
 
 const postgresAvailable = await isPostgresAvailable();
 
-// Real-DB coverage for what the mocked route test cannot reach: the dynamic
-// partial upsert and the mapRow NUMERIC/TIME normalisation. Applies the real
-// migration DDL so the column types under test stay honest.
+// The real migration DDL, so the column types under test match production.
 const USER_PREFERENCES_DDL = readFileSync(
   new URL('../../../../../db/migrations/20260622090000_user_preferences.up.sql', import.meta.url),
   'utf8'

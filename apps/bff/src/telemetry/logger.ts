@@ -1,17 +1,10 @@
 import { trace } from '@opentelemetry/api';
 import winston from 'winston';
 
-// winston's level names are lowercase (`info`, `warn`, `error`, …);
-// supplying `INFO` silently disables every log line because winston
-// matches the level string exactly. Normalise so the config is
-// case-insensitive — `LOG_LEVEL=INFO` (the value we used to ship in
-// `compose.dev.yml`) cost a multi-hour silent-failure debug session.
+// winston level names are lowercase and matched exactly: LOG_LEVEL=INFO would silence every log.
 const logLevel = (process.env.LOG_LEVEL ?? 'info').toLowerCase();
 const logFormat = process.env.LOG_FORMAT ?? 'json';
 
-/**
- * Custom format that injects trace_id and span_id from OpenTelemetry context
- */
 const traceContextFormat = winston.format((info) => {
   const span = trace.getActiveSpan();
   if (span) {
@@ -24,9 +17,6 @@ const traceContextFormat = winston.format((info) => {
   return info;
 });
 
-/**
- * Structured logger with automatic trace context injection
- */
 export const logger = winston.createLogger({
   level: logLevel,
   format: winston.format.combine(

@@ -4,10 +4,6 @@ import { resolvers } from '../resolvers.js';
 import type { SurahRecord, AyahRecord } from '../../infra/backendClient.js';
 import { ScoringQuotaExceededError } from '../../jobs/scoringQuota.js';
 
-/**
- * Returns a defined resolver entry, throwing if it is absent. Replaces
- * non-null assertions on the optional `Resolvers` map (Google Style Guide).
- */
 function getResolver<T extends keyof Resolvers, F extends keyof NonNullable<Resolvers[T]>>(
   type: T,
   field: F
@@ -23,14 +19,12 @@ function getResolver<T extends keyof Resolvers, F extends keyof NonNullable<Reso
   return entry as NonNullable<NonNullable<Resolvers[T]>[F]>;
 }
 
-// Mock the infra module
 vi.mock('../../infra/index.js', () => ({
   fetchSurahsFromBackend: vi.fn(),
   fetchSurahFromBackend: vi.fn(),
   fetchAyahFromBackend: vi.fn()
 }));
 
-// Mock the jobs module
 vi.mock('../../jobs/index.js', async () => {
   const { ScoringQuotaExceededError } = await import('../../jobs/scoringQuota.js');
   const { UploadNotFoundError } = await import('../../jobs/errors.js');

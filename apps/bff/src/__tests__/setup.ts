@@ -4,11 +4,9 @@ import { Client as MinioClient } from 'minio';
 import jwt from 'jsonwebtoken';
 import type { UserSession } from '@quran-project/shared-ts';
 
-// Test database setup
 export const setupTestDB = async (): Promise<{ pool: Pool; cleanup: () => Promise<void> }> => {
   const dbName = `test_bff_${randomUUID().replace(/-/g, '_')}`;
 
-  // Connect to default postgres database to create test database
   const adminPool = new Pool({
     host: process.env.TEST_POSTGRES_HOST || 'localhost',
     port: parseInt(process.env.TEST_POSTGRES_PORT || '5432'),
@@ -25,7 +23,6 @@ export const setupTestDB = async (): Promise<{ pool: Pool; cleanup: () => Promis
     throw error;
   }
 
-  // Connect to the new test database
   const pool = new Pool({
     host: process.env.TEST_POSTGRES_HOST || 'localhost',
     port: parseInt(process.env.TEST_POSTGRES_PORT || '5432'),
@@ -37,7 +34,6 @@ export const setupTestDB = async (): Promise<{ pool: Pool; cleanup: () => Promis
   // client before it closes.
   pool.on('error', () => undefined);
 
-  // Create user_data_objects table
   await pool.query(`
     CREATE TABLE user_data_objects (
       session_id TEXT PRIMARY KEY,
@@ -68,7 +64,6 @@ export const setupTestDB = async (): Promise<{ pool: Pool; cleanup: () => Promis
   return { pool, cleanup };
 };
 
-// Test MinIO setup
 export const setupTestMinIO = (): {
   client: MinioClient;
   bucket: string;
@@ -86,7 +81,6 @@ export const setupTestMinIO = (): {
 
   const cleanup = async () => {
     try {
-      // List and remove all objects in the bucket
       const objectsList = await client.listObjects(bucket, '', true);
       const objectsToDelete: string[] = [];
 
@@ -100,10 +94,8 @@ export const setupTestMinIO = (): {
         await client.removeObjects(bucket, objectsToDelete);
       }
 
-      // Remove the bucket
       await client.removeBucket(bucket);
     } catch (error) {
-      // Bucket might not exist, ignore
       console.warn('Cleanup warning:', error);
     }
   };
@@ -111,7 +103,6 @@ export const setupTestMinIO = (): {
   return { client, bucket, cleanup };
 };
 
-// JWT token generation for testing
 export const generateTestToken = (
   session: Partial<UserSession>,
   secret: string = 'test-secret'
@@ -125,6 +116,5 @@ export const generateTestToken = (
   return jwt.sign(payload, secret, { expiresIn: '1h' });
 };
 
-// Wait for async operations
 export const waitFor = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));

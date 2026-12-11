@@ -22,7 +22,6 @@ const uploadBaseUrl = process.env.UPLOAD_BASE_URL ?? 'https://uploads.local';
 
 const parseJson = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {
-    // Try to get error message from response body
     const text = await response.text();
     console.error('Backend error response:', { status: response.status, body: text });
     throw new Error(`Backend returned ${response.status}: ${text}`);
@@ -61,13 +60,7 @@ interface RawAlignment {
   op?: string | null;
 }
 
-// Projects the backend's persisted `evaluation` blob (accuracy / fluency /
-// completeness / wer / transcript / alignments) plus the job's overall
-// `score` into the GraphQL PronunciationFeedback the clients render. The
-// backend pre-computes every dimension, so this is a pure projection — it
-// does NOT re-derive scores from raw word timestamps (the old asr_results
-// path that left every dimension at zero). Returns null when the job has no
-// evaluation yet (still RUNNING) or failed.
+// Null while the job has no evaluation: still running, or failed.
 export const mapEvaluationToFeedback = (
   evaluation: Record<string, unknown> | null,
   overall: number | null,
@@ -112,9 +105,6 @@ const createReferenceAudioUrl = async (
   return `${uploadBaseUrl}/${referenceAudioKey}`;
 };
 
-// Creates a presigned download URL for a user's recording so the result page
-// can play it back. Returns null when MinIO is not configured (e.g. during
-// some local-only modes); the consumer hides the player gracefully.
 const createRecordingUrl = async (uploadKey: string | null): Promise<string | null> => {
   if (!uploadKey) return null;
   const client = getMinioClientForPresignedUrls();
@@ -133,17 +123,6 @@ const createRecordingUrl = async (uploadKey: string | null): Promise<string | nu
   return `${uploadBaseUrl}/${uploadKey}`;
 };
 
-/**
- * Creates a scoring job for Quran recitation analysis
- *
- * @param input.sessionId - Optional session ID (auto-generated if not provided)
- * @param input.uploadKey - S3/MinIO upload key for the audio file
- * @param input.surahId - String representation of Surah ID (valid range: "1" to "114")
- * @param input.ayahNumber - Integer Ayah number (valid range: 1 to 286, varies by surah)
- * @param input.userId - Optional user ID for tracking
- * @returns Promise resolving to ScoringResult with job details and status
- * @throws Error if session ID cannot be found for the upload key
- */
 /** Returns the session for an upload the user owns, or throws UploadNotFoundError. */
 const resolveOwnedSessionId = async (input: {
   sessionId?: string | null;
@@ -219,10 +198,8 @@ export const createScoringJob = async (input: {
           body: JSON.stringify(payload)
         })
       );
-  // The Go backend doesn't sign download URLs nor shape PronunciationFeedback;
-  // enrich here so the immediate post-create response (which the web caller
-  // drops straight into the result-page redirect) already has a playable
-  // recording URL and the full feedback breakdown, with no second fetch.
+  // The Go backend neither signs download URLs nor shapes PronunciationFeedback,
+  // so the create response is completed here.
   result.recordingUrl = await createRecordingUrl(result.uploadKey ?? input.uploadKey);
   result.feedback = mapEvaluationToFeedback(
     (result.evaluation as Record<string, unknown> | null) ?? null,

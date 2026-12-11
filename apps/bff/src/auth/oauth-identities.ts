@@ -1,13 +1,11 @@
 import { getDatabasePool } from '../infra/storage.js';
 import { USER_COLUMNS, mapRow, type UserRow } from './users.js';
 
-// Federated-identity persistence. Keyed on `(provider, subject)` — the
-// provider's stable `sub` — never email, which can change provider-side.
+// Keyed on the provider's `sub`, never email, which can change provider-side.
 
 export type OAuthProvider = 'google';
 
-// `includeDeleted` lets the sign-in path reactivate a soft-deleted
-// account (ADR-0024), matching findUserByEmail.
+// `includeDeleted` lets sign-in reactivate a soft-deleted account.
 export const findUserByOAuthIdentity = async (
   provider: OAuthProvider,
   subject: string,
@@ -46,8 +44,7 @@ export const linkOAuthIdentity = async (input: {
   );
 };
 
-// User and identity are inserted in one transaction so a failure never
-// leaves a user without its link. password_hash stays NULL (Google-only).
+// One transaction, so a user is never left without its link.
 export const createUserFromOAuth = async (input: {
   email: string;
   displayName: string | null;

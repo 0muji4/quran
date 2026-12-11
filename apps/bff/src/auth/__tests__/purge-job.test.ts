@@ -50,10 +50,7 @@ describe('soft-delete purge job', () => {
 
     const stop = startSoftDeletePurger(1000);
 
-    // The startup call is fire-and-forget. Let microtasks flush so
-    // the awaited query inside it completes, then snapshot the count
-    // as the baseline — we only care about whether subsequent timer
-    // ticks fire on top of it.
+    // The startup run is fire-and-forget; count the timer runs from after it.
     await vi.advanceTimersByTimeAsync(0);
     const baseline = vi.mocked(purgeExpiredSoftDeletedUsers).mock.calls.length;
     expect(baseline).toBeGreaterThanOrEqual(1);
@@ -77,7 +74,6 @@ describe('soft-delete purge job', () => {
 
     stop();
     await vi.advanceTimersByTimeAsync(5000);
-    // No additional fires after stop().
     expect(purgeExpiredSoftDeletedUsers).toHaveBeenCalledTimes(baseline);
   });
 });
