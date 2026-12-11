@@ -7,8 +7,8 @@ APOLLO_CLI ?= $(APOLLO_CLI_DIR)/apollo-ios-cli
 CONFIG := ./apollo-codegen-config.json
 GENERATED_DIR := ./Sources/QuranRecitationApp/GraphQL/Generated
 
-# The iOS unit tests run in an Xcode project generated from TestHost/project.yml
-# (ADR 0031). XcodeGen is pinned and checked like the Apollo CLI above.
+# The iOS unit tests run in an Xcode project generated from TestHost/project.yml.
+# XcodeGen is pinned and checked like the Apollo CLI above.
 XCODEGEN_VERSION := 2.46.0
 XCODEGEN_SHA256 := 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
 XCODEGEN_DIR := .build/xcodegen-$(XCODEGEN_VERSION)

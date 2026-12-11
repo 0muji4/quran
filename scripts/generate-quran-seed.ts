@@ -101,7 +101,6 @@ async function main(): Promise<void> {
   lines.push('  updated_at = NOW();');
   lines.push('');
 
-  // Ayahs - one INSERT per surah keeps statement size manageable for psql.
   lines.push('-- Ayahs -----------------------------------------------------------------');
   for (const surah of surahs) {
     lines.push(`-- Surah ${surah.id}: ${surah.transliteration} (${surah.verses.length} ayahs)`);

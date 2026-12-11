@@ -4,7 +4,7 @@ variable "project_id" {
 }
 
 variable "location" {
-  description = "Artifact Registry location. ADR 0010 pins asia-northeast1."
+  description = "Artifact Registry location."
   type        = string
   default     = "asia-northeast1"
 }
@@ -21,7 +21,7 @@ variable "description" {
 }
 
 variable "format" {
-  description = "Repository format. ADR 0010 uses DOCKER."
+  description = "Repository format."
   type        = string
   default     = "DOCKER"
 }

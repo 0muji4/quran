@@ -1,9 +1,6 @@
 import baseConfig from '@quran-project/eslint-config';
 
-// Root ESLint config. Consumed by the `lint:e2e` script (`eslint e2e`) to
-// give the Playwright suite the same Google-aligned rules as the workspace
-// packages. Each workspace package keeps its own `eslint.config.js`, so this
-// file only ever applies to paths passed explicitly at the repo root.
+// Used only by `lint:e2e`; each workspace package has its own eslint.config.js.
 export default [
   ...baseConfig,
   {

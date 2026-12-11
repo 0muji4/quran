@@ -1,8 +1,6 @@
 name: E2E Tests
 
-# Called from ci.yml when the `e2e` path filter matched. Direct push and
-# pull_request triggers are intentionally absent so this workflow only
-# runs through the orchestrator. See ADR 0014.
+# Runs only from ci.yml, when the `e2e` path filter matched.
 on:
   workflow_call:
 
@@ -12,8 +10,8 @@ jobs:
     # now resolves to.
     runs-on: ubuntu-24.04
     # One job, not Playwright shards: setup and image builds take 1.5–3.5
-    # minutes and the suite about 40 seconds, so each shard would repeat
-    # the setup to save seconds. See ADR 0029.
+    # minutes and the suite about 40 seconds, so each shard would repeat the
+    # setup to save seconds.
     timeout-minutes: 45
 
     steps:
@@ -62,28 +60,15 @@ jobs:
         with:
           write-cache: ${{ github.event_name != 'pull_request' }}
 
-      # Run Playwright inside the official Docker image so the chromium
-      # binary, system fonts, and fontconfig setup are byte-identical
-      # to the environment used to regenerate visual baselines locally
-      # (see e2e/tests/visual/README.md). Without this, sub-pixel font
-      # rendering on the GHA ubuntu-latest runner diverges from the
-      # baseline generation environment by ~1% of pixels and visual
-      # regression tests fail with no real change.
+      # The Playwright image renders with the same Chromium and fonts as the
+      # baselines; the runner's own font rendering differs by about 1% of
+      # pixels.
       #
-      # `--network=host` shares the runner's network namespace with the
-      # container so `localhost:3000` inside the container reaches the
-      # compose web service published on the host. This matters because
-      # Chromium gates secure-context APIs (`navigator.mediaDevices`
-      # and friends) on HTTPS or the special `localhost` / `127.0.0.1`
-      # hostnames. Routing tests through `localhost` keeps recorder
-      # tests (recording-flow, keyboard-flow, the visual recording
-      # scene) working without resorting to the unstable
-      # `--unsafely-treat-insecure-origin-as-secure` chromium flag.
-      # Linux GHA runners support host networking; local macOS runs use
-      # `--network=docker_default` + `web:3000` per the visual README.
+      # --network=host lets the container reach the web service as localhost, a
+      # secure context, which navigator.mediaDevices needs for the recorder
+      # tests.
       #
-      # CI=1 keeps playwright.config.ts from launching its own
-      # docker-compose webServer; the stack is already up.
+      # CI=1 stops playwright.config.ts from starting its own stack.
       - name: Run E2E tests
         run: |
           docker run --rm \

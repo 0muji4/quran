@@ -1,8 +1,3 @@
-/**
- * Global setup for Playwright E2E tests
- * Ensures Docker Compose services are healthy before running tests
- */
-
 async function globalSetup() {
   console.log('\n🔍 Checking if services are ready...\n');
 
@@ -20,10 +15,8 @@ async function globalSetup() {
       // Service not ready yet, continue waiting
     }
 
-    // Wait 1 second before retry
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // Show progress every 10 seconds
     if ((i + 1) % 10 === 0) {
       console.log(`⏳ Still waiting for services... (${i + 1}s elapsed)`);
     }

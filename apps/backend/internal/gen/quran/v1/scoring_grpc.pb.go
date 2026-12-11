@@ -26,8 +26,6 @@ const (
 // ScoringServiceClient is the client API for ScoringService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// ScoringService scores recitations.
 type ScoringServiceClient interface {
 	// CreateScoringJob scores one recitation synchronously.
 	CreateScoringJob(ctx context.Context, in *CreateScoringJobRequest, opts ...grpc.CallOption) (*CreateScoringJobResponse, error)
@@ -66,8 +64,6 @@ func (c *scoringServiceClient) GetScoringJob(ctx context.Context, in *GetScoring
 // ScoringServiceServer is the server API for ScoringService service.
 // All implementations must embed UnimplementedScoringServiceServer
 // for forward compatibility.
-//
-// ScoringService scores recitations.
 type ScoringServiceServer interface {
 	// CreateScoringJob scores one recitation synchronously.
 	CreateScoringJob(context.Context, *CreateScoringJobRequest) (*CreateScoringJobResponse, error)

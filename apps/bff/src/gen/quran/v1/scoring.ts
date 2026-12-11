@@ -73,7 +73,6 @@ export function scoringStatusToJSON(object: ScoringStatus): string {
   }
 }
 
-/** ScoringJob is one recitation scoring attempt. */
 export interface ScoringJob {
   sessionId: string;
   uploadKey: string;
@@ -85,7 +84,6 @@ export interface ScoringJob {
   createTime: Date | undefined;
 }
 
-/** CreateScoringJobRequest is the input of CreateScoringJob. */
 export interface CreateScoringJobRequest {
   sessionId: string;
   uploadKey: string;
@@ -95,17 +93,14 @@ export interface CreateScoringJobRequest {
   referenceAudioKey: string;
 }
 
-/** CreateScoringJobResponse is the output of CreateScoringJob. */
 export interface CreateScoringJobResponse {
   job: ScoringJob | undefined;
 }
 
-/** GetScoringJobRequest is the input of GetScoringJob. */
 export interface GetScoringJobRequest {
   sessionId: string;
 }
 
-/** GetScoringJobResponse is the output of GetScoringJob. */
 export interface GetScoringJobResponse {
   job: ScoringJob | undefined;
 }
@@ -692,7 +687,6 @@ export const GetScoringJobResponse: MessageFns<GetScoringJobResponse> = {
   },
 };
 
-/** ScoringService scores recitations. */
 export type ScoringServiceService = typeof ScoringServiceService;
 export const ScoringServiceService = {
   /** CreateScoringJob scores one recitation synchronously. */

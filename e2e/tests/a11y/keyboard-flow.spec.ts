@@ -1,21 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Keyboard-flow regression suite for Phase 2.3-E.
- *
- * Locks in three properties keyboard-only users rely on:
- *
- *   1. The skip link is the first stop on every page and Enter on it
- *      hands focus to the <main> landmark, bypassing the top nav.
- *   2. A surah card on the library is keyboard-activatable and Enter
- *      navigates to /practice/<id>/1.
- *   3. The mic button on the practice page is keyboard-activatable and
- *      Enter advances the recorder into the recording state.
- *
- * These specs do not Tab-count: counting fragile because search box and
- * filter pills sit between the skip link and the first surah card and
- * may evolve. Instead they assert that each interactive element is
- * focusable and that activation produces the expected outcome.
+ * These do not count Tab presses: the controls between the skip link and the
+ * first surah may change. They check that each control is focusable and that
+ * activating it works.
  */
 
 test.describe('keyboard-only flow', () => {

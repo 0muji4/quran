@@ -1,19 +1,9 @@
 import { test, expect } from '../fixtures/page-fixtures';
 
 /**
- * Suggested-card E2E (Phase 3.3, ADR 0015).
- *
- * Verifies that the Suggested-for-you card renders against the live
- * BFF /me/suggestions response (under MOCK_SESSION=true the mock user
- * is empty, so the endpoint picks the lowest-numeric short Meccan
- * surah from the unpracticed branch).
- *
- * Deliberately not asserting a specific surah id — the candidate pool
- * is derived from the seeded surahs table, which is intentionally
- * stable but not guaranteed against future quran-json reseeds. We
- * lock in the shape (a Begin link to /practice/{N}/1) instead so the
- * test stays valid across reseeds while still catching regressions
- * where the BFF call collapses to the local fallback.
+ * Under MOCK_SESSION the mock user has no scores, so the BFF picks from the
+ * unpractised branch. Only the link's shape is pinned, not the surah, so a
+ * reseed does not break the test.
  */
 
 test.describe('Suggested card', () => {
@@ -26,15 +16,13 @@ test.describe('Suggested card', () => {
     const badge = page.getByText(/suggested for you/i);
     await expect(badge).toBeVisible();
 
-    // Walk up to the card container and grab the only Begin link
-    // inside it. Looser ancestor matcher than the visual.spec.ts
-    // structure-specific selector to absorb future DOM tweaks.
+    // A loose ancestor matcher, to absorb DOM changes.
     const card = badge.locator('xpath=ancestor::*[self::div or self::article][1]');
     const beginLink = card.getByRole('link', { name: /begin/i });
     await expect(beginLink).toBeVisible();
 
     const href = await beginLink.getAttribute('href');
-    // After ADR 0023, the href carries a locale prefix (e.g. `/en/practice/1/1`).
+    // The href carries the locale prefix, such as `/en/practice/1/1`.
     expect(href).toMatch(/^\/(en|ar)\/practice\/\d+\/1$/);
   });
 

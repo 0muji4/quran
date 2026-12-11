@@ -2,15 +2,7 @@ import { test, expect } from '../fixtures/page-fixtures';
 import { testSurahs } from '../fixtures/test-data';
 import { clearTilawahStorage, seedAttempts } from '../utils/storage-helpers';
 
-/**
- * History page E2E Tests.
- *
- * History is account-scoped: anonymous users get a "Sign in to track"
- * prompt; signed-in users see their attempts from BFF + cache. The
- * signed-in path is intentionally not exercised here yet — it lands
- * with the RemoteHistoryStore swap, which is when we will introduce
- * an authenticated Playwright fixture.
- */
+/** Only the signed-out path: there is no signed-in Playwright fixture yet. */
 
 test.describe('History', () => {
   test('shows the "sign in to track" prompt for anonymous users', async ({ page }) => {
@@ -18,8 +10,6 @@ test.describe('History', () => {
 
     await page.goto('/history');
 
-    // Scope to the main content area so the assertion targets the
-    // empty-state CTA, not the navigation.
     const main = page.locator('#main-content');
     await expect(main.getByText(/sign in to track your practice/i)).toBeVisible();
     await expect(main.getByRole('link', { name: /^sign in$/i })).toBeVisible();
@@ -28,10 +18,8 @@ test.describe('History', () => {
   test.skip('renders seeded attempts and links back to /practice (signed-in path)', async ({
     page
   }) => {
-    // Re-enable when the signed-in Playwright fixture lands with the
-    // RemoteHistoryStore swap — anonymous localStorage seeding no
-    // longer surfaces because the gated cache returns empty for
-    // anonymous users.
+    // Skipped until a signed-in fixture exists: the cache returns nothing to a
+    // signed-out user.
     const attempt = {
       id: 'job-test-1',
       surahId: testSurahs.alFatihah.id,

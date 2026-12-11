@@ -1,7 +1,4 @@
--- Federated identity links for OAuth/OIDC sign-in. Keyed on the
--- provider's stable `sub`, not email (email can change provider-side).
--- users.password_hash is already nullable, so Google-only users need no
--- further schema change.
+-- Keyed on the provider's `sub`, not email, which can change provider-side.
 
 CREATE TABLE IF NOT EXISTS oauth_identities (
     id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

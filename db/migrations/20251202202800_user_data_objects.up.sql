@@ -1,4 +1,3 @@
--- Track user-owned object storage keys for retention and deletion flows.
 CREATE TABLE IF NOT EXISTS user_data_objects (
     session_id           TEXT PRIMARY KEY,
     user_id              TEXT         NOT NULL,

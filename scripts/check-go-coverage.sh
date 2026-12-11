@@ -9,13 +9,12 @@ if [ ! -f "$COVERAGE_FILE" ]; then
   exit 1
 fi
 
-# 生成コードを除外してカバレッジ率を計算
+# Coverage without the generated code
 COVERAGE=$(go tool cover -func=<(grep -v '/internal/gen/' "$COVERAGE_FILE") | grep total | awk '{print $3}' | sed 's/%//')
 
 echo "Total coverage: ${COVERAGE}%"
 echo "Threshold: ${THRESHOLD}%"
 
-# 閾値チェック
 if (( $(echo "$COVERAGE < $THRESHOLD" | bc -l) )); then
   echo "❌ Coverage ${COVERAGE}% is below threshold ${THRESHOLD}%"
   exit 1

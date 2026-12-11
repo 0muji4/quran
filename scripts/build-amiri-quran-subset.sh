@@ -1,22 +1,4 @@
 #!/usr/bin/env bash
-#
-# Pre-build the Quran-subset Amiri fonts (ADR 0020, ADR 0028). Reads the
-# canonical Quran text from db/seed_quran.sql, unions in a small UI Arabic /
-# honorific allow-list, runs pyftsubset against the upstream Amiri TTFs, and
-# writes the outputs named on the command line (all of them by default):
-#
-#   web      woff2 Regular + Bold into apps/web/app/fonts/ (next/font/local)
-#   android  TTF Regular into apps/android/src/main/res/font/
-#   ios      TTF Regular into apps/ios/Sources/QuranRecitationApp/Resources/Fonts/
-#
-# Run once when:
-#   - upstream Amiri releases a new version (bump AMIRI_VERSION)
-#   - the Quran corpus changes (re-run `pnpm gen:quran-seed` first)
-#   - UI Arabic copy adds new glyphs not already in seed_quran.sql
-#
-# Output binaries are committed to git so production builds don't need
-# this tool installed. See apps/web/app/fonts/README.md for the
-# regeneration recipe and OFL Reserved-Font-Name compliance notes.
 
 set -euo pipefail
 
@@ -106,9 +88,9 @@ subset_one () {
   echo "   $(stat -f '%z' "${out}" 2>/dev/null || stat -c '%s' "${out}") bytes"
 }
 
-# Modified copies of an OFL font may not use the Reserved Font Name "Amiri",
-# so every output is renamed to "Tilawah Amiri Quran Subset", and each ships
-# with the upstream OFL.txt. See ADR 0020 §"OFL Reserved Font Name compliance".
+# Modified copies of an OFL font may not use the Reserved Font Name "Amiri", so
+# every output is renamed to "Tilawah Amiri Quran Subset" and ships with the
+# upstream OFL.txt.
 if wants web; then
   mkdir -p "${WEB_DIR}"
   cp "${SRC_DIR}/OFL.txt" "${WEB_DIR}/OFL.txt"

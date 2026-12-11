@@ -1,20 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-/**
- * Mobile layout regression suite.
- *
- * These specs run against three viewport-overridden Playwright projects
- * (mobile-iphone 375 px, tablet-ipad 768 px, desktop-1024 1024 px) that
- * are configured to match this directory only. They guard the Phase 2.2
- * mobile fixes (PRs A-D) against future CSS regressions:
- *
- * - No horizontal scrollbar on the library or practice routes
- * - Mic button retains the WCAG 44 px tap-target floor
- *
- * Selectors mirror the resilient role/text patterns used by the
- * existing page objects so structural changes to the DOM do not break
- * the smoke check.
- */
+/** These run only in the 375, 768 and 1024 px projects. */
 
 const horizontalOverflow = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

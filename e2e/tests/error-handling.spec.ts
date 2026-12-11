@@ -1,18 +1,10 @@
 import { test, expect } from '../fixtures/page-fixtures';
 import { testSurahs } from '../fixtures/test-data';
 
-/**
- * Error Handling E2E Tests
- * Tests error scenarios and edge cases in the redesigned practice screen.
- */
-
 test.describe('Error Handling', () => {
   test.beforeEach(async ({ page, browserName }) => {
-    // The `microphone` permission name is Chromium-only in Playwright —
-    // Firefox / WebKit throw `Unknown permission: microphone` from
-    // grantPermissions. Skip the grant on non-Chromium browsers; these
-    // tests do not exercise MediaRecorder directly (recording-flow is
-    // explicitly excluded from cross-browser via testIgnore).
+    // Playwright knows the `microphone` permission only on Chromium; elsewhere
+    // grantPermissions throws.
     if (browserName === 'chromium') {
       await page.context().grantPermissions(['microphone']);
     }
@@ -22,8 +14,7 @@ test.describe('Error Handling', () => {
     page,
     recordPage
   }) => {
-    // Legacy query-string URLs are 308-redirected to the canonical path-based
-    // form; no ayah → defaults to 1. We assert we landed on the new shape.
+    // A legacy query URL redirects to the path form; no ayah means ayah 1.
     await page.goto(`/practice?surah=${testSurahs.alFatihah.id}`);
     await expect(page).toHaveURL(new RegExp(`/practice/${testSurahs.alFatihah.id}/1$`));
     await expect(recordPage.micButton).toBeVisible();
@@ -31,9 +22,7 @@ test.describe('Error Handling', () => {
 
   test('should redirect to home when an unknown surah is requested', async ({ page, homePage }) => {
     await page.goto('/practice/999/1');
-    // The server action throws; the page falls back to '/' which the
-    // tolerant home renders even before BFF is ready. After ADR 0023 the
-    // home URL carries a locale prefix (default `/en`).
+    // The page falls back to the locale-prefixed home.
     await expect(page).toHaveURL(/\/(en|ar)\/?(\?.*)?$/);
     await expect(homePage.heading).toBeVisible();
   });

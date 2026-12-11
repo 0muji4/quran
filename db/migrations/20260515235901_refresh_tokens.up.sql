@@ -1,7 +1,5 @@
--- Server-side state for issued refresh tokens. Required by the
--- refresh-token rotation flow: /auth/refresh must reject any token
--- that has already been redeemed (reuse = replay attack) and must
--- support revoking every outstanding token for a user in one shot.
+-- /auth/refresh rejects a token already redeemed, and all of a user's tokens
+-- can be revoked at once.
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (
     token_hash  TEXT         PRIMARY KEY,

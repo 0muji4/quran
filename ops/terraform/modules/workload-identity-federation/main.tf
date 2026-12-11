@@ -45,9 +45,8 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   }
 }
 
-# Allow the GitHub OIDC principal set (scoped to the repo) to impersonate
-# each app service account. The pool's principalSet binding is the
-# canonical pattern for WIF (no long-lived JSON keys).
+# The repository's GitHub OIDC principals may impersonate each app service
+# account, so no JSON keys are needed.
 resource "google_service_account_iam_member" "impersonators" {
   for_each = toset(var.service_accounts)
 

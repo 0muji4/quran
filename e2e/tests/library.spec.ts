@@ -2,12 +2,6 @@ import { test, expect } from '../fixtures/page-fixtures';
 import { testSurahs } from '../fixtures/test-data';
 import { clearTilawahStorage, seedLastPracticed } from '../utils/storage-helpers';
 
-/**
- * Surah library E2E Tests
- * Covers search, filter pills, and Continue card hydration from
- * localStorage.
- */
-
 test.describe('Surah library', () => {
   test('should narrow results by search query', async ({ homePage }) => {
     await homePage.goto();
@@ -53,9 +47,8 @@ test.describe('Surah library', () => {
     page,
     homePage
   }) => {
-    // Re-enable when the signed-in Playwright fixture lands. Continue
-    // card is account-scoped — anonymous users see the "Get started"
-    // empty prompt regardless of localStorage seeding.
+    // Skipped until a signed-in fixture exists: the Continue card is
+    // account-scoped.
     await seedLastPracticed(page, {
       surahId: testSurahs.alFatihah.id,
       ayahNumber: 3,
@@ -69,7 +62,7 @@ test.describe('Surah library', () => {
 
     const resumeLink = page.getByRole('link', { name: /resume ayah 3/i });
     await expect(resumeLink).toBeVisible();
-    // ADR 0023: hrefs are locale-prefixed (default `en`).
+    // hrefs carry the locale prefix.
     await expect(resumeLink).toHaveAttribute(
       'href',
       new RegExp(`^/(en|ar)/practice/${testSurahs.alFatihah.id}/3$`)

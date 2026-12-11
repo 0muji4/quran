@@ -3,15 +3,7 @@
 a small UI allow-list, formatted as one U+HHHH per line for
 pyftsubset's --unicodes-file option.
 
-Companion to scripts/build-amiri-quran-subset.sh. Phase 4.3-D / ADR 0020.
-
-Approach: read every 'Arabic text' SQL string literal (we conservatively
-treat any single-quoted segment containing a U+06xx character as Quran
-text), union the codepoint set, then add a UI allow-list covering:
-  - Arabic-Indic digit forms used by surah-number rendering
-  - U+FDFA SALLA SAW honorific (peace-be-upon-him glyph)
-  - Common ASCII space + punctuation that appears mixed into Arabic
-    strings (e.g. line breaks, parentheses around verse numbers).
+Any single-quoted segment with a U+06xx character counts as Quran text.
 """
 
 import re

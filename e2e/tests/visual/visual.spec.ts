@@ -1,35 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Visual regression baseline.
- *
- * Phase 3.4-A scaffolded Playwright `toHaveScreenshot()` for the
- * Tilawah web app. 3.4-B activates the suite by committing the
- * Linux-generated baseline `.png` files for the three deterministic
- * static-state scenes — library, history, and practice idle.
- *
- * The recording scene used to be `test.fixme`'d: when generating
- * baselines through the Playwright Docker image with
- * `--network=docker_default` + `E2E_BASE_URL=http://web:3000`,
- * Chromium gates `navigator.mediaDevices` on secure contexts and
- * `web:3000` is not in the localhost / 127.0.0.1 / HTTPS allow-list,
- * so `MediaRecorder` reports unsupported and `recorder.start()`
- * errors out before the panel reaches Recording. The fix is to run
- * the Docker image with `--network=host` + `E2E_BASE_URL=http://localhost:3000`,
- * matching what CI already does in `.github/workflows/e2e.yml`. See
- * `README.md` § "Generating baselines" for the updated command.
- *
- * The Done / Result scene used to be deferred for the same reason —
- * Server Components fetch the scoring job on render, so a Playwright
- * `page.route()` mock cannot reach them. Phase 3.4-B-result added the
- * deterministic `scoring_jobs` + `asr_results` rows in `db/seed.sql`
- * (`session_id = 'visual-baseline-fatihah-1'`) so the page renders the
- * same COMPLETED layout on every CI run. The scene is now active below.
- *
- * If a future change drifts the rendering, the test fails with a
- * side-by-side image comparison under `playwright-report/`. Regenerate
- * baselines on Linux Chromium per `README.md` if the change is
- * intentional.
+ * Regenerate the baselines on Linux Chromium per README.md when a rendering
+ * change is intended.
  */
 
 const VIEWPORT = { width: 1280, height: 720 };
@@ -108,9 +81,8 @@ test.describe('visual regression — desktop 1280x720', () => {
     page,
     context
   }) => {
-    // Re-enable when the signed-in Playwright fixture lands. Continue
-    // and History data are account-scoped — anonymous localStorage
-    // seeding no longer surfaces in the rendered card.
+    // Skipped until a signed-in fixture exists: Continue and History are
+    // account-scoped.
     await context.addInitScript((seed) => {
       window.localStorage.setItem('tilawah:last-practiced', JSON.stringify(seed));
     }, SEEDED_LAST_PRACTICED);
@@ -135,8 +107,7 @@ test.describe('visual regression — desktop 1280x720', () => {
     await expect(page).toHaveScreenshot('library.png', { maxDiffPixels: 200 });
   });
 
-  // The rebuilt library page follows the system colour scheme and the window
-  // size class (ADR 0032).
+  // The library follows the system colour scheme and the window size class.
   test('library landing for a guest in dark mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
@@ -156,17 +127,13 @@ test.describe('visual regression — desktop 1280x720', () => {
   });
 
   test.skip('history with three seeded attempts (signed-in path)', async ({ page, context }) => {
-    // Re-enable when the signed-in Playwright fixture lands.
+    // Skipped until a signed-in fixture exists.
     await context.addInitScript((attempts) => {
       window.localStorage.setItem('tilawah:recent-attempts', JSON.stringify({ attempts }));
     }, SEEDED_ATTEMPTS);
 
-    // History rows render a relative-time fragment ("Just now", "5h
-    // ago", "2d ago", ...) computed from `Date.now()` against each
-    // seeded createdAt. Without freezing the clock the rendered text
-    // depends on when the test runs, which silently drifts the
-    // baseline. Pin the clock to a moment a few hours after the
-    // latest seeded attempt so the rendered offsets are stable.
+    // Rows show a relative time, so the clock is fixed a few hours after the
+    // latest attempt.
     await page.clock.setFixedTime(new Date('2026-05-08T15:00:00.000Z'));
 
     await page.goto('/history');
@@ -252,35 +219,26 @@ test.describe('visual regression — desktop 1280x720', () => {
   });
 
   test('practice page result view (seeded COMPLETED job)', async ({ page }) => {
-    // The seeded job lives at db/seed.sql; see the file header
-    // comment for the rationale. Route is the canonical path-based
-    // result URL added in PR #127.
+    // The job is seeded in db/seed.sql.
     await page.goto('/practice/1/1/result/visual-baseline-fatihah-1');
 
-    // ResultDetail renders an AutoFocusHeading h1 with the verdict
-    // headline (`verdictForScore(score).headline`). Seeded score 0.86
-    // maps to "Beautifully recited" — pin to that so the snapshot waits
-    // for server-rendered HTML + h1 focus side-effect to settle.
+    // The seeded score 0.86 reads "Beautifully recited"; waiting for it lets
+    // the server render and the heading focus settle.
     await page.getByRole('heading', { level: 1, name: /beautifully recited/i }).waitFor();
     await stableSnapshot(page);
 
     await expect(page).toHaveScreenshot('practice-result.png', {
       fullPage: true,
-      // Listen back shows each recording's duration once its audio
-      // metadata loads, which depends on timing, so mask the durations and
-      // let only the deterministic layout (score dial, metrics,
-      // word-by-word) drive the diff. This is the busiest scene (dial
-      // arc + metric bars + word tiles + Arabic), so it carries the
-      // most cross-environment anti-aliasing drift (~900px observed
-      // between the Docker baseline host and CI); keep the threshold
-      // generous enough to absorb it while still catching real changes.
+      // The durations depend on when the audio metadata loads, so they are
+      // masked. This busiest scene drifts about 900 px between the Docker
+      // baseline host and CI, hence the threshold.
       maxDiffPixels: 2000,
       mask: [page.locator('[data-testid="listen-back-duration"]')]
     });
   });
 
-  // The rebuilt result page follows the system colour scheme and the window
-  // size class too (ADR 0032).
+  // The result page follows the system colour scheme and the window size class
+  // too.
   test('practice page result view in dark mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/practice/1/1/result/visual-baseline-fatihah-1');
@@ -334,9 +292,8 @@ test.describe('visual regression — desktop 1280x720', () => {
     });
   });
 
-  // The rebuilt practice page follows the system colour scheme and the
-  // window size class (ADR 0032), so it is also captured in dark mode and in
-  // a compact window, where the navigation is a bottom bar.
+  // Also captured in dark mode and in a compact window, where the navigation is
+  // a bottom bar.
   test('practice page in dark mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/practice/1/1');
@@ -365,8 +322,8 @@ test.describe('visual regression — desktop 1280x720', () => {
     });
   });
 
-  // The Arabic pages (#694): right to left, Arabic copy and names, and
-  // Arabic-Indic digits.
+  // The Arabic pages: right to left, Arabic copy and names, and Arabic-Indic
+  // digits.
   test('library landing for a guest in Arabic', async ({ page }) => {
     await page.goto('/ar');
     await page.getByRole('heading', { level: 1, name: 'المكتبة' }).waitFor();

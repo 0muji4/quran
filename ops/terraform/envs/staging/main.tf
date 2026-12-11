@@ -38,7 +38,6 @@ locals {
   }
 }
 
-# --- Artifact Registry --------------------------------------------------------
 module "artifact_registry" {
   source = "../../modules/artifact-registry"
 
@@ -47,7 +46,6 @@ module "artifact_registry" {
   repository_id = "quran-${local.env}"
 }
 
-# --- Per-app service accounts -------------------------------------------------
 module "sa_backend" {
   source = "../../modules/service-account"
 
@@ -95,7 +93,6 @@ module "sa_otel" {
   ]
 }
 
-# --- Secrets ------------------------------------------------------------------
 module "db_password_secret" {
   source = "../../modules/secret"
 
@@ -107,7 +104,6 @@ module "db_password_secret" {
   ]
 }
 
-# --- Cloud SQL ----------------------------------------------------------------
 module "cloud_sql" {
   source = "../../modules/cloud-sql"
 
@@ -121,7 +117,6 @@ module "cloud_sql" {
   app_user_password_secret_id = module.db_password_secret.secret_id
 }
 
-# --- GCS bucket ---------------------------------------------------------------
 module "audio_bucket" {
   source = "../../modules/gcs-bucket"
 
@@ -134,7 +129,6 @@ module "audio_bucket" {
   hmac_service_account_email = module.sa_bff.email
 }
 
-# --- OTel collector -----------------------------------------------------------
 module "otel_collector" {
   source = "../../modules/otel-collector"
 
@@ -143,7 +137,6 @@ module "otel_collector" {
   service_account_email = module.sa_otel.email
 }
 
-# --- Cloud Run services -------------------------------------------------------
 module "service" {
   source   = "../../modules/cloud-run-service"
   for_each = local.apps
@@ -167,7 +160,6 @@ module "service" {
   }[each.key]
 }
 
-# --- Workload Identity Federation (GHA → GCP) ---------------------------------
 module "wif" {
   source = "../../modules/workload-identity-federation"
 

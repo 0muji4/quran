@@ -38,7 +38,6 @@ processors:
 
   attributes:
     actions:
-      # Remove sensitive headers
       - key: http.request.header.authorization
         action: delete
       - key: http.request.header.cookie

@@ -2,13 +2,6 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
-/**
- * Practice Page Object Model
- * Represents the redesigned practice screen at /practice/[surahId]/[ayahNumber]
- *
- * The class name remains `RecordPage` for backwards compatibility with
- * existing fixture wiring, but it targets the new mic-button driven UI.
- */
 export class RecordPage extends BasePage {
   readonly micButton: Locator;
   readonly stopButton: Locator;
@@ -45,16 +38,10 @@ export class RecordPage extends BasePage {
     this.tryAgainButton = page.getByRole('button', { name: /try again/i });
   }
 
-  /**
-   * Navigate directly to a specific surah/ayah on the practice page.
-   */
   async goto(surahId: string | number = '1', ayahNumber: number = 1) {
     await this.navigate(`/practice/${surahId}/${ayahNumber}`);
   }
 
-  /**
-   * Click the mic button to begin recording.
-   */
   async startRecording() {
     await expect(this.micButton).toBeVisible();
     await this.micButton.click();
@@ -62,43 +49,27 @@ export class RecordPage extends BasePage {
     await this.page.waitForTimeout(500);
   }
 
-  /**
-   * Click the stop button. The panel will progress through uploading/scoring
-   * states; we don't assert on those here because they depend on real audio.
-   */
+  /** Uploading and scoring are not asserted: they depend on real audio. */
   async stopRecording() {
     await expect(this.stopButton).toBeVisible();
     await this.stopButton.click();
   }
 
-  /**
-   * Wait for the panel to enter the recording state.
-   */
   async waitForRecordingState(timeout = 5000) {
     await expect(this.recordingHeading).toBeVisible({ timeout });
   }
 
-  /**
-   * Wait for the panel to leave the recording state (upload/score/error).
-   */
   async waitForRecordingEnded(timeout = 10000) {
     await expect(this.recordingHeading).not.toBeVisible({ timeout });
   }
 
-  /**
-   * Verify the resting state (mic visible, "Tap the mic to begin" caption).
-   */
   async verifyIdleState() {
     await expect(this.nowYouReciteHeading).toBeVisible();
     await expect(this.micButton).toBeVisible();
     await expect(this.idleCaption).toBeVisible();
   }
 
-  /**
-   * Read the score number once the done state is reached.
-   * In CI without real worker output this generally won't appear, so callers
-   * should treat this as best-effort.
-   */
+  /** Best-effort: without real scoring in CI the score rarely appears. */
   async readScore(): Promise<string | null> {
     const scoreLocator = this.page.locator('text=/\\b\\d{1,3}\\s*\\/\\s*100\\b/').first();
     if (await scoreLocator.isVisible().catch(() => false)) {
@@ -107,9 +78,6 @@ export class RecordPage extends BasePage {
     return null;
   }
 
-  /**
-   * Detect a status banner with the error class.
-   */
   async getErrorMessage(): Promise<string | null> {
     const errorLocator = this.page.locator('.status.error, [role="alert"]').first();
     if (await errorLocator.isVisible().catch(() => false)) {

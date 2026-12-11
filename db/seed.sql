@@ -1,14 +1,8 @@
--- Demo / fixture data for local development.
---
--- Reference Quran data (surahs and ayahs) is loaded from db/seed_quran.sql,
--- which is applied first by `make db-seed`. This file is reserved for demo
--- fixtures (mock users, sample attempts, etc.) that should NOT be derived
--- from the upstream Quran dataset.
---
--- Add new fixtures below as needed.
+-- Demo fixtures for local development. The Quran text is in db/seed_quran.sql,
+-- which `make db-seed` applies first.
 
--- Mock user matching apps/bff MOCK_SESSION_USER_ID. Lets MOCK_SESSION=true
--- writes satisfy the FK on users.id without a real auth flow. Idempotent.
+-- The user behind apps/bff MOCK_SESSION_USER_ID, so MOCK_SESSION writes satisfy
+-- the users FK.
 INSERT INTO users (id, email, display_name)
 VALUES (
   '00000000-0000-0000-0000-000000000001',
@@ -17,19 +11,13 @@ VALUES (
 )
 ON CONFLICT (id) DO NOTHING;
 
--- Practice preferences for the mock user so the card renders under
--- MOCK_SESSION in dev / e2e (Issue #476). Idempotent.
+-- So the preferences card renders under MOCK_SESSION.
 INSERT INTO user_preferences (user_id)
 VALUES ('00000000-0000-0000-0000-000000000001')
 ON CONFLICT (user_id) DO NOTHING;
 
--- Deterministic Result-page fixture for visual regression (Phase 3.4 /
--- ADR 0004). A COMPLETED scoring_jobs row whose `evaluation` blob is the
--- source of truth the BFF maps into PronunciationFeedback, so
--- /practice/1/1/result/visual-baseline-fatihah-1 renders a fully-populated
--- ResultDetail (metrics + word-by-word) on every CI run. Surah 1 ayah 1
--- is reused because its reference audio is the most likely to exist in
--- the CI MinIO seed; the BFF degrades gracefully if it does not.
+-- A COMPLETED job, so /practice/1/1/result/visual-baseline-fatihah-1 renders
+-- the full result page for the visual baseline.
 INSERT INTO scoring_jobs (
   session_id, user_id, upload_key, surah_id, ayah_id, ayah_number,
   status, score, verdict, segments, evaluation, created_at, updated_at

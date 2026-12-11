@@ -1,5 +1,3 @@
--- Per-user practice state served from the BFF.
-
 CREATE TABLE IF NOT EXISTS last_practiced (
     user_id        UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     surah_id       TEXT        NOT NULL,
