@@ -37,7 +37,6 @@ const termsRowClass = css({
 });
 
 const checkboxClass = css({
-  // The browser draws the control; it follows the system colour scheme.
   colorScheme: 'light dark',
   flexShrink: 0,
   width: '[18px]',
@@ -52,7 +51,6 @@ const checkboxClass = css({
   }
 });
 
-// Under the terms, lined up with their text after the 24px checkbox and gap.
 const termsErrorClass = css({
   margin: '0',
   paddingInlineStart: '[36px]',
@@ -60,16 +58,14 @@ const termsErrorClass = css({
   color: 'error'
 });
 
-// Password reset is deferred per ADR 0010, so — like the apps and the Apple
-// button — Forgot password? shows disabled rather than linking to a route
-// that does not exist yet.
+// Password reset is not built yet, so Forgot password? shows disabled rather
+// than linking to a route that does not exist.
 const forgotRowClass = css({ display: 'flex', justifyContent: 'flex-end', marginTop: '[-12px]' });
 
 const forgotClass = cx(appButton({ variant: 'text' }), css({ marginInlineEnd: '[-12px]' }));
 
 const submitClass = cx(appButton({ variant: 'filled' }), css({ width: '[100%]' }));
 
-// A Material 3 circular progress indicator.
 const spinnerClass = css({
   flexShrink: 0,
   animation: '[appSpin 1s linear infinite]',
@@ -87,10 +83,6 @@ const footerClass = css({
   color: 'onSurfaceVariant'
 });
 
-// The interactive island of the auth screen. AuthScreen renders the title and
-// lede around this; here we own the form fields, the sign-up terms gate, the
-// sign-in providers, and the BFF auth flow (server action → cache migration →
-// redirect).
 export function AuthForm({ mode, redirectTo = '/' }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -101,9 +93,6 @@ export function AuthForm({ mode, redirectTo = '/' }: Props) {
   const t = useTranslations('auth');
   const modeT = useTranslations(`auth.${mode}`);
 
-  // Shared post-auth step for both the password and Google paths: drop
-  // any pre-auth anonymous cache, pull the authenticated view, then
-  // redirect (with the ADR-0024 §4 welcome-back flag when reactivated).
   const completeAuth = async (reactivated: boolean): Promise<void> => {
     clearLocalCache();
     await refreshAllFromBff();
@@ -146,28 +135,21 @@ export function AuthForm({ mode, redirectTo = '/' }: Props) {
     const email = String(data.get('email') ?? '').trim();
     const password = String(data.get('password') ?? '');
     const displayName = String(data.get('displayName') ?? '').trim();
-    // LevelSelector posts its value through `name="level"` on the radio
-    // group. The first option is `defaultChecked`, so the field is
-    // always present on a sign-up submit. The signed-in user record
-    // gets the value back from the BFF for the profile badge.
+    // The first level is defaultChecked, so a sign-up always posts one.
     const levelRaw = String(data.get('level') ?? '');
     const level: 'beginner' | 'intermediate' | 'advanced' | undefined =
       levelRaw === 'beginner' || levelRaw === 'intermediate' || levelRaw === 'advanced'
         ? levelRaw
         : undefined;
 
-    // Client-side password-length guard mirroring the BFF zod schema
-    // (`password.min(8)` on sign-up; sign-in stays unconstrained so users
-    // who created an account before this rule existed can still get in).
-    // The helper text already advertises 8+ characters; failing here saves
-    // a server round-trip and lets a11y users hear the same error banner.
+    // Sign-in does not check the length: accounts from before the 8-character
+    // rule must still get in.
     if (mode === 'signup' && password.length < 8) {
       setError(t('password.tooShort'));
       return;
     }
 
-    // Sign-up terms gate: block submission and move focus to the checkbox
-    // so the requirement is announced rather than silently failing.
+    // Focus moves to the checkbox, so the requirement is announced.
     if (mode === 'signup' && !agreedToTerms) {
       setTermsError(t('terms.error'));
       termsRef.current?.focus();
@@ -199,8 +181,6 @@ export function AuthForm({ mode, redirectTo = '/' }: Props) {
         }
         await completeAuth(reactivated);
       } catch {
-        // Reached only on genuine system failures; business errors are
-        // surfaced via the `{ ok: false }` branches above.
         setError(t('error.unknown'));
       }
     });

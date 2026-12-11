@@ -5,8 +5,8 @@ import { routing } from './i18n/routing';
 const intlProxy = createMiddleware(routing);
 
 // next-intl picks the locale from the path, then the locale cookie, then
-// Accept-Language. The Web uses only the first two (#694), so the header is
-// removed before next-intl reads it.
+// Accept-Language. The Web uses only the first two, so the header is removed
+// before next-intl reads it.
 export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.delete('accept-language');

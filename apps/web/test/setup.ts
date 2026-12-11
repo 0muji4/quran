@@ -1,7 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import React from 'react';
 
-// Make React available globally for JSX
 globalThis.React = React;
 
 // jsdom does not implement modal dialogs. These stand in for what the browser

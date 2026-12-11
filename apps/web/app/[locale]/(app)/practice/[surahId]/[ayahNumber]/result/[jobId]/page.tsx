@@ -44,9 +44,7 @@ export default async function PracticeResultPage({ params }: { params: Promise<R
   const ayah = ayahs.find((a) => a.ayahNumber === requestedAyah);
   if (!surah || !ayah) notFound();
 
-  // Teacher reference audio is served by a separate BFF endpoint; fetch
-  // alongside the rest so the result page can render the Listen back tile
-  // server-side. Failures here are non-fatal — we hide the player gracefully.
+  // Failing to get the teacher audio only hides its player.
   let teacherAudioUrl: string | null;
   try {
     const ref = await fetchReferenceAudioUrl(Number(surah.id), ayah.ayahNumber);

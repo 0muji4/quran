@@ -1,14 +1,9 @@
 import { defineRecipe } from '@pandacss/dev';
 import type { RecipeConfig, SystemStyleObject } from '@pandacss/types';
 
-// Recipes for HTML standard elements (ADR 0032), drawn with the Material 3
-// colour roles of ADR 0026 at Material 3's default shapes and sizes. Each one
-// styles an element as it is (`button`, `a`, `select`, `progress`, a
-// container); the browser keeps its behaviour. Names start with `app`, like
-// the Android and iOS components.
+// Recipes style HTML elements as they are; the browser keeps their behaviour.
 // Sizes are bracketed px: Panda's size properties do not read spacing tokens.
 
-/** Interaction feedback: a state layer in the content colour, and a focus ring. */
 const interactive: SystemStyleObject = {
   position: 'relative',
   isolation: 'isolate',
@@ -38,7 +33,6 @@ const interactive: SystemStyleObject = {
   '&[aria-disabled=true]': { opacity: 0.38, cursor: 'default', pointerEvents: 'none' }
 };
 
-/** Common buttons: filled, tonal, outlined, text, and filled in the error colour. */
 export const appButton: RecipeConfig = defineRecipe({
   className: 'appButton',
   description: 'Material 3 common button on a button or link element.',
@@ -99,7 +93,6 @@ export const appIconButton: RecipeConfig = defineRecipe({
   defaultVariants: { variant: 'standard' }
 });
 
-/** The large floating action button (96px, extra-large corners). */
 export const appFab: RecipeConfig = defineRecipe({
   className: 'appFab',
   description: 'Material 3 large FAB on a button element.',
@@ -124,7 +117,6 @@ export const appFab: RecipeConfig = defineRecipe({
   defaultVariants: { tone: 'primary' }
 });
 
-/** Cards: elevated for the main card of a page, filled for panels, outlined. */
 export const appCard: RecipeConfig = defineRecipe({
   className: 'appCard',
   description: 'Material 3 card on a container element.',
@@ -173,7 +165,6 @@ export const appChip: RecipeConfig = defineRecipe({
   }
 });
 
-/** A list item that is a link or button: leading element, text, trailing element. */
 export const appListItem: RecipeConfig = defineRecipe({
   className: 'appListItem',
   description: 'Material 3 two-line list item on a button or link element.',
@@ -190,14 +181,12 @@ export const appListItem: RecipeConfig = defineRecipe({
   }
 });
 
-/** A select drawn as an outlined field. */
 export const appSelect: RecipeConfig = defineRecipe({
   className: 'appSelect',
   description: 'Outlined select on a select element.',
   base: {
     ...interactive,
     appearance: 'none',
-    // What the browser draws, such as the menu, follows the system setting.
     colorScheme: 'light dark',
     minHeight: '[32px]',
     paddingInlineStart: '3',
@@ -227,7 +216,6 @@ export const appSwitch: RecipeConfig = defineRecipe({
     borderStyle: 'solid',
     borderColor: 'outline',
     background: 'surfaceContainerHighest',
-    // The handle, which grows when the switch is on.
     _after: {
       content: '""',
       position: 'absolute',
@@ -255,13 +243,10 @@ export const appSwitch: RecipeConfig = defineRecipe({
   }
 });
 
-/** A text input or a select drawn as an outlined text field. */
 export const appTextField: RecipeConfig = defineRecipe({
   className: 'appTextField',
   description: 'Material 3 outlined text field on an input or select element.',
   base: {
-    // What the browser draws, such as a menu or a picker's icon, follows the
-    // system setting.
     colorScheme: 'light dark',
     width: '[100%]',
     minHeight: '[56px]',
@@ -285,7 +270,6 @@ export const appTextField: RecipeConfig = defineRecipe({
   }
 });
 
-/** Linear progress on a progress element: a primary indicator on its track. */
 export const appProgress: RecipeConfig = defineRecipe({
   className: 'appProgress',
   description: 'Material 3 linear progress on a progress element.',

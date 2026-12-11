@@ -7,11 +7,9 @@ export async function fetchWithTracing(
 ): Promise<Response> {
   return tracer.startActiveSpan(`HTTP ${options?.method ?? 'GET'} ${url}`, async (span) => {
     try {
-      // Inject trace context into HTTP headers
       const headers: Record<string, string> = {};
       propagation.inject(context.active(), headers);
 
-      // Merge with existing headers
       const response = await fetch(url, {
         ...options,
         headers: {
@@ -20,12 +18,10 @@ export async function fetchWithTracing(
         }
       });
 
-      // Set span attributes
       span.setAttribute('http.method', options?.method ?? 'GET');
       span.setAttribute('http.url', url);
       span.setAttribute('http.status_code', response.status);
 
-      // Set span status
       if (!response.ok) {
         span.setStatus({
           code: SpanStatusCode.ERROR,

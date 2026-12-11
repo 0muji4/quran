@@ -40,9 +40,7 @@ export function SignOutSection() {
   const onSignOut = (): void => {
     startTransition(async () => {
       await signOutAction();
-      // Local cache holds attempts / best scores keyed on the now-gone
-      // session; drop it so the signed-out shell doesn't render data
-      // from the previous user.
+      // The local cache belongs to the signed-out user.
       clearLocalCache();
       router.replace('/');
       router.refresh();

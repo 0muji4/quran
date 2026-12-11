@@ -22,8 +22,7 @@ interface Props {
 }
 
 const POLL_INTERVAL_MS = 2000;
-// Soft thresholds drive only what copy/CTA the user sees while we keep
-// polling. The poll itself does not stop — the worker may still finish.
+// These only change the copy; the poll goes on, as the worker may still finish.
 const SLOW_HINT_AT_MS = 10_000;
 const STUCK_HINT_AT_MS = 30_000;
 
@@ -41,7 +40,6 @@ const cardClass = cx(
   })
 );
 
-// A Material 3 circular progress indicator.
 const spinnerClass = css({
   color: 'primary',
   animation: '[appSpin 1s linear infinite]',
@@ -57,9 +55,8 @@ const subtitleClass = css({
   color: 'onSurfaceVariant'
 });
 
-// Client wrapper that keeps the page alive while a scoring job is QUEUED or
-// RUNNING. We never render the detailed UI with partial data: we only swap to
-// ResultDetail (or ResultError) once the job hits a terminal status.
+// Never renders partial data: switches to ResultDetail or ResultError only at a
+// terminal status.
 export function ResultPolling({ initialJob, surah, ayah, totalAyahs, teacherAudioUrl }: Props) {
   const [job, setJob] = useState<ScoringResult>(initialJob);
   const [error, setError] = useState<string | null>(null);

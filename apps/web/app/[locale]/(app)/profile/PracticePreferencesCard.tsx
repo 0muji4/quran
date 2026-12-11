@@ -74,10 +74,8 @@ export function PracticePreferencesCard({ preferences }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Optimistic write: show the change immediately, persist it, and on
-  // failure roll back to the snapshot so the UI never lies about what is
-  // stored. The action returns the canonical row, so success overwrites the
-  // optimistic guess with the server's view.
+  // Optimistic: roll back on failure; on success the server's row replaces the
+  // guess.
   const save = (patch: Partial<PracticePreferences>): void => {
     const previous = prefs;
     setPrefs((current) => ({ ...current, ...patch }));

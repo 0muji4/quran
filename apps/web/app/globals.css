@@ -1,7 +1,5 @@
-/* The reset and the page's surface, text colour and type. Everything else is
- * styled with Panda (ADR 0032). The rules sit in @layer base so Panda's
- * recipes and utilities, in later layers, always win. The variables are the
- * Panda tokens: colour roles follow the system light or dark setting. */
+/* In @layer base, so Panda's recipes and utilities, in later layers, always
+ * win. */
 @layer base {
   * {
     box-sizing: border-box;

@@ -4,14 +4,12 @@ import { LanguageSwitch } from './LanguageSwitch';
 
 interface Props {
   title: string;
-  /** A form page: one column of readable width below the expanded size class. */
   narrow?: boolean;
   children: ReactNode;
 }
 
 const pageClass = css({ flex: '1', display: 'flex', flexDirection: 'column' });
 
-// The header and the body share one column, centred in wide windows.
 const columnClass = {
   width: '[100%]',
   maxWidth: '[720px]',
@@ -58,7 +56,6 @@ const bodyStyles = {
 const bodyClass = css(columnClass, bodyStyles);
 const narrowBodyClass = css(columnClass, bodyStyles, narrowColumn);
 
-/** A top-level page's surface, title and content column. */
 export function PageFrame({ title, narrow = false, children }: Props) {
   return (
     <div className={pageClass}>

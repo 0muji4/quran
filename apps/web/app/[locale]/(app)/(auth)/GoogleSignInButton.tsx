@@ -29,8 +29,6 @@ declare global {
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 
-// Single shared load across button instances (sign-in and sign-up both
-// mount one).
 let gisScriptPromise: Promise<void> | null = null;
 
 const loadGis = (): Promise<void> => {
@@ -49,16 +47,13 @@ const loadGis = (): Promise<void> => {
 interface Props {
   clientId: string;
   label: string;
-  // The shared OAuth button style, so Google matches the Apple button.
   className: string;
   onResult: (result: SignInWithGoogleResult) => void;
   onError: () => void;
 }
 
-// A custom-styled Google button (matching the Apple button) that drives the
-// OAuth auth-code popup flow: the browser gets an auth code, the BFF
-// exchanges it for a verified identity. Using initCodeClient (rather than
-// the GIS-rendered ID-token button) is what lets us own the button markup.
+// initCodeClient rather than the GIS-rendered button, so the button markup is
+// ours.
 export function GoogleSignInButton({ clientId, label, className, onResult, onError }: Props) {
   const clientRef = useRef<CodeClient | null>(null);
   const [pending, startTransition] = useTransition();

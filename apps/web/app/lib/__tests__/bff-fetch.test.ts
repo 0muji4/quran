@@ -3,8 +3,6 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from '../auth-cookies';
 import { bffFetch } from '../bff-fetch';
 import { __resetCookies, cookies } from '../../../test/mocks/next-headers';
 
-// bffFetch wraps fetchWithTracing which itself calls global fetch.
-// Mocking global fetch covers the whole pipeline.
 global.fetch = vi.fn();
 
 type Init = Parameters<typeof fetch>[1];
@@ -112,10 +110,7 @@ describe('bffFetch', () => {
   });
 
   it('on 401 from an /auth/* endpoint, does not attempt refresh and leaves cookies alone', async () => {
-    // /auth/login 401 means "wrong password", not "session expired".
-    // The refresh path must not fire on auth endpoints — both to avoid
-    // a spurious /auth/refresh on every failed sign-in, and to keep
-    // /auth/refresh itself from recursing.
+    // A 401 from /auth/login means a wrong password, not an expired session.
     const store = await cookies();
     store.set(REFRESH_COOKIE, 'r-1');
     vi.mocked(fetch).mockResolvedValueOnce(

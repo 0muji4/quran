@@ -24,7 +24,6 @@ type HistorySort = 'recent' | 'score';
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
-// The totals above the attempts, and beside them in expanded windows.
 const layoutClass = css({
   display: 'grid',
   gridTemplateColumns: '[minmax(0, 1fr)]',
@@ -144,15 +143,10 @@ export function HistoryList({ signedIn }: Props) {
   const [scope, setScope] = useState<HistoryScope>('week');
   const [scopeChangedAt, setScopeChangedAt] = useState(0);
   const [sort, setSort] = useState<HistorySort>('recent');
-  // Inline playback state. `playingId` is the attempt currently sounding;
-  // `loadingId` covers the fetch of its (lazily presigned) recording URL;
-  // `errorId` flags a row whose recording could not be played.
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [errorId, setErrorId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // jobId → presigned recording URL (or null when none exists), so a
-  // second play of the same row skips the round-trip.
   const urlCacheRef = useRef<Map<string, string | null>>(new Map());
   const t = useTranslations('history');
   const locale = useLocale();
@@ -173,11 +167,8 @@ export function HistoryList({ signedIn }: Props) {
     setScopeChangedAt(Date.now());
   };
 
-  // Attempts within the active range — drives the Attempts / Average /
-  // Best tiles. Streak ignores the toggle (a streak is inherently
-  // all-time), so it is read from a separate lifetime computation below.
-  // The week ends at the latest read or scope change, which keeps the render
-  // pure and still moves the window forward on either action.
+  // Streak is always all-time, so it ignores the range. The week ends at the
+  // latest read or range change, which keeps the render pure.
   const scopeNow = Math.max(snapshot?.readAt ?? 0, scopeChangedAt);
   const scopedAttempts = useMemo(() => {
     const all = attempts ?? [];
@@ -199,9 +190,7 @@ export function HistoryList({ signedIn }: Props) {
   const filterOptions = useMemo(() => historyFilterOptions(attempts ?? []), [attempts]);
   const visibleAttempts = useMemo(() => {
     const filtered = filterAttempts(attempts ?? [], filter);
-    // `recent` keeps storage order (newest first). `score` sorts highest
-    // first with unscored/failed attempts last; the spread keeps the
-    // sort off the memoised source array.
+    // The spread keeps the sort off the memoised array.
     return sort === 'score'
       ? [...filtered].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
       : filtered;

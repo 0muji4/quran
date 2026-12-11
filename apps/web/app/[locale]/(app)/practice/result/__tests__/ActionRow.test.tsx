@@ -48,9 +48,6 @@ describe('ActionRow', () => {
 
   it('renders no Save button — persistence is automatic via recordAttempt', () => {
     renderRow({ surahId: '1', surahName: 'Al-Fatihah', ayahNumber: 2, totalAyahs: 7 });
-    // Defensive: a future regression that re-introduces the dead button
-    // would fail here and force a deliberate UX decision rather than a
-    // silent re-add.
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

@@ -13,7 +13,7 @@ export default defineConfig({
         'src/**/*.test.ts',
         'src/**/*.spec.ts',
         'src/**/*.d.ts',
-        'src/**/*.generated.ts' // Exclude graphql-codegen output
+        'src/**/*.generated.ts'
       ],
       thresholds: {
         lines: 80,

@@ -14,8 +14,6 @@ interface Props {
 
 const pageClass = css({ flex: '1', display: 'flex', flexDirection: 'column' });
 
-// Compact: a top app bar (back, title, the ayah). From medium: a back link
-// naming the ayah above the title.
 const headerClass = css({
   display: 'flex',
   alignItems: 'center',
@@ -50,8 +48,6 @@ const backClass = cx(
   })
 );
 
-// The back control is an icon button in a compact window, named for where it
-// goes, and a text link from medium, named by its visible text.
 const backNameCompactClass = css({ srOnly: true, medium: { display: 'none' } });
 const backNameWideClass = css({ display: 'none', medium: { display: 'inline' } });
 
@@ -70,8 +66,6 @@ const subtitleClass = css({
   medium: { display: 'none' }
 });
 
-// One column up to medium; expanded windows put the word comparison beside
-// listen back. Sections that span the row set `gridColumn: '1 / -1'`.
 const bodyClass = css({
   display: 'grid',
   gap: '3',
@@ -89,7 +83,6 @@ const bodyClass = css({
   }
 });
 
-/** The result page's surface, header and content grid, shared by every state. */
 export function ResultFrame({ surahId, surahName, ayahNumber, children }: Props) {
   const t = useTranslations('result');
   const ayahLabel = t('subtitle', { surah: surahName, ayah: ayahNumber });
@@ -114,5 +107,4 @@ export function ResultFrame({ surahId, surahName, ayahNumber, children }: Props)
   );
 }
 
-/** Spans every column of the content grid. */
 export const fullRowClass = css({ gridColumn: '[1 / -1]' });

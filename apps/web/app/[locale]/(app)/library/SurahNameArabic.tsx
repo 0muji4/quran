@@ -15,8 +15,8 @@ const nameClass = css({
 });
 
 /**
- * A surah's Arabic name in Amiri, beside its transliteration. The Arabic pages
- * already name the surah in Arabic, so it is not repeated there.
+ * The Arabic pages already name the surah in Arabic, so it is not repeated
+ * there.
  */
 export function SurahNameArabic({ name }: Props) {
   const locale = useLocale();

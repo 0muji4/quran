@@ -31,13 +31,11 @@ export class MockMediaRecorder {
 
   stop = vi.fn(() => {
     this.state = 'inactive';
-    // Simulate data available event
     if (this.ondataavailable) {
       const blob = new Blob(['mock-audio-data'], { type: this.mimeType });
       const event = { data: blob } as BlobEvent;
       this.ondataavailable(event);
     }
-    // Simulate stop event
     if (this.onstop) {
       this.onstop();
     }
@@ -61,10 +59,8 @@ export class MockMediaRecorder {
 export const mockGetUserMedia = vi.fn();
 
 export function setupMediaRecorderMock() {
-  // Mock MediaRecorder
   global.MediaRecorder = MockMediaRecorder as unknown as typeof MediaRecorder;
 
-  // Mock navigator.mediaDevices.getUserMedia
   const mediaStream = {
     getTracks: () => [
       {
@@ -91,7 +87,6 @@ export function setupMediaRecorderMock() {
     configurable: true
   });
 
-  // Mock URL.createObjectURL
   global.URL.createObjectURL = vi.fn(() => 'blob:mock-audio-url');
   global.URL.revokeObjectURL = vi.fn();
 }

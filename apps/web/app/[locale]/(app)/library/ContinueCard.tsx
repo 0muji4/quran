@@ -29,8 +29,6 @@ const cardClass = cx(appCard({ variant: 'elevated' }), cardLayoutClass);
 
 const primaryActionClass = cx(appButton({ variant: 'filled' }), arrowButtonClass);
 
-// A Material 3 linear progress: the indicator and the track with a gap
-// between them, and the stop at the track's end.
 const barClass = css({
   display: 'flex',
   alignItems: 'center',

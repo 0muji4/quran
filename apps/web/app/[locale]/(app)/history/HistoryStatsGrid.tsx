@@ -10,7 +10,6 @@ import type { HistoryStats, HistoryScope } from './historyStats';
 
 interface Props {
   stats: HistoryStats;
-  /** Count for the Attempts tile — scoped (this week) or total (lifetime). */
   attemptCount: number;
   scope: HistoryScope;
   onScopeChange: (scope: HistoryScope) => void;
@@ -33,8 +32,6 @@ const headClass = css({
 
 const titleClass = css({ margin: '0', color: '[inherit]', textStyle: 'titleMedium' });
 
-// A Material 3 segmented button: one outline around both segments, and the
-// selected one filled with a check.
 const segmentsClass = css({ display: 'flex' });
 
 const segmentClass = css({
@@ -68,7 +65,6 @@ const segmentClass = css({
   }
 });
 
-// Beside the list in expanded windows the tiles are two by two again.
 const tilesClass = css({
   margin: '0',
   display: 'grid',
@@ -106,7 +102,6 @@ const unitClass = cx(mutedClass, css({ display: 'block', textStyle: 'bodySmall' 
 
 const SCOPES: HistoryScope[] = ['week', 'lifetime'];
 
-/** The range control and the four totals: attempts, average, best and streak. */
 export function HistoryStatsGrid({ stats, attemptCount, scope, onScopeChange }: Props) {
   const t = useTranslations('history.stats');
   const surahName = useSurahName();

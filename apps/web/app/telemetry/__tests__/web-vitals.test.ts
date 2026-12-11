@@ -1,11 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Metric } from 'web-vitals';
 
-// Capture each subscription so the test can fire a synthetic Metric
-// through it. The mock has to be hoisted (vi.mock factory runs before
-// imports), so the test reads back from these module-level holders.
-// `vi.fn<(m: Metric) => void>()` is the single-type-arg form expected
-// by vitest 2.x — the two-arg `vi.fn<Args, Return>` shape was removed.
+// vi.mock factories are hoisted, so the test reads the subscriptions back from
+// here.
 const handlers = {
   lcp: vi.fn<(m: Metric) => void>(),
   fcp: vi.fn<(m: Metric) => void>(),

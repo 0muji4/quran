@@ -4,12 +4,8 @@ import { appCard } from '../../../../styled-system/recipes';
 
 interface Props {
   ayah: AyahRecord;
-  /** Names the ayah and its surah for assistive technology. */
   label: string;
-  /**
-   * Shows the transliteration and the English translation under the ayah. The
-   * Arabic pages leave them out: their readers read the ayah itself (#694).
-   */
+  /** The Arabic pages leave them out: their readers read the ayah itself. */
   latinTexts: boolean;
 }
 
@@ -27,7 +23,6 @@ const cardClass = cx(
   })
 );
 
-// The ayah number in its ornament ring, in Arabic-Indic digits as in the apps.
 const medallionClass = css({
   display: 'flex',
   alignItems: 'center',

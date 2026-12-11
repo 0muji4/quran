@@ -36,7 +36,7 @@ export async function initTelemetry(): Promise<void> {
     metricReaders: [
       new PeriodicExportingMetricReader({
         exporter: metricExporter,
-        exportIntervalMillis: 10000 // 10秒間隔（BFF/Backendと統一）
+        exportIntervalMillis: 10000 // Same as the BFF and backend.
       })
     ],
     resource

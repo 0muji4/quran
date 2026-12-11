@@ -1,14 +1,11 @@
-// Numbers and times in the page's digits. The Arabic pages write Arabic-Indic
-// digits (٨٦), as agreed on #694; CLDR's default numbering for `ar` is Latin
-// digits, so every Intl formatter names the numbering system.
+// The Arabic pages write Arabic-Indic digits (٨٦); CLDR's default for `ar` is
+// Latin digits, so every Intl formatter names the numbering system.
 export const numberingSystemFor = (locale: string): string => (locale === 'ar' ? 'arab' : 'latn');
 
 export interface NumberFormats {
-  /** A whole number without grouping: a score, a count, a surah number. */
   integer(value: number): string;
   /** A 0–1 fraction as a percentage with one decimal, such as 86.0%. */
   percent(fraction: number): string;
-  /** A number with a fixed count of decimals, such as 1.25. */
   decimal(value: number, digits: number): string;
   /** Whole seconds as m:ss, such as 1:05. */
   duration(seconds: number): string;

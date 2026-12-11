@@ -17,17 +17,14 @@ interface Props {
 
 const listClass = css({ display: 'flex', flexDirection: 'column', gap: '3' });
 
-// Outlined, full width, in the text colour rather than the primary colour so
-// the provider's mark leads.
+// In the text colour rather than the primary colour, so the provider's mark
+// leads.
 const buttonClass = cx(
   appButton({ variant: 'outlined' }),
   css({ width: '[100%]', color: 'onSurface' })
 );
 
-// Google and Apple sign-in, full width under the email form. Google is live
-// when a client ID is configured (otherwise it falls back to a disabled
-// placeholder so dev without config still renders). Apple stays disabled —
-// deferred per ADR 0010.
+// Google falls back to a disabled placeholder when no client ID is configured.
 export function OAuthButtons({ onGoogleResult, onGoogleError }: Props) {
   const t = useTranslations('auth.social');
   const comingSoon = t('comingSoonSuffix');

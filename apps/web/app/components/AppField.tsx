@@ -5,7 +5,6 @@ import { appTextField } from '../../styled-system/recipes';
 interface FieldProps {
   id: string;
   label: ReactNode;
-  /** Supporting text under the control. */
   helper?: ReactNode;
 }
 
@@ -69,11 +68,9 @@ function Field({ id, label, helper, children }: FieldProps & { children: ReactNo
 
 type TextFieldProps = FieldProps &
   Omit<ComponentProps<'input'>, 'className'> & {
-    /** An icon button inside the field's end, such as showing a password. */
     trailing?: ReactNode;
   };
 
-/** A labelled text input, drawn as a Material 3 outlined text field. */
 export function TextField({ id, label, helper, trailing, ...input }: TextFieldProps) {
   const field = (
     <input
@@ -99,7 +96,6 @@ export function TextField({ id, label, helper, trailing, ...input }: TextFieldPr
 
 type SelectFieldProps = FieldProps & Omit<ComponentProps<'select'>, 'className'>;
 
-/** A labelled select, drawn as a Material 3 outlined text field. */
 export function SelectField({ id, label, helper, children, ...select }: SelectFieldProps) {
   return (
     <Field id={id} label={label} helper={helper}>

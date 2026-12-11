@@ -1,9 +1,7 @@
 import { defineTextStyles, defineTokens } from '@pandacss/dev';
 
-// Type for the Web redesign (ADR 0032). Type stays per platform (ADR 0026),
-// so these values are written by hand rather than generated.
+// Written by hand: each platform sets its own type.
 
-/** The system font for UI text, and the bundled Amiri subset for Quran text. */
 export const fonts = defineTokens.fonts({
   ui: {
     value:
@@ -25,9 +23,8 @@ const style = (size: number, lineHeight: number, weight: 400 | 500, tracking: nu
 });
 
 /**
- * The Material 3 type scale, in rem so that it follows the browser's text
- * size, plus the Quran styles of ADR 0028. Line height and layout of an ayah
- * belong to the ayah component.
+ * In rem, so it follows the browser's text size. An ayah's line height and
+ * layout belong to the ayah component.
  */
 export const textStyles = defineTextStyles({
   displayLarge: style(57, 64, 400, -0.25),

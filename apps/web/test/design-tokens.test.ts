@@ -2,13 +2,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The Web reads only the generated tokens of ADR 0026 (#673). Panda's
-// strictTokens rejects an old token name in css(), but a CSS variable in a
-// stylesheet or a string, such as `var(--colors-bg-page)`, gets past it.
-// This test fails when a source names a token of the hand-written set that
-// the redesign removed, or the font variable of Cormorant Garamond or Inter,
-// whose files went with it.
-// Vitest gives each test file its own __dirname.
+// strictTokens rejects an old token name in css(), but not a CSS variable in a
+// stylesheet or a string, such as `var(--colors-bg-page)`. This fails when a
+// source names a removed token, or the Cormorant Garamond or Inter font
+// variable.
 const repoRoot = join(__dirname, '..', '..', '..');
 const roots = ['apps/web/app', 'apps/web/i18n', 'packages/ui/src'];
 

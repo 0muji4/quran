@@ -8,7 +8,6 @@ interface Props {
   score: number | null;
 }
 
-// The arc is drawn in a 120-unit box and scaled to the dial's size.
 const VIEW = 120;
 const STROKE = 8;
 const RADIUS = 52;
@@ -45,9 +44,7 @@ const numberClass = css({
 
 const unitClass = css({ marginTop: '[2px]', textStyle: 'bodySmall', color: 'onSurfaceVariant' });
 
-// The score as a Material 3 circular progress indicator: 0–100 fills the
-// circle clockwise from 12 o'clock. `'use client'` only because
-// `useTranslations` is a client hook; the component itself has no state.
+// 'use client' only for useTranslations; there is no state.
 export function ScoreDial({ score }: Props) {
   const t = useTranslations('result.score');
   const numbers = useNumbers();

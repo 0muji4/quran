@@ -1,7 +1,5 @@
-// Reciter catalogue for the Profile preferences card — interim home until a
-// reciters API exists (Issue #476). The id set mirrors the BFF enum in
-// apps/bff/src/me/preferences.ts; keep them in sync. Each id names its
-// label and helper under `profile.preferences.reciters` in the messages.
+// Must match KNOWN_RECITER_IDS in apps/bff/src/me/preferences.ts. Each id has a
+// label and helper under `profile.preferences.reciters`.
 
 export const RECITER_IDS = ['husary-muallim'] as const;
 

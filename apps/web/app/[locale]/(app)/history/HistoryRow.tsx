@@ -12,12 +12,10 @@ import { toneForVerdict, verdictForScore } from '../practice/result/verdict';
 import { VerdictChip } from '../practice/result/VerdictChip';
 import { Sparkline } from './Sparkline';
 
-/** Where the row's recording is: at rest, being fetched, sounding, or not playable. */
 export type Playback = 'idle' | 'loading' | 'playing' | 'error';
 
 interface Props {
   attempt: Attempt;
-  /** The date, time and length of the attempt. */
   meta: string;
   /** Recent scores for the same ayah, oldest first. */
   trend: number[];
@@ -51,7 +49,6 @@ const textClass = css({ flex: '1', minWidth: '[0]', display: 'flex', flexDirecti
 
 const titleClass = css({ textStyle: 'bodyLarge' });
 
-// Read by screen readers only: the separators between the row's parts.
 const srOnlyClass = css({ srOnly: true });
 
 const metaClass = css({
@@ -60,7 +57,6 @@ const metaClass = css({
   '&[data-error]': { color: 'error' }
 });
 
-// The trend needs more room than a compact row has.
 const trendClass = css({
   display: 'none',
   flexShrink: 0,
@@ -80,7 +76,6 @@ const scoreClass = css({
 
 const playClass = css({ '&[data-error]': { color: 'error' } });
 
-// A Material 3 circular progress indicator.
 const spinnerClass = css({
   animation: '[appSpin 1s linear infinite]',
   _motionReduce: { animation: 'none' }
@@ -128,15 +123,10 @@ function PlaybackIcon({ playback }: { playback: Playback }) {
   }
 }
 
-/**
- * One attempt as a Material 3 list item: the surah's number, the ayah, when
- * it was recited, the score's trend and verdict, and playback.
- */
 export function HistoryRow({ attempt, meta, trend, playback, onPlay }: Props) {
   const t = useTranslations('history.row');
   const surahName = useSurahName();
   const numbers = useNumbers();
-  // An attempt that failed to score has no score to show.
   const score = attempt.status === 'COMPLETED' ? attempt.score : null;
   const isError = playback === 'error';
   const playLabels: Record<Playback, string> = {

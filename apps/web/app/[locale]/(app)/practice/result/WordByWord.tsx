@@ -14,8 +14,6 @@ interface Props {
 
 type TileCategory = 'match' | 'substitution' | 'missing' | 'inserted';
 
-// jiwer alignment ops: 'equal' / 'substitute' / 'delete' / 'insert'.
-// We collapse ins/del into "missing/inserted" for display.
 const categoryFor = (op: string): TileCategory => {
   const normalized = op.toLowerCase();
   if (normalized === 'equal' || normalized === 'match') return 'match';
@@ -50,7 +48,6 @@ const werClass = css({ margin: '0', textStyle: 'bodySmall', color: 'onSurfaceVar
 
 const tilesClass = css({ display: 'flex', flexWrap: 'wrap', gap: '2' });
 
-// Each kind's colours, shared by the tiles and the legend swatches.
 const kindStyles = {
   '&[data-kind=match]': { background: 'passContainer', color: 'onPassContainer' },
   '&[data-kind=substitution]': { background: 'warnContainer', color: 'onWarnContainer' },

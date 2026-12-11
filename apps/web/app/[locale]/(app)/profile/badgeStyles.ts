@@ -1,6 +1,5 @@
 import { css } from '../../../../styled-system/css';
 
-/** A non-interactive chip on the profile card. */
 export const badgeClass = css({
   display: 'inline-flex',
   alignItems: 'center',

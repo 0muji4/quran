@@ -32,14 +32,12 @@ const numberClass = css({
 
 const textClass = css({ flex: '1', minWidth: '[0]', display: 'flex', flexDirection: 'column' });
 
-// Read by screen readers only: the separators between the row's parts.
 const srOnlyClass = css({ srOnly: true });
 
 const nameClass = css({ display: 'flex', alignItems: 'center', gap: '1', textStyle: 'bodyLarge' });
 
 const bookmarkClass = css({ flexShrink: 0, color: 'primary' });
 
-// Wraps between segments, never inside one.
 const metaClass = css({
   display: 'flex',
   flexWrap: 'wrap',
@@ -58,10 +56,6 @@ function Separator() {
   );
 }
 
-/**
- * One surah as a Material 3 list item. The surah the user left off at carries
- * a bookmark.
- */
 export function SurahRow({ surah, bestScore, isLastPracticed }: Props) {
   const t = useTranslations('library.surahRow');
   const tLibrary = useTranslations('library');

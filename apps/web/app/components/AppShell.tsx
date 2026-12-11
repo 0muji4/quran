@@ -8,15 +8,13 @@ import { WelcomeBackToast } from './WelcomeBackToast';
 interface Props {
   children: ReactNode;
   session: Session | null;
-  // Translated label for the skip link. Passed in by the async layout
-  // owner via `getTranslations` so AppShell stays a sync component and
-  // can still be unit-tested with @testing-library.
+  // From the async layout, so AppShell stays a sync component that tests can
+  // render.
   skipLinkLabel: string;
 }
 
 const shellClass = css({ minHeight: '[100vh]', display: 'flex', flexDirection: 'column' });
 
-// Shown only while focused, so keyboard users can skip the navigation.
 const skipLinkClass = css({
   position: 'absolute',
   top: '[-100px]',
@@ -34,8 +32,6 @@ const skipLinkClass = css({
   _focus: { top: '4' }
 });
 
-// The navigation and the page side by side: the bar below the page in a
-// compact window, the rail at the start edge from the medium window size class.
 const frameClass = css({
   flex: '1',
   display: 'flex',
@@ -43,7 +39,6 @@ const frameClass = css({
   medium: { flexDirection: 'row' }
 });
 
-// Each page lays itself out edge to edge.
 const mainClass = css({
   flex: '1',
   display: 'flex',
@@ -61,13 +56,9 @@ const contentClass = css({
 export function AppShell({ children, session, skipLinkLabel }: Props) {
   return (
     <div className={shellClass}>
-      {/* Renders before any storage-consuming descendant so the cache
-       * gate is set before its first read. */}
+      {/* Before every storage reader, so the gate is set before their first read. */}
       <StorageSessionBridge signedIn={session !== null} />
-      {/* Skip link is the first focusable element on every page so keyboard
-       * users can bypass the nav and jump straight to the route content. The
-       * main landmark is given tabIndex={-1} so that focus actually lands on
-       * it after activation rather than scrolling past silently. */}
+      {/* tabIndex={-1} on <main> makes focus land there when the skip link is used. */}
       <a href="#main-content" className={skipLinkClass}>
         {skipLinkLabel}
       </a>
@@ -79,9 +70,7 @@ export function AppShell({ children, session, skipLinkLabel }: Props) {
           </main>
         </div>
       </div>
-      {/* Read `?welcome-back=1` and surface the ADR-0024 §4
-       * reactivation toast. Mounted at the shell rather than per-page
-       * so a user who lands on any route after sign-in sees it. */}
+      {/* In the shell, so the toast shows on whichever page sign-in lands on. */}
       <WelcomeBackToast />
     </div>
   );

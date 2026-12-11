@@ -1,7 +1,5 @@
 import type { Attempt } from '../../../lib/storage';
 
-// Stat range: "week" scopes Attempts / Average / Best to the last 7 days;
-// "lifetime" uses everything. Streak is always lifetime regardless.
 export type HistoryScope = 'week' | 'lifetime';
 
 export interface HistoryStats {
@@ -10,10 +8,8 @@ export interface HistoryStats {
   bestScore: number | null;
   bestSurah: string | null;
   bestSurahId: string | null;
-  /** Ayah number of the best-scoring attempt, for the Best tile's "{surah} · {ayah}" subtitle. */
   bestAyah: number | null;
   streakDays: number;
-  /** Longest run of consecutive practiced days ever, for the Streak tile's "best {n}" subtitle. */
   longestStreak: number;
 }
 
@@ -25,11 +21,7 @@ const startOfDay = (date: Date): number => {
   return copy.getTime();
 };
 
-// Structural twin of iOS `HistoryStats.compute` in
-// `apps/ios/Sources/QuranRecitationApp/Features/History/StatsGrid.swift`.
-// Pure helper so the math can be unit-tested without a storage layer
-// and so the two platforms can be asserted equivalent by parallel test
-// cases.
+// Must match iOS HistoryStats.compute in StatsGrid.swift.
 export const computeHistoryStats = (attempts: Attempt[], now: Date = new Date()): HistoryStats => {
   const weekStart = now.getTime() - 7 * MS_PER_DAY;
   const thisWeekCount = attempts.reduce((count, attempt) => {
@@ -68,9 +60,7 @@ export const computeHistoryStats = (attempts: Attempt[], now: Date = new Date())
   };
 };
 
-// Recent score trend (oldest → newest) for a single ayah, feeding the
-// per-row Sparkline. Only scored attempts count; capped at `limit` so
-// the line stays a glanceable shape rather than a dense chart.
+// Oldest first, scored attempts only.
 export const scoreTrendForAyah = (
   attempts: Attempt[],
   surahId: string,
@@ -102,9 +92,7 @@ const computeStreak = (attempts: Attempt[], now: Date): number => {
   return streak;
 };
 
-// Longest run of consecutive practiced days across the whole history,
-// for the Streak tile's "best {n}" subtitle. Independent of `now` — it
-// is the personal best, not the current streak.
+// The personal best, not the current streak.
 const computeLongestStreak = (attempts: Attempt[]): number => {
   const days = new Set<number>();
   for (const attempt of attempts) {

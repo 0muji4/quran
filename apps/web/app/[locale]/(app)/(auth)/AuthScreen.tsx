@@ -10,8 +10,6 @@ interface Props {
   redirectTo?: string;
 }
 
-// One column, and from the expanded window size class the form beside the
-// ayah panel.
 const layoutClass = css({
   display: 'grid',
   gridTemplateColumns: '[minmax(0, 1fr)]',
@@ -28,9 +26,6 @@ const formColumnClass = css({
 
 const ledeClass = css({ margin: '0', textStyle: 'bodyLarge', color: 'onSurfaceVariant' });
 
-// Top-level composition for /sign-in and /sign-up: the title, the lede and the
-// interactive AuthForm, with the ayah panel in wide windows. Server component —
-// AuthForm is the only client island.
 export async function AuthScreen({ mode, redirectTo }: Props) {
   const t = await getTranslations(`auth.${mode}`);
 

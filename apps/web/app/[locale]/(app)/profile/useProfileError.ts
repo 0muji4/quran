@@ -18,7 +18,6 @@ type NamedCode = (typeof NAMED)[number];
 const isNamed = (code: ApiErrorCode): code is NamedCode =>
   (NAMED as readonly ApiErrorCode[]).includes(code);
 
-/** Names a BFF error code in the page's language, or returns the fallback. */
 export function useProfileError(): (code: ApiErrorCode, fallback: string) => string {
   const t = useTranslations('profile.errors');
   return useCallback(

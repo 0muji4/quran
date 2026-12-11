@@ -27,8 +27,6 @@ import { useSurahName } from '../../../components/SurahNames';
 
 interface Props {
   surahs: SurahSummary[];
-  // BFF-served personalisation (ADR 0015). `null` for guests; the
-  // component falls back to the local heuristic in that case.
   suggestion?: BffSuggestionResponse | null;
 }
 
@@ -85,8 +83,7 @@ export function SuggestedCard({ surahs, suggestion = null }: Props) {
             trackUiEvent('web.ui.suggested_clicked', {
               surahId: picked.id,
               ayahCount: picked.ayahCount,
-              // ADR 0015 `reason` field — `placeholder` covers the
-              // guest / BFF-fallback path where suggestion is null.
+              // `placeholder` when there is no suggestion.
               reason: suggestion?.suggested.reason ?? 'placeholder'
             })
           }

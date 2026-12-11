@@ -3,8 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { elapsedSince } from '../lib/classify';
 import { numberingSystemFor } from '../lib/numbers';
 
-// Formats when a practice happened, such as "5 min ago" or "yesterday",
-// in the page's language. Empty for a value that is not a date.
+// Empty for a value that is not a date.
 export function usePracticedAt(): (iso: string) => string {
   const t = useTranslations('time');
   const locale = useLocale();

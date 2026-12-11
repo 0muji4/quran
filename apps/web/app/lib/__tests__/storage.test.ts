@@ -21,9 +21,7 @@ import {
   putLastPracticedToBff
 } from '../../actions';
 
-// storage.ts now fires fire-and-forget Server Action calls to the BFF
-// on every read / write. The test environment has no BFF, so stub the
-// actions module to no-op resolved promises.
+// storage.ts calls the BFF through these actions; the tests have no BFF.
 vi.mock('../../actions', () => ({
   fetchAttemptsFromBff: vi.fn(async () => []),
   fetchBestScoresFromBff: vi.fn(async () => ({})),
@@ -45,16 +43,12 @@ const baseAttempt = (overrides: Partial<Attempt> = {}): Attempt => ({
   ...overrides
 });
 
-// Each test gets a clean slate: storage.ts memoises throttle timestamps
-// per module load, so we re-import to reset between describe blocks.
 const flushPromises = () => new Promise((r) => setTimeout(r, 0));
 
 describe('storage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();
-    // Default to "signed in" for the bulk of the suite; the gate
-    // behaviour gets its own describe block below.
     setSignedInGate(true);
   });
 
@@ -144,10 +138,6 @@ describe('storage', () => {
     });
 
     it('recordAttempt surfaces a Server Action failure to the console instead of swallowing it', async () => {
-      // The previous behaviour was `.catch(() => {})`, which once
-      // masked a multi-hour outage where every attempt was rejected
-      // by the BFF as schema-invalid. Keep the failure recoverable
-      // (no throw) but make it visible.
       vi.mocked(postAttemptToBff).mockRejectedValueOnce(new Error('boom'));
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 

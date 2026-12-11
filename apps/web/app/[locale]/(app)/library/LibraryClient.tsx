@@ -16,13 +16,11 @@ import { appChip, appIconButton } from '../../../../styled-system/recipes';
 
 interface Props {
   surahs: SurahSummary[];
-  // Personalised payload from the BFF (ADR 0015). `null` for guests and
-  // BFF-failure modes; SuggestedCard falls back to the local heuristic.
+  // Null for guests and when the BFF fails; SuggestedCard then uses the local
+  // heuristic.
   suggestion?: BffSuggestionResponse | null;
-  // True when the server-side fetch for the surah list failed. The
-  // Library is unusable without it, so we surface an explicit error
-  // state instead of rendering an empty grid (which would be
-  // indistinguishable from a filter mismatch).
+  // The library is unusable without the surah list, so a failure shows an error
+  // rather than an empty grid that looks like a filter mismatch.
   loadError?: boolean;
 }
 
@@ -33,7 +31,6 @@ const cardsClass = css({
   medium: { gridTemplateColumns: '[repeat(2, minmax(0, 1fr))]' }
 });
 
-// The search bar and the filter chips share a row where both fit.
 const toolbarClass = css({
   display: 'flex',
   flexWrap: 'wrap',
@@ -42,8 +39,6 @@ const toolbarClass = css({
   rowGap: '3'
 });
 
-// A Material 3 search bar. The field fills it, so the bar shows the field's
-// keyboard focus.
 const searchBarClass = css({
   flex: '[1 1 320px]',
   minWidth: '[0]',

@@ -18,8 +18,6 @@ interface RouteParams {
 
 const pageClass = css({ flex: '1', display: 'flex', flexDirection: 'column' });
 
-// Compact: a top app bar (back, title, previous and next as icon buttons).
-// From medium: a back link above the title, previous and next as buttons.
 const headerClass = css({
   display: 'grid',
   gridTemplateColumns: '[auto minmax(0, 1fr) auto]',
@@ -54,8 +52,7 @@ const backClass = css({
 
 const titleClass = css({ gridArea: 'title', minWidth: '[0]' });
 
-// Headings take the colour of their container; the old global heading rule
-// would otherwise draw them in the old ink colour.
+// Without this the global heading rule draws headings in the ink colour.
 const headingClass = css({
   margin: '0',
   color: '[inherit]',
@@ -67,8 +64,6 @@ const subtitleClass = css({ margin: '0', textStyle: 'bodyMedium', color: 'onSurf
 
 const ayahNavClass = css({ gridArea: 'nav', display: 'flex', medium: { gap: '2' } });
 
-// Previous and next are icon buttons in a compact window and outlined
-// buttons from medium; one element carries both looks.
 const stepClass = cx(
   appIconButton({ variant: 'standard' }),
   css({
@@ -97,7 +92,6 @@ const progressClass = css({
   medium: { paddingInline: '6', paddingTop: '2', paddingBottom: '4' }
 });
 
-// Expanded windows put the ayah beside the teacher and the recorder.
 const bodyClass = css({
   display: 'grid',
   gap: '3',
@@ -126,9 +120,7 @@ export default async function PracticePage({ params }: { params: Promise<RoutePa
   const { surahId, ayahNumber: ayahNumberRaw } = await params;
   const requestedAyah = Number(ayahNumberRaw);
 
-  // Tolerate transient BFF errors (e.g. 4xx for an unknown surah, or BFF
-  // not yet ready) by treating them like a missing surah and redirecting
-  // back to the library.
+  // A BFF error is treated like a missing surah: back to the library.
   let surahs: SurahSummary[] = [];
   let ayahs: AyahRecord[] = [];
   try {

@@ -5,33 +5,21 @@ import { css, cx } from '../../styled-system/css';
 import { appIconButton } from '../../styled-system/recipes';
 import { CloseIcon } from './icons/ArrowRightIcon';
 
-// `polite` reads after the user's current statement finishes — the
-// default for non-urgent confirmations. `assertive` is rude and is
-// reserved for errors / blocking issues; we don't use it yet but the
-// surface is here so the day we need it, callers don't have to
-// learn ARIA values.
+// `assertive` is for errors and blocking issues.
 export type ToastUrgency = 'polite' | 'assertive';
 
 interface Props {
-  // Stable identity used to reset the dismiss timer when the same
-  // toast surface re-fires with new content.
+  // A new id resets the dismiss timer.
   id?: string;
   title: ReactNode;
   body?: ReactNode;
-  // Accessible label for the close button. Falls back to "Dismiss"
-  // so callers that forget i18n still ship something pronounceable.
   dismissLabel: string;
   onDismiss: () => void;
   urgency?: ToastUrgency;
-  // Milliseconds before the toast auto-dismisses. `0` (or undefined)
-  // disables the timer entirely — caller takes responsibility for the
-  // dismissal. Default is 6 seconds, matching the existing
-  // CompletionToast behaviour we extracted this primitive from.
+  // 0 or undefined disables the timer.
   autoDismissMs?: number;
 }
 
-// A Material 3 snackbar: above the navigation bar in a compact window, and at
-// the bottom of the page beside the rail from the medium window size class.
 const containerClass = css({
   position: 'fixed',
   bottom: '[calc(96px + env(safe-area-inset-bottom))]',
@@ -68,21 +56,8 @@ const closeClass = cx(
 );
 
 /**
- * Toast notification, accessible by default.
- *
- * Implements the W3C ARIA Authoring Practices for a non-modal
- * status notification:
- *
- * - `role="status"` + `aria-live` so screen readers announce the
- *   message without stealing focus from the page (focus stays where
- *   the user left it; we deliberately do NOT focus the toast).
- * - `aria-atomic="true"` so the entire title + body is announced as
- *   one chunk, not as an incremental update.
- * - Escape key dismisses the toast (Authoring Practices §3.3.1).
- * - Hover and keyboard-focus pause the auto-dismiss timer so a user
- *   reading the message slowly is not cut off (§3.3.2).
- * - `@media (prefers-reduced-motion: reduce)` switches off the
- *   slide-in animation.
+ * Focus stays on the page: the toast is announced through role="status" and
+ * never takes focus. Hover and keyboard focus pause the auto-dismiss timer.
  */
 export function Toast({
   id,
@@ -104,20 +79,15 @@ export function Toast({
     onDismissRef.current();
   }, []);
 
-  // Auto-dismiss timer, paused while the user has the toast under a
-  // pointer or keyboard focus.
   useEffect(() => {
     if (autoDismissMs <= 0) return;
     if (isHovered || isFocused) return;
     const handle = setTimeout(dismiss, autoDismissMs);
     return () => clearTimeout(handle);
-    // `id` is in the deps so a same-mount swap (e.g. a new welcome
-    // string replacing an old completion string) resets the timer.
+    // `id` resets the timer when the same toast shows new content.
   }, [autoDismissMs, isHovered, isFocused, dismiss, id]);
 
-  // Escape-to-dismiss. Document-level listener so the user does not
-  // have to focus the toast first — matches the SR-friendly model
-  // where focus stays on the page content.
+  // On the document, so Escape works without focusing the toast.
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') dismiss();

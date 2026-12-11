@@ -1,11 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 import { css } from '../../../../styled-system/css';
 
-// Al-Muzzammil 73:4, the ayah the app is named after. The Arabic text is the
-// same in every UI language, so it stays here rather than in the messages.
+// The Arabic text is the same in every UI language, so it is not in the
+// messages.
 const AYAH_AR = 'وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا';
 
-// Shown from the expanded window size class, beside the form.
 const panelClass = css({
   display: 'none',
   expanded: {
@@ -36,8 +35,7 @@ const translationClass = css({ textStyle: 'titleLarge' });
 const citationClass = css({ textStyle: 'bodyMedium' });
 
 /**
- * The ayah the app is named after, with its translation and citation. The
- * Arabic pages have no translation: the ayah is already in their language.
+ * The Arabic pages have no translation: the ayah is already in their language.
  */
 export async function AyahPanel() {
   const t = await getTranslations('auth.ayah');

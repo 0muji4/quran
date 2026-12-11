@@ -306,10 +306,6 @@ export const fetchSurahAyahs = async (surahId: string): Promise<AyahRecord[]> =>
   );
 };
 
-// /me persistence endpoints (ADR 0011). Each Server Action wraps the
-// BFF call in the same span / log shape as the surrounding actions so
-// the OTel pipeline keeps a uniform view.
-
 export const fetchLastPracticedFromBff = async (): Promise<LastPracticed | null> => {
   return tracer.startActiveSpan(
     'ServerAction: fetchLastPracticedFromBff',
@@ -446,10 +442,8 @@ export const fetchAttemptsFromBff = async (limit = 50): Promise<Attempt[]> => {
   );
 };
 
-// ADR 0015: personalised "what to practice next" + difficulty hints.
-// Returns null for guests (BFF responds 401) and when the request
-// throws, so the caller falls back to the placeholder heuristic in
-// classify.ts without crashing the page.
+// Null for guests (401) and on any error, so the page falls back to the
+// heuristic in classify.ts.
 export const fetchSuggestionFromBff = async (): Promise<BffSuggestionResponse | null> => {
   return tracer.startActiveSpan(
     'ServerAction: fetchSuggestionFromBff',
@@ -506,22 +500,13 @@ export const postAttemptToBff = async (attempt: Attempt): Promise<Attempt> => {
   );
 };
 
-// /auth credential endpoints (ADR 0010). The Web layer keeps the access /
-// refresh tokens in HttpOnly cookies and forwards the access cookie to the
-// BFF as `Authorization: Bearer …` via bffFetch.
-
 export type UserLevel = 'beginner' | 'intermediate' | 'advanced';
 
 export interface AuthSessionUser {
   id: string;
   email: string;
   displayName: string | null;
-  // ISO-8601. Surfaced as the "Joined …" badge on the profile page.
-  // Optional for forward-compat — older BFF versions did not send it.
   createdAt?: string | null;
-  // Skill bucket chosen on sign-up. Optional for the same reason and
-  // because clients that don't gather the field on sign-up (iOS today)
-  // produce a `null` here.
   level?: UserLevel | null;
   passwordChangedAt?: string | null;
 }
@@ -530,9 +515,7 @@ interface AuthSuccessPayload {
   accessToken: string;
   refreshToken: string;
   user: AuthSessionUser;
-  // Present and `true` only when the sign-in resurrected a soft-deleted
-  // row (ADR-0024 §4). Forwarded verbatim to clients so they can
-  // surface the "Welcome back — your account has been restored" toast.
+  // True only when the sign-in restored a soft-deleted account.
   reactivated?: boolean;
 }
 
@@ -555,19 +538,16 @@ const persistAuthSession = async (payload: AuthSuccessPayload): Promise<AuthSess
   return payload.user;
 };
 
-// The code of a BFF error response (#704). A body without a known code, such
-// as one from a proxy in front of the BFF, counts as a server error.
+// A body without a known code, such as one from a proxy in front of the BFF,
+// counts as a server error.
 const readErrorCode = async (response: Response): Promise<ApiErrorCode> => {
   const payload = (await response.json().catch(() => null)) as { code?: unknown } | null;
   return isApiErrorCode(payload?.code) ? payload.code : 'server_error';
 };
 
 /**
- * A profile change either succeeds or fails with the BFF's error code, which
- * the dialog names in the page's language. A Server Action's thrown message
- * does not reach the browser in production, so a failure the BFF reports is
- * returned, not thrown; only an unexpected failure, such as a network error,
- * throws.
+ * A Server Action's thrown message does not reach the browser in production, so
+ * a failure the BFF reports is returned, not thrown.
  */
 export type ProfileActionResult<T = undefined> =
   { ok: true; value: T } | { ok: false; code: ApiErrorCode };
@@ -576,7 +556,6 @@ export const signUpAction = async (input: {
   email: string;
   password: string;
   displayName?: string;
-  // BFF zod accepts the same enum; we forward the value as-is.
   level?: UserLevel;
 }): Promise<SignUpResult> => {
   return tracer.startActiveSpan(
@@ -592,9 +571,8 @@ export const signUpAction = async (input: {
           body: JSON.stringify(input)
         });
 
-        // 409 has two flavours (plain collision vs. soft-deleted row in
-        // the ADR-0024 §4 grace window); the form branches on the code
-        // to steer the user to sign-in for the latter.
+        // 409 is a plain collision or a soft-deleted account; the form sends
+        // the latter to sign-in.
         if (response.status === 409) {
           const code: SignUpErrorCode =
             (await readErrorCode(response)) === 'account_pending_deletion'
@@ -663,11 +641,9 @@ export const signInAction = async (input: {
   );
 };
 
-// Google sign-in (Web first). Forwards the OAuth auth code to the BFF,
-// which exchanges it and returns the same auth payload as the password
-// paths. `link_required`: email exists but Google didn't report it verified,
-// so the user must sign in with their password to link (BFF 409).
-// `unavailable`: Google sign-in not configured server-side (503).
+// `link_required`: the email exists but Google did not report it verified, so
+// the user signs in with the password to link. `unavailable`: Google sign-in
+// is not configured on the server.
 export type SignInWithGoogleErrorCode = 'link_required' | 'unavailable' | 'invalid_credentials';
 
 export type SignInWithGoogleResult =
@@ -745,10 +721,8 @@ export const signOutAction = async (): Promise<void> => {
   );
 };
 
-// Soft-delete the signed-in user per ADR-0024. BFF returns 204 on
-// success; we then clear the HttpOnly auth cookies so the very next
-// navigation lands in the signed-out shell. The 30-day grace window
-// is the server's job — this client just stops the current session.
+// Clears the HttpOnly auth cookies after the BFF's 204, so the next navigation
+// is signed out.
 export const deleteAccountAction = async (): Promise<ProfileActionResult> => {
   return tracer.startActiveSpan(
     'ServerAction: deleteAccountAction',
@@ -783,12 +757,6 @@ export const deleteAccountAction = async (): Promise<ProfileActionResult> => {
   );
 };
 
-// Server-action wrapper around `POST /auth/me/email`. The BFF returns
-// the refreshed user shape so the modal can update its local view
-// without a separate /auth/me round-trip. A refusal comes back as its
-// code, such as email_in_use or current_password_incorrect (422, distinct
-// from 401 so this re-verification failure isn't mistaken for an expired
-// access token).
 export const updateEmailAction = async (input: {
   currentPassword: string;
   newEmail: string;
@@ -827,10 +795,8 @@ export const updateEmailAction = async (input: {
   );
 };
 
-// Server-action wrapper around `POST /auth/me/password`. The BFF returns
-// 204 on success; a refusal comes back as its code. The current-password is
-// re-verified server-side; this client check exists only to keep
-// the request body well-formed.
+// The BFF re-verifies the current password; the check here only keeps the
+// request well-formed.
 export const updatePasswordAction = async (input: {
   currentPassword: string;
   newPassword: string;
@@ -868,8 +834,6 @@ export const updatePasswordAction = async (input: {
   );
 };
 
-// Server-action wrapper around `PATCH /auth/me`. A refusal comes back as
-// its code; the only caller today is the web Edit profile modal.
 export const updateProfileAction = async (input: {
   displayName?: string;
   level?: UserLevel;
@@ -908,11 +872,7 @@ export const updateProfileAction = async (input: {
   );
 };
 
-// Fetched on every profile page render rather than cached on the
-// session, so a freshly-edited level / displayName lands without a
-// re-sign-in. Returns `null` for any failure mode so the page can
-// surface a sensible empty state instead of throwing — the profile
-// route already gates on the access cookie before calling this.
+// Null on any failure, so the page falls back instead of throwing.
 export const fetchCurrentUserProfile = async (): Promise<AuthSessionUser | null> => {
   return tracer.startActiveSpan(
     'ServerAction: fetchCurrentUserProfile',
@@ -969,8 +929,7 @@ export const getPreferencesAction = async (): Promise<PracticePreferences> => {
   );
 };
 
-// Throws on non-2xx so the card can revert its optimistic state
-// (like updateProfileAction).
+// Throws on non-2xx so the card can revert its optimistic state.
 export const updatePreferencesAction = async (
   patch: Partial<PracticePreferences>
 ): Promise<PracticePreferences> => {

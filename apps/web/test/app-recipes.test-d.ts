@@ -1,5 +1,5 @@
-// Type guard for the recipes of ADR 0032. If a recipe or a variant below
-// drops out of the Panda config, this file fails typecheck.
+// If a recipe or a variant below drops out of the Panda config, this file fails
+// typecheck.
 import {
   appButton,
   appCard,

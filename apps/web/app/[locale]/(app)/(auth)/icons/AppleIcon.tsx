@@ -3,8 +3,7 @@ interface Props {
   className?: string;
 }
 
-// Apple logomark. Uses currentColor so it inherits the button's text
-// colour. Decorative — the button label carries the accessible name.
+// Decorative: the button label carries the accessible name.
 export function AppleIcon({ size = 18, className }: Props) {
   return (
     <svg

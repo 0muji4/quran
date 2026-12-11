@@ -10,11 +10,7 @@ interface Props {
   children: ReactNode;
 }
 
-// h1 with one-shot programmatic focus on mount. Used at the top of the result
-// page so that when RecorderPanel auto-redirects from /practice the screen
-// reader announces what the new page is about, rather than leaving focus on
-// a stale element. tabIndex={-1} keeps the heading out of the regular tab
-// order while still allowing programmatic focus.
+// Focus moves here after the redirect, so screen readers announce the new page.
 export function AutoFocusHeading({ id, className, style, children }: Props) {
   const ref = useRef<HTMLHeadingElement | null>(null);
 

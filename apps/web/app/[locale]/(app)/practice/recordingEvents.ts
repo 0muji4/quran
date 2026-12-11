@@ -1,8 +1,5 @@
-// Tiny pub/sub used to decouple TeacherPanel and RecorderPanel without a
-// shared client-component parent. When a recording starts, RecorderPanel
-// publishes; TeacherPanel pauses on receipt. Using a window CustomEvent
-// keeps both panels independently mountable from the server component
-// page.tsx, so the page tree stays RSC outside the two leaf panels.
+// A window event, so TeacherPanel and RecorderPanel need no shared client
+// parent and the page stays a server component.
 
 const EVENT_NAME = 'tilawah:recording-started';
 

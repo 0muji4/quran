@@ -1,6 +1,3 @@
-// Score → verdict-band mapping. Returns a discriminated kind so callers
-// resolve display copy via `useTranslations('result.verdict.<kind>.*')`
-// rather than baking English strings into pure logic.
 export type VerdictKind = 'awaiting' | 'mastered' | 'great' | 'midway' | 'beginner';
 
 export const verdictForScore = (score: number | null): VerdictKind => {
@@ -11,7 +8,6 @@ export const verdictForScore = (score: number | null): VerdictKind => {
   return 'beginner';
 };
 
-/** The verdict chip's colour: the pass, warn and fail roles shared with the apps. */
 export type VerdictTone = 'pass' | 'warn' | 'fail' | 'neutral';
 
 export const toneForVerdict = (verdict: VerdictKind): VerdictTone => {

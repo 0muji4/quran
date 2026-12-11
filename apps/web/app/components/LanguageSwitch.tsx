@@ -14,9 +14,8 @@ const linkClass = cx(
   css({ paddingInline: '3', textStyle: 'labelLarge' })
 );
 
-// The other language's name, in that language, links to the same page in it.
-// The Web has two languages, English and Arabic (#694). The link also sets
-// the locale cookie, so the next visit to `/` opens the chosen language.
+// The link also sets the locale cookie, so the next visit to `/` opens the
+// chosen language.
 export function LanguageSwitch({ className }: Props) {
   const locale = useLocale();
   const pathname = usePathname() ?? '/';

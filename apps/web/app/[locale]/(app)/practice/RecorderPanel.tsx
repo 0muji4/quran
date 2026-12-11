@@ -35,14 +35,10 @@ interface Props {
 
 type DeviceErrorKey = 'unsupported' | 'denied' | 'failed';
 
-// Soft threshold for the scoring/uploading wait. The poll itself does not
-// stop — the worker may still finish — but at 30s we surface an explicit
-// "Cancel and try again" escape so the user is never left wondering.
+// Only offers to cancel; the poll goes on, as the worker may still finish.
 const STUCK_HINT_AT_MS = 30_000;
 
-// Recordings shorter than this are skipped client-side; the BFF would refuse
-// them anyway and this avoids a network round-trip plus surfaces a precise
-// reason ("Recording was 0.6 s — too short to score").
+// The BFF refuses shorter recordings; checking here can name the length.
 const MIN_RECORDING_MS = 1_000;
 
 const findLastScoredAttempt = (surahId: string, ayahNumber: number): Attempt | null =>
@@ -63,9 +59,6 @@ export function RecorderPanel({ surah, ayah }: Props) {
   const scoringErrorT = useTranslations('practice.scoringError');
   const numbers = useNumbers();
   const practicedAt = usePracticedAt();
-  // The footer ("Last attempt: N / 100") reflects the most recent
-  // completed scoring for this ayah, refreshed on mount and after each
-  // new attempt lands.
   const [lastAttempt, refreshLastAttempt] = useStoredValue(
     () => findLastScoredAttempt(surah.id, ayah.ayahNumber),
     null
@@ -73,8 +66,6 @@ export function RecorderPanel({ surah, ayah }: Props) {
   const [scoringElapsedMs, setScoringElapsedMs] = useState(0);
   const [elapsedStage, setElapsedStage] = useState(job.stage);
   const [tooShortReason, setTooShortReason] = useState<string | null>(null);
-  // Retained so the user can replay their attempt from the error card. Cleared
-  // on a fresh start and on the auto-redirect to the result page.
   const [lastBlob, setLastBlob] = useState<Blob | null>(null);
 
   // Captured at the moment of stop. useRecorder resets elapsedMs to 0 once
@@ -82,9 +73,6 @@ export function RecorderPanel({ surah, ayah }: Props) {
   const lastDurationMsRef = useRef<number | null>(null);
   const navigatedJobIdRef = useRef<string | null>(null);
 
-  // Track time spent in the upload/scoring window so AnalysingCard can advance
-  // its checklist and the stuck-cancel CTA can appear at 30s. The ticker only
-  // runs while the panel is busy and resets on every stage change.
   if (job.stage !== elapsedStage) {
     setElapsedStage(job.stage);
     setScoringElapsedMs(0);
@@ -100,9 +88,6 @@ export function RecorderPanel({ surah, ayah }: Props) {
     return () => clearInterval(id);
   }, [job.stage]);
 
-  // Persist best score + attempt log when scoring completes, then auto-navigate
-  // to the dedicated result route. We do not render an inline done UI any more;
-  // the result page is the single canonical place for detailed feedback.
   useEffect(() => {
     if (job.stage !== 'done' && job.stage !== 'error') return;
     if (!job.job) return;
@@ -127,8 +112,6 @@ export function RecorderPanel({ surah, ayah }: Props) {
     };
     recordAttempt(attempt);
     if (completed && score !== null) {
-      // Re-read so the footer does not stay frozen on the mount-time
-      // read until the user navigates ayahs.
       refreshLastAttempt();
     }
 
@@ -139,19 +122,15 @@ export function RecorderPanel({ surah, ayah }: Props) {
     }
   }, [job.stage, job.job, surah.id, surah.nameEn, ayah.ayahNumber, router, refreshLastAttempt]);
 
-  const stage = job.stage; // 'idle' | 'uploading' | 'scoring' | 'done' | 'error'
+  const stage = job.stage;
   const isRecording = recorder.isRecording;
-  // Treat the brief 'done' window as still-busy: we navigate to the result
-  // route in the same effect, so the mic card stays in scoring presentation
-  // until the redirect completes.
+  // 'done' stays busy until the redirect to the result page completes.
   const isPendingNavigation = stage === 'done' && job.job?.status === 'COMPLETED';
   const isAnalysing = stage === 'uploading' || stage === 'scoring' || isPendingNavigation;
   const isStuck = isAnalysing && scoringElapsedMs >= STUCK_HINT_AT_MS;
   const recordingError = recorder.error ? t(`device.${recorder.error as DeviceErrorKey}`) : null;
-  // Could-not-score branch: scoring API/poll surfaced an error, OR we caught
-  // a too-short recording client-side. Mic-permission failures
-  // (recordingError) stay in their own banner since the remediation is
-  // different (browser-level permission grant rather than re-recording).
+  // Microphone errors keep their own banner: the fix is a permission, not a new
+  // recording.
   const isScoringError = !recordingError && (stage === 'error' || tooShortReason !== null);
   const handleStart = useCallback(async () => {
     setTooShortReason(null);
@@ -194,8 +173,6 @@ export function RecorderPanel({ surah, ayah }: Props) {
     await job.submit({ blob, surahId: surah.id, ayahNumber: ayah.ayahNumber });
   }, [recorder, job, surah.id, ayah.ayahNumber, t]);
 
-  // Bail out of a long-running scoring job. The job may still finish on the
-  // worker, but the panel returns to idle so the user can record again.
   const handleCancelScoring = useCallback(() => {
     trackUiEvent('web.ui.recording_cancelled', {
       surahId: surah.id,

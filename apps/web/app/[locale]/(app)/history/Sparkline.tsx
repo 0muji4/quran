@@ -7,9 +7,8 @@ const WIDTH = 64;
 const HEIGHT = 24;
 const PAD = 3;
 
-// Tiny trend line for a history row. Stroke is `currentColor`, so the
-// caller tints it (per score tier) via the surrounding element's color.
-// Fewer than two points has no trend to draw, so it renders nothing.
+// Draws in currentColor, so the caller tints it. Fewer than two points draw
+// nothing.
 export function Sparkline({ values }: Props) {
   if (values.length < 2) return null;
 

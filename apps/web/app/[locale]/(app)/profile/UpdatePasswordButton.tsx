@@ -17,11 +17,7 @@ const triggerClass = cx(
   css({ flexShrink: 0, marginInlineEnd: '[-12px]' })
 );
 
-// "Update" link in the Account & data card. Opens a modal with three
-// fields: current password, new password, confirm new password.
-// Submits via `updatePasswordAction` → POST /auth/me/password (BFF
-// re-verifies the current password server-side; the client checks
-// here are UX guards, not security boundaries).
+// Client checks are for UX only; the BFF re-verifies the current password.
 export function UpdatePasswordButton() {
   const t = useTranslations('profile.password');
   const errorMessage = useProfileError();

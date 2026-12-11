@@ -6,16 +6,8 @@ import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '../../i18n/navigation';
 import { Toast } from './Toast';
 
-// Reads `?welcome-back=1` from the URL, shows a Welcome-back toast,
-// and strips the param after the toast goes away so a refresh /
-// back-forward doesn't replay it. Sister component to
-// `CompletionToast` — both opt into the same accessible <Toast>
-// primitive.
-//
-// Wrapped in `<Suspense>` by the caller because `useSearchParams`
-// opts the surrounding component into client-side rendering;
-// keeping that boundary at the toast call-site lets the rest of the
-// AppShell stay server-rendered.
+// The caller wraps this in <Suspense>: useSearchParams makes the component
+// client-rendered, and the boundary keeps the rest of AppShell on the server.
 function WelcomeBackToastInner() {
   const router = useRouter();
   const pathname = usePathname();

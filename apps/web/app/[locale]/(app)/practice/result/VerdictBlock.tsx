@@ -10,8 +10,7 @@ interface Props {
 
 const blockClass = css({ display: 'flex', flexDirection: 'column', gap: '2' });
 
-// Headings take the colour of their container; the old global heading rule
-// would otherwise draw them in the old ink colour.
+// Without this the global heading rule draws headings in the ink colour.
 const headlineClass = css({
   margin: '0',
   color: '[inherit]',

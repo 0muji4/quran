@@ -41,8 +41,6 @@ const labelClass = css({ textStyle: 'titleMedium' });
 
 const valueClass = css({ textStyle: 'titleMedium', color: 'primary' });
 
-// A Material 3 linear progress: the indicator and the track with a gap
-// between them.
 const barClass = css({ display: 'flex', alignItems: 'center', gap: '1', height: '[4px]' });
 
 const indicatorClass = css({
