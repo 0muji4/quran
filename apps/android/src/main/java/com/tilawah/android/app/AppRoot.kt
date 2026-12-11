@@ -97,17 +97,8 @@ import com.tilawah.android.telemetry.NoOpTelemetry
 import com.tilawah.android.telemetry.Telemetry
 import com.tilawah.android.telemetry.TelemetryEvent
 
-/**
- * Composable root. Sits inside an [AppTheme] block in [MainActivity]
- * and presents the three-tab Tilawah experience (Library / Practice /
- * History). Mirrors iOS's `AppRoot.swift` (`TabView` + per-tab
- * `NavigationStack`).
- */
-// TODO(design): The Android Figma exports show a THREE-tab bottom bar
-// (Library / Practice / History) and reach Profile from an unspecified
-// entry point (likely a header avatar). Profile remains a 4th tab here to
-// avoid making it unreachable; resolve the Profile entry point with design,
-// then drop it from the bottom bar. Tracked in the design-fidelity audit.
+// TODO(design): Profile stays a fourth tab until design settles its entry
+// point.
 enum class TopLevelTab(val title: String) {
     Library("Library"),
     Practice("Practice"),
@@ -115,7 +106,6 @@ enum class TopLevelTab(val title: String) {
     Profile("Profile"),
 }
 
-/** Defaults to Al-Fatihah ayah 1 when nothing else has been selected. */
 private val DefaultPractice = LastPracticed(
     surahId = "1",
     ayahNumber = 1,
@@ -160,10 +150,6 @@ fun AppRoot(
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelTab.Library) }
     val practice = rememberPracticeTabState(DefaultPractice)
 
-    // Compose the history-store chain:
-    //   DataStoreHistoryStore (or InMemoryHistoryStore in dev/test)
-    //     wrapped by RemoteSyncedHistoryStore (writes-through + refresh)
-    //     wrapped by SignInGatedHistoryStore (anonymous reads → empty)
     val syncScope = rememberCoroutineScope()
     val signedIn = remember(authSession) {
         authSession.sessionFlow()
@@ -246,8 +232,6 @@ fun AppRoot(
                         onClick = { selectedTab = tab },
                         icon = {
                             Icon(
-                                // Search glass (Library), microphone (Practice),
-                                // clock (History), account (Profile).
                                 imageVector = when (tab) {
                                     TopLevelTab.Library -> Icons.Filled.Search
                                     TopLevelTab.Practice -> Icons.Filled.Mic

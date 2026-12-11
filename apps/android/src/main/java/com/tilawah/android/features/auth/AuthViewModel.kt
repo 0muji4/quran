@@ -11,16 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * State container for `SignInScreen` (and, in a follow-up PR,
- * `SignUpScreen`). Wraps the BFF call in `AuthApi` and persists the
- * resulting tokens via `AuthSession`.
- *
- * Follows the existing feature-VM shape: manual factory injection
- * (no DI framework), `StateFlow` for UI state, `viewModelScope` for
- * coroutines, and `AppError` as the only exception type crossing
- * the boundary back to the View.
- */
 class AuthViewModel(
     private val authApi: AuthApi,
     private val authSession: AuthSession,
@@ -57,17 +47,11 @@ class AuthViewModel(
         viewModelScope.launch { signUpInternal(onSuccess) }
     }
 
-    /**
-     * Google sign-in. [getIdToken] is the Credential Manager call (the
-     * server-issued nonce is passed in); it returns the ID token, or null
-     * if the user cancels. Passed in so the ViewModel stays framework-free
-     * and testable.
-     */
+    /** [getIdToken] returns null when the user cancels. */
     fun signInWithGoogle(getIdToken: suspend (nonce: String) -> String?, onSuccess: () -> Unit) {
         viewModelScope.launch { signInWithGoogleInternal(getIdToken, onSuccess) }
     }
 
-    /** Suspending helper exposed for tests. */
     suspend fun signInWithGoogleInternal(
         getIdToken: suspend (nonce: String) -> String?,
         onSuccess: () -> Unit,
@@ -91,7 +75,6 @@ class AuthViewModel(
         }
     }
 
-    /** Suspending helper exposed for tests. */
     suspend fun signInInternal(onSuccess: () -> Unit) {
         val current = _state.value
         if (current.pending) return
@@ -109,7 +92,6 @@ class AuthViewModel(
         }
     }
 
-    /** Suspending helper exposed for tests. */
     suspend fun signUpInternal(onSuccess: () -> Unit) {
         val current = _state.value
         if (current.pending) return
@@ -134,12 +116,9 @@ class AuthViewModel(
     }
 
     /**
-     * Returns every field to its default once the session is saved. This
-     * ViewModel outlives the sign-in, so anything left here stays in memory
-     * for the signed-in session and prefills the form after a sign-out. The
-     * next person to use the form must not inherit the password, email, or
-     * display name, and must agree to the terms themselves. A failed attempt
-     * never reaches this, so the input stays for a retry.
+     * This ViewModel outlives the sign-in, so the form is cleared once the
+     * session is saved: the next person must not inherit the password. A failed
+     * attempt keeps the input for a retry.
      */
     private fun resetForm() {
         _state.value = AuthUiState()

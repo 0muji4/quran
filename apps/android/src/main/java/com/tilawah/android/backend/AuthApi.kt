@@ -12,14 +12,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
-/**
- * REST surface for `POST /auth/signup` and `POST /auth/login`. Exposed
- * as an interface so the AuthViewModel can be tested with a fake
- * implementation while production uses [OkHttpAuthApi] against the BFF.
- *
- * Every transport-level failure crosses this boundary as an [AppError]
- * (the same convention [QuranBackend] follows; see ADR 0006).
- */
 interface AuthApi {
     suspend fun signIn(email: String, password: String): AuthSessionPayload
 
@@ -31,34 +23,24 @@ interface AuthApi {
     ): AuthSessionPayload
 
     /**
-     * `POST /auth/refresh`. Trades [refreshToken] for a rotated pair.
-     *
-     * Throws [AppError.InvalidCredentials] on 401 — the refresh token
-     * was revoked, replayed, or expired. The caller is expected to
-     * drop the session and route the user back to sign-in.
+     * Throws [AppError.InvalidCredentials] on 401: the refresh token was
+     * revoked, replayed or expired.
      */
     suspend fun refresh(refreshToken: String): RefreshedTokens
 
     /**
-     * `POST /auth/google/nonce`. Returns a single-use nonce to hand to
-     * the Google SDK; the BFF consumes it when verifying the ID token.
+     * A single-use nonce for the Google SDK; the BFF consumes it when verifying
+     * the ID token.
      */
     suspend fun requestGoogleNonce(): String
 
     /**
-     * `POST /auth/google` with the native ID token. Returns the same
-     * session shape as password sign-in. Throws
-     * [AppError.GoogleLinkRequired] on 409 — the email already has an
-     * account and must be linked via password sign-in.
+     * Throws [AppError.GoogleLinkRequired] on 409: the email has an account
+     * that must be linked by password sign-in first.
      */
     suspend fun signInWithGoogle(idToken: String): AuthSessionPayload
 }
 
-/**
- * OkHttp + kotlinx-serialization implementation. Stays in this module
- * because the auth surface is two tiny endpoints; introducing Retrofit
- * for this would be a step backwards in dependency weight.
- */
 class OkHttpAuthApi(
     private val baseUrl: String = AppConfig.restBaseUrl,
     private val httpClient: OkHttpClient = OkHttpClient(),
@@ -237,7 +219,6 @@ class OkHttpAuthApi(
     }
 }
 
-/** Shared Json instance — matches the BFF's lenient JSON expectations. */
 internal val AuthJson: Json = Json {
     ignoreUnknownKeys = true
     encodeDefaults = false

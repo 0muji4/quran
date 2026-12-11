@@ -21,13 +21,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
-/**
- * The four totals above the History list: this week's attempts, the average
- * score, the best score with its surah, and the day streak. Each is a filled
- * Material 3 card; the average is the emphasised one, in the secondary
- * container colour. The totals always cover every attempt, whatever the
- * list's filter.
- */
+/** The totals cover every attempt, whatever the list's filter. */
 @Composable
 fun StatsGrid(
     attempts: List<Attempt>,
@@ -110,7 +104,6 @@ internal data class HistoryStats(
     val averageValue: Double?,
     /** Best score on a 0–100 scale (bare number, no percent sign). */
     val bestValue: Int?,
-    /** English surah name of the best-scoring attempt, for the Best tile subtitle. */
     val bestSurahName: String?,
     val streakDays: Int,
 )

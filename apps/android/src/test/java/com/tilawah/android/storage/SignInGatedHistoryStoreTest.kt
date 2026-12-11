@@ -94,9 +94,7 @@ class SignInGatedHistoryStoreTest {
         val base = InMemoryHistoryStore()
         base.setLastPracticed(lastPracticed())
         base.recordAttempt(attempt())
-        // Sign-out path: the gate has flipped to false but we MUST
-        // still be able to wipe the cache to prevent leaks to the next
-        // user.
+        // The gate is closed, but sign-out must still wipe the cache.
         val gated = SignInGatedHistoryStore(base, signedIn = MutableStateFlow(false))
 
         gated.clear()
@@ -128,11 +126,9 @@ class SignInGatedHistoryStoreTest {
         val signedIn = MutableStateFlow(false)
         val gated = SignInGatedHistoryStore(base, signedIn = signedIn)
 
-        // While signed out, the write is dropped.
         gated.setLastPracticed(lastPracticed())
         assertNull(base.lastPracticed().first())
 
-        // After signing in, the same call goes through.
         signedIn.value = true
         gated.setLastPracticed(lastPracticed())
         assertNotNull(base.lastPracticed().first())

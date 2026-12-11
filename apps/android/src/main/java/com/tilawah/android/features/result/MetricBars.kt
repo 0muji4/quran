@@ -16,10 +16,8 @@ import com.tilawah.android.designsystem.components.AppPanel
 import kotlin.math.roundToInt
 
 /**
- * Accuracy, character match and completeness, each as a percentage over a
- * linear progress indicator. Character match is `1 − CER`; without a CER it
- * falls back to the overall score. chirp_3 gives no per-word confidence, so
- * there is no fluency row.
+ * Character match is 1 − CER, or the overall score without a CER. chirp_3 gives
+ * no per-word confidence, so there is no fluency row.
  */
 @Composable
 fun MetricBars(

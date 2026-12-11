@@ -28,27 +28,13 @@ import java.io.File
 import java.io.IOException
 import kotlin.math.roundToInt
 
-/**
- * Production [QuranBackend] backed by Apollo Kotlin (GraphQL) plus a
- * thin OkHttp client for the S3-signed upload PUT and the REST
- * `/reference-audio` lookup. Mirrors iOS's `ApolloBackend`.
- *
- * Every native exception (Apollo / OkHttp / IO) is converted to an
- * [AppError] case at this boundary so ViewModels never reason about
- * transport types.
- */
+/** Every transport exception becomes an [AppError] here. */
 class ApolloQuranBackend(
     private val apollo: ApolloClient,
     private val httpClient: OkHttpClient = OkHttpClient(),
     private val referenceAudio: ReferenceAudioClient = ReferenceAudioClient(httpClient),
 ) : QuranBackend {
 
-    /**
-     * Production constructor: builds an [ApolloClient] wired to
-     * [BearerAuthInterceptor] so every GraphQL request carries the
-     * stored access token. Tests and integration shims can keep using
-     * the primary constructor with a fake [ApolloClient].
-     */
     constructor(
         authSession: AuthSession,
         tokenRefresher: TokenRefresher? = null,
@@ -124,13 +110,8 @@ class ApolloQuranBackend(
     }
 
     /**
-     * Extract the object key the BFF stored in `user_data_objects.audio_key`
-     * from the presigned URL. The URL path is `/<bucket>/<key…>`, so we
-     * drop the leading slash and the bucket segment and keep everything
-     * after it — including any prefix like `uploads/`. Previously this
-     * only kept the final path segment, which made `createScoringJob`
-     * 404 with "Session ID not found for upload key" on S3-style
-     * deployments where the key contains slashes.
+     * The object key: the URL path after the bucket segment, `uploads/` prefix
+     * included.
      */
     private fun derivedUploadKey(url: String): String =
         runCatching {
@@ -182,8 +163,6 @@ class ApolloQuranBackend(
             data.scoringJob?.toPayload()
                 ?: throw AppError.BackendUnavailable("fetchScoringJob")
         }
-
-    // -- helpers -------------------------------------------------------
 
     private inline fun <T> wrap(operation: String, block: () -> T): T = try {
         block()

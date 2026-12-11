@@ -12,12 +12,6 @@ import com.tilawah.android.designsystem.components.AppAyahNumber
 import com.tilawah.android.designsystem.components.AppAyahText
 import com.tilawah.android.designsystem.components.AppCard
 
-/**
- * The ayah to recite: its number in the ornament ring, the Arabic text, and
- * the transliteration and translation when the ayah has them. An ayah longer
- * than [LONG_AYAH_LENGTH] characters, such as 2:255, uses the smaller Quran
- * style.
- */
 @Composable
 fun AyahCard(
     ayah: AyahDetail,

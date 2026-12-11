@@ -2,16 +2,7 @@ package com.tilawah.android.app
 
 import kotlinx.serialization.Serializable
 
-/**
- * Type-safe navigation destinations consumed by Compose Navigation 2.8
- * via [androidx.navigation.NavHostController.navigate]. Mirrors iOS's
- * `Route` enum + per-tab `NavigationPath` (ADR 0005).
- *
- * Each tab owns its own `NavHost` so the back stacks stay independent
- * (a user can drill into Library, jump to History, and return to find
- * Library still drilled in). Cross-tab jumps from the Library Continue
- * card flip the selected tab and navigate within the Practice graph.
- */
+/** Each tab has its own NavHost, so its back stack survives switching tabs. */
 sealed interface Route {
 
     @Serializable

@@ -5,10 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Enforces the ADR 0026 dependency rule on Android: screens and components
- * read tokens through [AppTheme], so `designsystem.generated` is imported
- * only by the theme binding, and nothing names the old theme the redesign
- * removed (#596).
+ * Only the theme binding imports `designsystem.generated`, and nothing names
+ * the removed Brand theme.
  */
 class DesignSystemLayerTest {
 

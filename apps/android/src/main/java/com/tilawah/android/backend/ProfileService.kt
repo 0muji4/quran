@@ -9,67 +9,32 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
-/**
- * REST surface for the signed-in user's own profile
- * (`/auth/me`, `/auth/me/email`, `/auth/me/password`).
- *
- * Kept distinct from [AuthApi] (which fronts the unauthenticated
- * `/auth/login` and `/auth/signup`) so the two concerns don't share a
- * single fat interface: every method here requires a Bearer token via
- * [AuthedHttpClient], while [AuthApi] calls run unauthenticated against
- * the public surface. Both are REST rather than GraphQL per ADR 0010.
- *
- * Mirrors `apps/ios/Sources/QuranRecitationApp/Backend/ProfileService.swift`.
- * Errors cross this boundary as [AppError] (see ADR 0006).
- */
 interface ProfileService {
 
-    /**
-     * `GET /auth/me`. Returns the current snapshot so long-lived UI can
-     * refresh `createdAt` / `level` / `displayName` without forcing a
-     * sign-in round-trip.
-     */
     suspend fun fetchCurrentUser(): AuthUser
 
     /**
-     * `PATCH /auth/me`. `displayName = null` and `level = null` mean
-     * "don't touch that column" — distinct from `""` (cleared) which the
-     * BFF zod schema currently rejects with 400. At least one non-null
-     * field is required; an all-null call short-circuits to
-     * [fetchCurrentUser] so we don't spend a round trip on a no-op.
+     * Null leaves a field unchanged. All null skips the request and fetches the
+     * current user.
      */
     suspend fun updateProfile(displayName: String?, level: String?): AuthUser
 
     /**
-     * `POST /auth/me/email`. The BFF re-verifies [currentPassword]
-     * before rotating. Throws [AppError.InvalidCredentials] on a wrong
-     * current password, [AppError.EmailInUse] if another live row
-     * already holds the new address. No confirmation email is sent
-     * (Phase 2.C-lite).
+     * Throws [AppError.InvalidCredentials] on a wrong current password and
+     * [AppError.EmailInUse] when another account has the address.
      */
     suspend fun updateEmail(currentPassword: String, newEmail: String): AuthUser
 
-    /**
-     * `POST /auth/me/password`. Same `.invalidCredentials` mapping as
-     * [updateEmail] for the wrong-current-password path. The BFF does
-     * not revoke other devices' refresh tokens, so the local session
-     * stays signed in across the rotation.
-     */
+    /** Other devices stay signed in. */
     suspend fun updatePassword(currentPassword: String, newPassword: String)
 
     /**
-     * `DELETE /auth/me`. Soft-deletes per ADR 0024: the row enters the
-     * 30-day grace window and a subsequent sign-in within the window
-     * reactivates it. The caller is expected to clear local session
-     * state on success.
+     * Signing in within 30 days restores the account. The caller clears the
+     * local session.
      */
     suspend fun deleteAccount()
 }
 
-/**
- * OkHttp + kotlinx-serialization implementation backed by an
- * [AuthedHttpClient] so the Bearer token is attached uniformly.
- */
 class HttpProfileService(
     private val http: AuthedHttpClient,
     private val baseUrl: String = AppConfig.restBaseUrl,
@@ -169,11 +134,8 @@ class HttpProfileService(
             when (resp.code) {
                 in 200..299 -> parseSuccess(payload, operation)
                 400 -> throw AppError.ValidationFailed(parseErrorMessage(payload) ?: "invalid input")
-                // 401 means the access token is no longer good. Until
-                // TokenRefresher lands (PR6) the caller surfaces it as a
-                // re-sign-in prompt; profile re-verification failures
-                // (wrong current password) come back as 422 instead, so
-                // 401 here is never overloaded with a domain meaning.
+                // Profile re-checks answer 422, so a 401 always means the
+                // access token is no longer good.
                 401 -> throw AppError.InvalidCredentials
                 409 -> throw AppError.EmailInUse
                 422 -> throw AppError.InvalidCredentials
@@ -208,7 +170,6 @@ class HttpProfileService(
     }
 }
 
-/** Shared Json instance — matches the BFF's lenient JSON expectations. */
 internal val ProfileJson: Json = Json {
     ignoreUnknownKeys = true
     encodeDefaults = false

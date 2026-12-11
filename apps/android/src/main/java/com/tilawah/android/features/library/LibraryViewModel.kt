@@ -17,13 +17,6 @@ import com.tilawah.android.telemetry.Telemetry
 import com.tilawah.android.telemetry.TelemetryAttribute
 import com.tilawah.android.telemetry.TelemetryEvent
 
-/**
- * Library tab state container. Loads surahs via [QuranBackend.surahs]
- * inside a `Telemetry.measure("library.fetch")` region so the dashboard
- * sees `library.fetch.succeeded` / `.failed` events with `duration_ms`.
- *
- * Mirrors `apps/ios/.../Features/Library/LibraryViewModel.swift`.
- */
 class LibraryViewModel(
     private val backend: QuranBackend,
     private val telemetry: Telemetry,
@@ -44,10 +37,7 @@ class LibraryViewModel(
         ?.stateIn(viewModelScope, SharingStarted.Eagerly, null)
         ?: MutableStateFlow<LastPracticed?>(null).asStateFlow()
 
-    /**
-     * Best score per surah on a 0–100 scale, keyed by `surahId`. Drives
-     * the "best NN" suffix in [SurahRow]'s metadata.
-     */
+    /** Out of 100, keyed by surahId. */
     val bestScores: StateFlow<Map<String, Int>> = historyStore
         ?.bestScoresBySurah()
         ?.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
@@ -57,7 +47,6 @@ class LibraryViewModel(
         viewModelScope.launch { loadInternal() }
     }
 
-    /** Suspending helper exposed for unit tests. */
     suspend fun loadInternal() {
         _state.value = LibraryUiState.Loading
         try {
@@ -96,12 +85,7 @@ class LibraryViewModel(
         )
     }
 
-    /**
-     * Surahs visible to the View after applying the current chip
-     * filter and search query. Returns an empty list unless the load
-     * state is [LibraryUiState.Loaded]. Search matches both English
-     * and Arabic names case-insensitively.
-     */
+    /** Search matches English and Arabic names, ignoring case. */
     fun filteredSurahs(): List<SurahSummary> {
         val current = _state.value
         if (current !is LibraryUiState.Loaded) return emptyList()

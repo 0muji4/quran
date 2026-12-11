@@ -32,8 +32,6 @@ class ReminderAlarmsTest {
 
     private fun local(text: String): Instant = LocalDateTime.parse(text).atZone(tokyo).toInstant()
 
-    // apply
-
     @Test
     fun `switching the reminder on stores it and sets the alarm for the next time`() = runTest {
         alarms.apply(on)
@@ -50,8 +48,6 @@ class ReminderAlarmsTest {
 
         assertNull(scheduler.scheduledAt)
     }
-
-    // alarmFired
 
     @Test
     fun `the alarm notifies when the user has not practised today and sets tomorrow's`() = runTest {
@@ -117,8 +113,6 @@ class ReminderAlarmsTest {
         assertEquals(0, notifier.shownCount)
         assertNull(scheduler.scheduledAt)
     }
-
-    // reschedule and clear
 
     @Test
     fun `reschedule sets the alarm at the set time in the new time zone`() = runTest {

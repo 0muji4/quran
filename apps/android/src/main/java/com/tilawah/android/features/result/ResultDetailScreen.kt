@@ -38,11 +38,6 @@ import com.tilawah.android.designsystem.components.AppPanel
 import com.tilawah.android.designsystem.components.AppPanelTone
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/**
- * The Result screen, on [AppTheme] (ADR 0026) and Material 3 components
- * (ADR 0030). The agreed mockup is the Result page of the canvas linked from
- * #596.
- */
 @Composable
 fun ResultDetailScreen(
     viewModel: ResultDetailViewModel,
@@ -85,12 +80,6 @@ fun ResultDetailScreen(
     }
 }
 
-/**
- * The Result screen drawn from its state, so any state renders without a
- * ViewModel. The top app bar and, once the result is in, the Try again and
- * Continue buttons stay in place; the score and its details scroll between
- * them.
- */
 @Composable
 internal fun ResultContent(
     state: ResultDetailViewModel.UiState,
@@ -166,7 +155,6 @@ internal fun ResultContent(
     }
 }
 
-/** A Material 3 top app bar: "Result", the ayah under it, back and the overflow button. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ResultTopBar(ayahNumber: Int, onNavigateBack: () -> Unit) {

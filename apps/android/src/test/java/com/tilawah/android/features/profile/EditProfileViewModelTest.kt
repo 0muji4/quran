@@ -117,8 +117,6 @@ class EditProfileViewModelTest {
 
     @Test
     fun `canSubmit is false when clearing a non-empty displayName`() = runTest {
-        // BFF zod rejects an empty string; the form must keep Save
-        // disabled rather than land in a 400.
         val user = makeUser(displayName = "Noor")
         val viewModel = EditProfileViewModel(
             initialUser = user,
@@ -188,8 +186,6 @@ class EditProfileViewModelTest {
         viewModel.submit(onSuccess = {})
         advanceUntilIdle()
 
-        // displayName is unchanged → null on the wire; level is the
-        // only delta.
         assertTrue(service.callLog.contains("updateProfile(null, advanced)"))
     }
 
@@ -282,7 +278,6 @@ class EditProfileViewModelTest {
             profileService = service,
             authSession = newSession(user),
         )
-        // No edits → canSubmit is false → submit() does nothing.
 
         var dismissed = false
         viewModel.submit(onSuccess = { dismissed = true })
@@ -300,7 +295,6 @@ class EditProfileViewModelTest {
     @Test
     fun `updateUser leaves a missing session untouched`() = runTest {
         val session = InMemoryAuthSession()
-        // No save() — flow starts empty.
 
         session.updateUser(makeUser())
 

@@ -17,11 +17,7 @@ import com.tilawah.android.designsystem.AppTheme
 import com.tilawah.android.designsystem.components.AppPanel
 import com.tilawah.android.designsystem.components.AppTonalIconButton
 
-/**
- * The teacher recitation and the user's own recording, each with a play
- * button and its length. Each row has its own [PlaybackEntry], so the
- * ViewModel runs two players without exposing which one is active.
- */
+/** Each row has its own [PlaybackEntry], so the ViewModel runs two players. */
 @Composable
 fun ListenBackSection(
     teacher: PlaybackEntry?,
@@ -66,7 +62,6 @@ private fun formatDuration(ms: Long): String {
     return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
 }
 
-/** One listen-back row's player state and controls. */
 data class PlaybackEntry(
     val state: PlayerState,
     val onPlay: () -> Unit,

@@ -16,18 +16,6 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
-/**
- * REST client for the BFF `/me` history surface (last-practiced, best-
- * scores, attempts). Every endpoint here
- * is gated by `requireAuth` on the BFF, so the underlying
- * [AuthedHttpClient] attaches the Bearer header and (with
- * [TokenRefresher] wired) handles the rotate-and-retry path on 401.
- *
- * Mirrors `apps/ios/Sources/QuranRecitationApp/Backend/MeClient.swift`
- * for the history-shaped endpoints.
- *
- * Errors cross this boundary as [AppError] (see ADR 0006).
- */
 interface HistoryRemoteClient {
     suspend fun lastPracticed(): LastPracticed?
     suspend fun putLastPracticed(entry: LastPracticed): LastPracticed
@@ -189,10 +177,7 @@ class HttpHistoryRemoteClient(
         jobId = jobId,
         status = status,
         durationMs = durationMs,
-        // ISO 8601 matches `Attempt.createdAt`'s `InstantIsoSerializer`
-        // round-trip — kept inline rather than re-serialising the
-        // domain `Attempt` to avoid the `id` round-trip (the BFF assigns
-        // a new id on POST).
+        // The BFF assigns a new id, so the domain Attempt is not re-serialised.
         createdAt = createdAt.toString(),
     )
 
@@ -201,11 +186,10 @@ class HttpHistoryRemoteClient(
     }
 }
 
-/** 2xx response shape for `GET /me/attempts`. */
 @Serializable
 internal data class AttemptsResponseBody(val attempts: List<Attempt>)
 
-/** Wire shape for `POST /me/attempts`. `id` is omitted because the BFF issues a fresh one. */
+/** No `id`: the BFF issues one. */
 @Serializable
 internal data class AttemptPostBody(
     val surahId: String,

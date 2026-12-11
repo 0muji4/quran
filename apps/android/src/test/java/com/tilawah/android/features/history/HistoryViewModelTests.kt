@@ -59,7 +59,6 @@ class HistoryViewModelTests {
         val viewModel = HistoryViewModel(store)
         dispatcher.scheduler.advanceUntilIdle()
         val options = viewModel.filterOptions.first()
-        // All + 3 surahs (most recent first)
         assertEquals(4, options.size)
         assertTrue(options.first() == HistoryFilter.All)
         assertEquals("3", (options[1] as HistoryFilter.Surah).id)

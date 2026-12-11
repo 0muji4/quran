@@ -2,14 +2,7 @@ package com.tilawah.android.backend
 
 import kotlinx.serialization.Serializable
 
-/**
- * Wire types for the BFF `/auth/me*` REST surface. Shape matches
- * `apps/bff/src/auth/routes.ts` and mirrors the iOS counterparts in
- * `apps/ios/Sources/QuranRecitationApp/Backend/ProfileService.swift`.
- *
- * Internal to the backend package — ViewModels only see [AuthUser]
- * through [ProfileService].
- */
+/** Must match apps/bff/src/auth/routes.ts. */
 @Serializable
 internal data class MeResponseBody(
     val user: AuthUserDto,

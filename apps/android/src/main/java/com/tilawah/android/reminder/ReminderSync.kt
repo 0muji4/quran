@@ -6,7 +6,6 @@ import com.tilawah.android.backend.PreferencesClient
 import com.tilawah.android.telemetry.Telemetry
 import kotlinx.coroutines.CancellationException
 
-/** Brings the account's reminder setting onto the device and its alarm. */
 class ReminderSync(
     private val client: PreferencesClient,
     private val alarms: ReminderAlarms,

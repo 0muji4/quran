@@ -17,12 +17,7 @@ import com.tilawah.android.R
 import com.tilawah.android.app.AppConfig
 import com.tilawah.android.designsystem.AppTheme
 
-/**
- * Sign in, on [AppTheme] and Material 3 components (ADR 0030): a top app bar
- * with back, the email form, then Google and Apple, and the way across to
- * create an account. Back and system back leave the screen, except while
- * signing in.
- */
+/** Back and system back leave the screen, except while signing in. */
 @Composable
 fun SignInScreen(
     viewModel: AuthViewModel,
@@ -62,10 +57,7 @@ fun SignInScreen(
     }
 }
 
-/**
- * The sign-in screen drawn from its state, so any state renders without a
- * ViewModel. [onGoogle] is null when the app is not configured for Google.
- */
+/** [onGoogle] is null when the app is not configured for Google. */
 @Composable
 internal fun SignInContent(
     state: AuthUiState,
@@ -100,7 +92,7 @@ internal fun SignInContent(
                 enabled = idle,
                 password = true,
             )
-            // Password reset is not built yet (ADR 0010): shown, but disabled.
+            // Password reset is not built yet: shown, but disabled.
             TextButton(onClick = {}, enabled = false, modifier = Modifier.align(Alignment.End)) {
                 Text(text = stringResource(R.string.auth_forgot_password))
             }

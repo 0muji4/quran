@@ -38,13 +38,6 @@ import com.tilawah.android.designsystem.components.AppVerdictEmphasis
 import com.tilawah.android.features.result.appVerdict
 import com.tilawah.android.features.result.verdictBandForScore
 
-/**
- * The Practice screen, on [AppTheme] (ADR 0026) and Material 3 components
- * (ADR 0030). The agreed mockup is the Practice canvas linked from #596.
- *
- * The screen draws itself in [AppTheme]; the navigation bar around it still
- * belongs to the app root.
- */
 @Composable
 fun PracticeScreen(
     viewModel: PracticeViewModel,
@@ -93,10 +86,8 @@ fun PracticeScreen(
 }
 
 /**
- * The Practice screen drawn from its state, so any state renders without a
- * ViewModel. The top app bar and the state panel stay in place; the ayah,
- * the teacher recitation and the ayah navigation scroll between them, so the
- * record button stays on screen for a long ayah.
+ * The ayah area scrolls between the fixed bar and state panel, so the record
+ * button stays on screen for a long ayah.
  */
 @Composable
 internal fun PracticeContent(
@@ -190,10 +181,6 @@ internal fun PracticeContent(
     }
 }
 
-/**
- * A Material 3 top app bar: the surah name, the ayah position under it, a
- * back button and the overflow menu.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PracticeTopBar(
@@ -240,7 +227,6 @@ private fun PracticeTopBar(
     )
 }
 
-/** Previous and next ayah, each disabled at the surah's ends. */
 @Composable
 private fun AyahNavRow(
     currentAyah: Int,
@@ -268,10 +254,7 @@ private fun AyahNavRow(
     }
 }
 
-/**
- * The score out of 100 with the overall verdict, and the two next steps. The
- * verdict comes from the same score bands as the Result screen.
- */
+/** The verdict uses the Result screen's score bands. */
 @Composable
 private fun DonePanel(
     score: Int?,

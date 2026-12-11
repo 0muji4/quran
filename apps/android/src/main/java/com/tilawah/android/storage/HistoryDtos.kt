@@ -10,13 +10,8 @@ import kotlinx.serialization.encoding.Encoder
 import java.time.Instant
 
 /**
- * History persistence DTOs. Field names and JSON encoding match
- * `apps/web/app/lib/storage.ts` and the iOS `HistoryStore.swift`
- * shape so a future server-side history store can serve all three
- * clients without per-platform mapping. See ADR 0007.
- *
- * Dates serialise as ISO 8601 strings to match the web `JSON.stringify(new Date())`
- * convention and Swift's `JSONEncoder.dateEncodingStrategy = .iso8601`.
+ * Field names and JSON match apps/web/app/lib/storage.ts and iOS
+ * HistoryStore.swift. Dates are ISO 8601 strings.
  */
 @Serializable
 data class LastPracticed(
@@ -56,7 +51,7 @@ data class Attempt(
     val durationMs: Long? = null,
 )
 
-/** JSON envelope for the recent-attempts log. Matches `{ attempts: [] }` on web. */
+/** Matches `{ attempts: [] }` on the web. */
 @Serializable
 internal data class AttemptLog(val attempts: List<Attempt>)
 
@@ -70,7 +65,6 @@ object HistoryStoreConstants {
     }
 }
 
-/** ISO 8601 (no fractional override) round-trip via java.time.Instant. */
 object InstantIsoSerializer : KSerializer<Instant> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("Instant", PrimitiveKind.STRING)

@@ -32,9 +32,8 @@ fun arabicIndicDigits(number: Int): String =
     number.toString().map { if (it in '0'..'9') ARABIC_INDIC_ZERO + (it - '0') else it }.joinToString("")
 
 /**
- * An ayah number in Arabic-Indic digits inside an ornament ring, 40dp tall
- * and wider for three digits. [contentDescription], such as "Ayah 255",
- * replaces the digits for screen readers.
+ * [contentDescription], such as "Ayah 255", replaces the digits for screen
+ * readers.
  */
 @Composable
 fun AppAyahNumber(
@@ -59,11 +58,7 @@ fun AppAyahNumber(
     }
 }
 
-/**
- * The Arabic text of an ayah, centred and right to left whatever the UI
- * direction. Set [long] for an ayah too long for the regular size, such as
- * 2:255.
- */
+/** Right to left whatever the UI direction. */
 @Composable
 fun AppAyahText(
     text: String,
@@ -85,11 +80,7 @@ fun AppAyahText(
     }
 }
 
-/**
- * The transliteration, in italics, and the translation of an ayah, centred.
- * Either may be missing, as not every ayah has both; it draws nothing when
- * both are.
- */
+/** Draws nothing when both are missing. */
 @Composable
 fun AppAyahGloss(
     transliteration: String?,
@@ -126,7 +117,6 @@ private val AYAH_NUMBER_SIZE = 40.dp
 private val AYAH_NUMBER_RING_WIDTH = 1.5.dp
 private val AYAH_LINE_HEIGHT = 1.9.em
 
-/** A short ayah with its gloss and a long ayah, for previews and snapshot tests. */
 @Composable
 internal fun AppAyahSpecimen() {
     AppCard(modifier = Modifier.fillMaxWidth()) {

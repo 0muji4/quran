@@ -47,8 +47,6 @@ class AccountDataSyncTest {
         now = { clock },
     )
 
-    // Session changes
-
     @Test
     fun `sign-in refreshes the history, the suggestion and the reminder setting`() = runTest {
         sync.sessionChanged(signedIn = true)
@@ -74,8 +72,6 @@ class AccountDataSyncTest {
         assertEquals(0, history.refreshCount)
         assertEquals(0, client.callCount)
     }
-
-    // History changes
 
     @Test
     fun `a new practice refetches the suggestion`() = runTest {
@@ -107,8 +103,6 @@ class AccountDataSyncTest {
 
         assertEquals(0, client.callCount)
     }
-
-    // Return to the foreground
 
     @Test
     fun `foreground before the first refresh does nothing`() = runTest {
@@ -172,7 +166,6 @@ class AccountDataSyncTest {
     )
 }
 
-/** [HistoryStore] that counts the calls [AccountDataSync] makes and keeps its data in memory. */
 private class CountingHistoryStore(
     private val base: InMemoryHistoryStore = InMemoryHistoryStore(),
 ) : HistoryStore by base {

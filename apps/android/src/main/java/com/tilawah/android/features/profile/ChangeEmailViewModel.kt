@@ -11,15 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Backs the Change Email sheet. Drives `POST /auth/me/email`
- * (Phase 2.C-lite — no confirmation email is sent; the BFF trusts
- * the re-verified current password as proof of intent).
- *
- * On success the refreshed [com.tilawah.android.backend.AuthUser] lands
- * back in [AuthSession] so the Profile header repaints without forcing
- * a re-sign-in. Mirrors `apps/ios/.../Profile/ChangeEmailViewModel.swift`.
- */
 class ChangeEmailViewModel(
     private val currentEmail: String,
     private val profileService: ProfileService,
@@ -60,11 +51,7 @@ class ChangeEmailViewModel(
         }
     }
 
-    /**
-     * Same preflight as iOS — keeps the user from spending a round trip
-     * on obvious typos. The BFF zod schema is the authoritative
-     * validator.
-     */
+    /** Catches typos before a round trip; the BFF validates for real. */
     fun preflightError(): String? {
         val snapshot = _state.value
         if (snapshot.currentPassword.isEmpty()) return "Enter your current password."
@@ -107,10 +94,8 @@ class ChangeEmailViewModel(
     }
 
     private fun messageFor(error: AppError): String = when (error) {
-        // ProfileService maps the BFF's 422 ("current password is
-        // incorrect") to InvalidCredentials so this branch covers the
-        // re-verification failure without conflating it with an
-        // expired-token sign-out.
+        // ProfileService maps the BFF's 422 to InvalidCredentials, so this is a
+        // wrong current password, not an expired session.
         AppError.InvalidCredentials -> "Current password is incorrect."
         AppError.EmailInUse -> "An account with this email already exists."
         is AppError.ValidationFailed -> "Please check the form and try again."
@@ -122,12 +107,6 @@ class ChangeEmailViewModel(
     private companion object {
         const val FALLBACK_MESSAGE = "Couldn't update email. Try again."
 
-        /**
-         * Minimal local-part@domain.tld check matching the iOS regex.
-         * The BFF zod schema does the authoritative validation; this
-         * only blocks obvious typos so the user gets feedback before
-         * spending a network round-trip.
-         */
         private val emailRegex = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
         fun isPlausibleEmail(value: String): Boolean = emailRegex.matches(value)

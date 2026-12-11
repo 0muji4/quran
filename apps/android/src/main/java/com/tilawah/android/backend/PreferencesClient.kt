@@ -11,19 +11,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
 /**
- * REST client for the signed-in user's practice preferences
- * (`GET` / `PATCH /me/preferences`).
- *
- * GET returns the whole row; the BFF substitutes column defaults when the
- * user has no row yet, so a caller always has values to render. PATCH is a
- * partial update — only the fields a single edit touches are sent (the
- * rest are dropped by [PreferencesJson]), and the merged row is echoed
- * back so a server-side normalisation becomes the source of truth.
- *
- * Kept as its own focused client rather than folded into [ProfileService]:
- * [ProfileService] fronts the unauthenticated-origin `/auth/me*` surface,
- * while this fronts the always-authenticated `/me` surface. Errors cross
- * this boundary as [AppError] (ADR 0006).
+ * PATCH sends only the edited fields, and the BFF echoes the merged row, which
+ * then wins.
  */
 interface PreferencesClient {
     suspend fun preferences(): PracticePreferences
@@ -89,10 +78,6 @@ class HttpPreferencesClient(
     }
 }
 
-/**
- * Practice preferences from `/me/preferences`. Field names match the
- * server JSON so this round-trips without an adapter.
- */
 @Serializable
 data class PracticePreferences(
     val referenceReciterId: String,
@@ -114,9 +99,8 @@ data class PracticePreferences(
 }
 
 /**
- * Partial update for `PATCH /me/preferences`. Null fields are dropped on
- * the wire by [PreferencesJson] so an unsent field never clobbers its
- * stored column (the BFF upserts only the columns that arrive).
+ * Null fields are dropped on the wire, so an unsent field never overwrites its
+ * column.
  */
 @Serializable
 data class PracticePreferencesPatch(
@@ -126,7 +110,6 @@ data class PracticePreferencesPatch(
     val dailyReminderTime: String? = null,
 )
 
-/** 2xx response shape for `GET` / `PATCH /me/preferences` — the row in an envelope. */
 @Serializable
 internal data class PreferencesResponseDto(val preferences: PracticePreferences)
 

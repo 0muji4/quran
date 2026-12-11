@@ -1,17 +1,6 @@
 package com.tilawah.android.backend
 
-/**
- * Facade DTOs that the View / ViewModel layer consumes. Apollo Kotlin
- * generates its own data classes under the
- * `com.tilawah.android.graphql` package; [ApolloQuranBackend]
- * converts those generated types to these stable shapes so the schema
- * can evolve (and the transport can swap to a different GraphQL
- * client) without churning every call site.
- *
- * Field names match `apps/web/app/lib/storage.ts` and
- * `apps/ios/.../Backend/` to keep cross-platform analytics + history
- * comparisons clean.
- */
+/** Field names match apps/web/app/lib/storage.ts and the iOS backend types. */
 
 data class SurahSummary(
     val id: String,
@@ -38,12 +27,6 @@ data class ReferenceAudio(
 data class SignedUploadPayload(
     val url: String,
     val expiresAt: String,
-    /**
-     * Derived from the URL's last path component (e.g. an S3 key).
-     * Mirrors `apps/ios/.../GraphQL/Payloads.swift` behaviour where
-     * `uploadKey = URL(string: data.url)?.lastPathComponent`. Empty
-     * if the URL cannot be parsed.
-     */
     val uploadKey: String,
 )
 

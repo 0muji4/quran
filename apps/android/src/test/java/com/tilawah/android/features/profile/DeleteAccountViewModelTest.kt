@@ -123,7 +123,6 @@ class DeleteAccountViewModelTest {
         assertTrue(
             (status as DeleteAccountStatus.Error).message.contains("session", ignoreCase = true),
         )
-        // Session was NOT cleared — failure doesn't get to phantom-sign-out.
         assertNotNull(session.sessionFlow().first())
     }
 

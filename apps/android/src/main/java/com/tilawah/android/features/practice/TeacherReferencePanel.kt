@@ -34,12 +34,6 @@ import com.tilawah.android.designsystem.components.AppPanel
 import com.tilawah.android.designsystem.components.AppTonalIconButton
 import java.text.DecimalFormat
 
-/**
- * The teacher recitation: a play/pause button, the reciter and length, and
- * the playback speed as a chip that opens a menu. When the recitation is
- * unavailable, the panel says so and offers a retry; the user can still
- * record on their own.
- */
 @Composable
 fun TeacherReferencePanel(
     state: TeacherReferenceState,
@@ -113,7 +107,6 @@ private fun Controls(
     }
 }
 
-/** The playback speed, as an assist chip that opens a menu of [PLAYBACK_RATES]. */
 @Composable
 private fun RateChip(rate: Float, onSetRate: (Float) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -165,7 +158,6 @@ private fun Unavailable(onRetry: () -> Unit) {
     }
 }
 
-/** A rate as the menu and chip show it: "0.75×", "1×", "1.25×". */
 private fun rateLabel(rate: Float): String = DecimalFormat("0.##").format(rate) + "×"
 
 private fun formatTime(ms: Long): String {
@@ -173,8 +165,6 @@ private fun formatTime(ms: Long): String {
     return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
 }
 
-/** The speeds the teacher recitation offers. */
 internal val PLAYBACK_RATES = listOf(0.75f, 1f, 1.25f)
 
-/** The reciter of the teacher recitation; see the note in [Controls]. */
 private const val RECITER_NAME = "Husary Mu'allim"

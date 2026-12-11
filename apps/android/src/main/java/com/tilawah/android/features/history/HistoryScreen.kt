@@ -35,11 +35,6 @@ import com.tilawah.android.designsystem.AppTheme
 import com.tilawah.android.storage.Attempt
 import java.time.Instant
 
-/**
- * The History tab, on [AppTheme] (ADR 0026) and Material 3 components
- * (ADR 0030). The agreed mockup is the History page of the canvas linked
- * from #596.
- */
 @Composable
 fun HistoryScreen(
     viewModel: HistoryViewModel,
@@ -63,14 +58,9 @@ fun HistoryScreen(
 }
 
 /**
- * History drawn from its state, so any state renders without a ViewModel.
- * The top app bar stays in place; the totals, the surah filter and the
- * attempts scroll below it. With no attempts at all, an empty state takes
- * the place of the totals and the filter.
- *
  * @param attempts every attempt, newest first; the totals cover all of them.
- * @param visibleAttempts the attempts that pass [filter].
- * @param now the time the totals and the "Today" / "Yesterday" labels count from.
+ * @param now the time the totals and the "Today" and "Yesterday" labels count
+ *   from.
  */
 @Composable
 internal fun HistoryContent(
@@ -118,7 +108,6 @@ private fun HistoryTopBar() {
     TopAppBar(title = { Text(text = stringResource(R.string.history_title)) })
 }
 
-/** One filter chip per option, in a row that scrolls sideways when it does not fit. */
 @Composable
 private fun FilterChips(
     selection: HistoryFilter,
@@ -163,7 +152,6 @@ private fun FilterChips(
     }
 }
 
-/** No attempts yet, so there is nothing to total or filter. */
 @Composable
 private fun NoAttempts() {
     Column(

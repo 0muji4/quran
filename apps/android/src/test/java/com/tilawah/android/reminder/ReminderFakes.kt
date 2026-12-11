@@ -3,7 +3,6 @@ package com.tilawah.android.reminder
 import java.time.Instant
 
 class FakeAlarmScheduler : ReminderAlarmScheduler {
-    /** The alarm currently set, or null when none is. */
     var scheduledAt: Instant? = null
         private set
 
@@ -28,7 +27,6 @@ class FakeReminderNotifier : ReminderNotifier {
 
 class FakeReminderPermission(
     var authorization: ReminderAuthorization = ReminderAuthorization.NotAsked,
-    /** What the user answers in the system prompt. */
     var answer: ReminderAuthorization = ReminderAuthorization.Denied,
 ) : ReminderPermission {
     var askedCount = 0

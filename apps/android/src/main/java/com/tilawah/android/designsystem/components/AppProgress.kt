@@ -26,22 +26,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tilawah.android.designsystem.AppTheme
 
-/** Where an [AppStep] is in a sequence. */
 enum class AppStepStatus { Done, Active, Todo }
 
-/** One step of an [AppStepList]. */
 data class AppStep(
     val label: String,
     val status: AppStepStatus,
 )
 
-/**
- * Steps that run in order, such as transcribing, comparing and scoring: a
- * check on the pass colour for each step done, a Material 3 circular progress
- * indicator for the active step, and an empty ring for the steps to come.
- * Progress bars are Material 3's `LinearProgressIndicator`, used as it is
- * (ADR 0030).
- */
 @Composable
 fun AppStepList(
     steps: List<AppStep>,
@@ -105,10 +96,6 @@ private val STEP_DONE_SIZE = 22.dp
 private val STEP_RING_SIZE = 20.dp
 private val STEP_CHECK_SIZE = 14.dp
 
-/**
- * The step list in a panel, with Material 3 linear progress indicators for the
- * ayah position and the analysing progress, for previews and snapshot tests.
- */
 @Composable
 internal fun AppProgressSpecimen() {
     val spacing = AppTheme.spacing

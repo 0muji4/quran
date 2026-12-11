@@ -24,22 +24,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import com.tilawah.android.designsystem.AppTheme
 
-/** The Material 3 button an [AppButton] draws (ADR 0030). */
 enum class AppButtonVariant {
-    /** A filled button: the main action of a panel, such as "See details". */
     Filled,
 
-    /** An outlined button: a second action beside a [Filled] one, such as "Record again". */
     Outlined,
 
-    /** A text button: a low-emphasis action, such as "Show translation". */
     Text,
 }
 
-/**
- * A Material 3 text button at its default shape, size and colours. Pass
- * `Modifier.weight(1f)` to share a row with another button.
- */
 @Composable
 fun AppButton(
     text: String,
@@ -58,9 +50,8 @@ fun AppButton(
 }
 
 /**
- * The button that starts and stops a recording: a Material 3 large FAB. While
- * [recording], it shows a stop icon on the error container, the container
- * role that pairs with the recording colour.
+ * While [recording], the error container, the role that pairs with the
+ * recording colour.
  */
 @Composable
 fun AppRecordButton(
@@ -85,7 +76,6 @@ fun AppRecordButton(
     }
 }
 
-/** A Material 3 filled tonal icon button, such as the teacher recitation's play button. */
 @Composable
 fun AppTonalIconButton(
     icon: ImageVector,
@@ -99,7 +89,6 @@ fun AppTonalIconButton(
     }
 }
 
-/** Every button variant and state, for previews and snapshot tests. */
 @Composable
 internal fun AppButtonsSpecimen() {
     val spacing = AppTheme.spacing

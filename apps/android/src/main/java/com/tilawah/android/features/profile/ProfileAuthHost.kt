@@ -23,14 +23,8 @@ import com.tilawah.android.storage.AuthSession
 import com.tilawah.android.storage.toAuthUser
 
 /**
- * Stateful host that switches between [ProfileScreen] (signed-out
- * shell or signed-in summary) and the [SignInScreen] / [SignUpScreen]
- * the user taps into. Lives inside the Profile tab so the rest of the
- * navigation graph (Library / Practice / History) is untouched.
- *
- * Reuses a single [AuthViewModel] across SignIn ↔ SignUp toggles —
- * email / password already typed survive the switch, matching the web
- * `AuthForm` behaviour.
+ * One [AuthViewModel] serves sign-in and sign-up, so typed input survives a
+ * switch between them.
  */
 @Composable
 fun ProfileAuthHost(
@@ -59,8 +53,6 @@ fun ProfileAuthHost(
 
     when {
         session != null -> {
-            // Returning to a signed-in state automatically dismisses
-            // any open auth screen.
             pendingMode = null
             // Keyed by user id so a different identity loads its own
             // preferences rather than inheriting the previous session's.

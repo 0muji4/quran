@@ -62,7 +62,6 @@ class TokenRefresherTest {
         val stored = session.sessionFlow().first()!!
         assertEquals("new-access", stored.accessToken)
         assertEquals("new-refresh", stored.refreshToken)
-        // The refresh token used in the request was the old one.
         assertEquals(listOf("old-refresh"), api.refreshCalls)
     }
 
@@ -126,11 +125,6 @@ class TokenRefresherTest {
         assertTrue(session.sessionFlow().first() != null)
     }
 
-    /**
-     * `StubAuthApi` exists here rather than `MockBackend` so the
-     * coalescing test can record per-call timing without a closure
-     * mutated from the production path.
-     */
     private class StubAuthApi(
         private val refreshResult: suspend () -> RefreshedTokens,
     ) : AuthApi {

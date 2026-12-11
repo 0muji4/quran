@@ -8,12 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tilawah.android.designsystem.AppTheme
 
-/**
- * Update password, as a Material 3 modal bottom sheet on [AppTheme] (ADR 0030).
- * Cancel dismisses without persisting; the confirm button persists, then
- * dismisses on success and stays open with the error on failure. The sheet
- * will not close while saving.
- */
+/** Will not close while saving. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatePasswordSheet(
@@ -42,7 +37,6 @@ fun UpdatePasswordSheet(
     }
 }
 
-/** The sheet's content drawn from its state, so any state renders without a ViewModel. */
 @Composable
 internal fun UpdatePasswordSheetContent(
     state: UpdatePasswordUiState,

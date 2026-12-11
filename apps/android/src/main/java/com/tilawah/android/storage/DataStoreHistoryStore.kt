@@ -15,17 +15,8 @@ import java.io.IOException
 import java.time.Instant
 
 /**
- * Production [HistoryStore] backed by Jetpack DataStore Preferences.
- *
- * Each top-level entry serialises to a single JSON string under the
- * stable web key (`tilawah:last-practiced`, `tilawah:best-scores`,
- * `tilawah:recent-attempts`) so the JSON shape stays byte-compatible
- * with `apps/web/app/lib/storage.ts` and the iOS
- * `UserDefaultsHistoryStore`. See ADR 0007.
- *
- * IO failures throw [AppError.StorageUnavailable] from suspend writes;
- * read flows recover from [IOException] by emitting an empty value so
- * the UI does not jam on a transient disk error.
+ * The keys and JSON match apps/web/app/lib/storage.ts and the iOS
+ * UserDefaultsHistoryStore. Reads recover from IOException with an empty value.
  */
 class DataStoreHistoryStore(
     private val dataStore: DataStore<Preferences>,
@@ -128,7 +119,7 @@ class DataStoreHistoryStore(
         androidx.datastore.preferences.core.emptyPreferences()
 }
 
-/** Shared Json instance configured to match the web JSON.stringify shape. */
+/** Matches the web's JSON.stringify shape. */
 val HistoryJson: Json = Json {
     ignoreUnknownKeys = true
     encodeDefaults = false

@@ -14,7 +14,6 @@ import java.time.Instant
 
 class HistoryStoreTest {
 
-    /** Asserts every Attempt field name + JSON value matches the web fixture. */
     @Test
     fun `Attempt JSON shape matches web fixture byte-for-byte`() {
         val fixtureRaw = readFixture()

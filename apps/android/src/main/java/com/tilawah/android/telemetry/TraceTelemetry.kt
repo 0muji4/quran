@@ -5,15 +5,6 @@ import androidx.tracing.Trace
 import com.tilawah.android.app.AppConfig
 import com.tilawah.android.app.AppError
 
-/**
- * Production [Telemetry] implementation. Writes structured events to
- * Logcat under the [AppConfig.TELEMETRY_SUBSYSTEM] tag and brackets
- * [measure] regions in `androidx.tracing.Trace` so they appear in
- * Perfetto and the Studio Profiler timeline.
- *
- * Future vendor swap (Firebase, Amplitude, OpenTelemetry) is a single
- * implementation change at the [Telemetry] seam.
- */
 class TraceTelemetry(
     private val tag: String = AppConfig.TELEMETRY_SUBSYSTEM,
     private val clock: () -> Long = System::currentTimeMillis,

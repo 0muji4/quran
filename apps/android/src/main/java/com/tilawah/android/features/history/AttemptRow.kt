@@ -26,12 +26,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * One attempt in the History list, as a Material 3 list item: the surah's
- * number, the surah and ayah, when it was recorded, and the score.
- *
- * The score is a verdict chip in the Result screen's bands and colours
- * (`verdictBandForScore`), so a score reads the same on both screens. An
- * attempt still being scored shows a dash; one whose scoring failed says so.
+ * The score chip uses the Result screen's bands, so a score reads the same on
+ * both screens.
  */
 @Composable
 fun AttemptRow(
@@ -86,10 +82,6 @@ private fun AttemptScore(attempt: Attempt) {
     }
 }
 
-/**
- * When an attempt was recorded: "Today · 14:02" on the same day, "Yesterday"
- * the day before, and the month and day before that.
- */
 @Composable
 internal fun relativeTime(
     createdAt: Instant,

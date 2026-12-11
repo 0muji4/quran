@@ -13,7 +13,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
-/** The account's daily reminder setting, kept on the device for the alarm. */
 @Serializable
 data class ReminderSetting(
     val enabled: Boolean,
@@ -65,7 +64,6 @@ class DataStoreReminderSettingStore(
     }
 }
 
-/** In-process [ReminderSettingStore] for unit tests and Compose previews. */
 class InMemoryReminderSettingStore(private var stored: ReminderSetting? = null) : ReminderSettingStore {
     override suspend fun setting(): ReminderSetting? = stored
 

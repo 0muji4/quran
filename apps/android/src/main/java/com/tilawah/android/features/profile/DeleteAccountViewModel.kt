@@ -12,18 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Backs the Delete Account confirmation sheet. Drives `DELETE /auth/me`
- * (soft delete per ADR-0024). On a successful submit the local session
- * is cleared via [AuthSession.clear] so the UI flips back to the
- * signed-out shell; the row stays in the BFF database for 30 days,
- * after which the purge job removes it permanently.
- *
- * The local sign-out happens here rather than the caller so a
- * successful BFF call can't be followed by a UI path that leaves the
- * user signed in with a soft-deleted row (would surface as immediate
- * 401s on the next request).
- *
- * Mirrors `apps/ios/.../Profile/DeleteAccountViewModel.swift`.
+ * Clears the local session itself after the delete, so no UI path can leave the
+ * user signed in to a deleted account.
  */
 class DeleteAccountViewModel(
     private val profileService: ProfileService,
@@ -78,10 +68,8 @@ class DeleteAccountViewModel(
     }
 
     private fun messageFor(error: AppError): String = when (error) {
-        // The DELETE endpoint never returns 422; a 401 surfacing here
-        // means the token path is dead — the parent's session observer
-        // will tear the sheet down momentarily, but show neutral copy
-        // rather than nothing in the meantime.
+        // DELETE never returns 422, so this is an expired session; the session
+        // observer closes the sheet.
         AppError.InvalidCredentials -> "Your session has expired. Sign in again."
         is AppError.Network -> "Network error. Check your connection and try again."
         else -> FALLBACK_MESSAGE
@@ -89,10 +77,7 @@ class DeleteAccountViewModel(
 
     companion object {
         /**
-         * The phrase the user must type to enable the destructive button.
-         * Strict equality (case-sensitive, no trim) keeps the action
-         * deliberate — matches iOS and web. The phrase is intentionally
-         * uppercase to feel weighty.
+         * Matched exactly, case-sensitive and untrimmed, as on iOS and the web.
          */
         const val CONFIRMATION_PHRASE: String = "DELETE"
 

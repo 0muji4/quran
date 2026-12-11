@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 
-/** Sheet state that refuses to hide while [isSubmitting] is true. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun rememberSubmitLockedSheetState(isSubmitting: Boolean): SheetState {

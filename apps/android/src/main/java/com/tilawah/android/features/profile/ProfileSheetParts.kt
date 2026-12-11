@@ -36,7 +36,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.tilawah.android.designsystem.AppTheme
 
-/** The body of a Profile bottom sheet: its title, then [content], spaced as the mockup draws. */
 @Composable
 internal fun ProfileSheetBody(
     title: String,
@@ -55,10 +54,6 @@ internal fun ProfileSheetBody(
     }
 }
 
-/**
- * A Material 3 outlined text field with its label and supporting text. A
- * [password] field hides its text, with a button to show it.
- */
 @Composable
 internal fun ProfileTextField(
     label: String,
@@ -96,7 +91,6 @@ internal fun ProfileTextField(
     )
 }
 
-/** A failed save, in the error colour, read out when it appears. */
 @Composable
 internal fun ProfileSheetError(message: String, modifier: Modifier = Modifier) {
     Row(
@@ -116,11 +110,6 @@ internal fun ProfileSheetError(message: String, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Cancel and the confirm button at the end of a sheet. While [submitting], the
- * confirm button shows a spinner and both stay disabled. A [destructive]
- * confirm is red.
- */
 @Composable
 internal fun ProfileSheetActions(
     confirmLabel: String,

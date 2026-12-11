@@ -18,19 +18,16 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        // 10.0.2.2 is the Android emulator's alias for the host machine's
-        // localhost; physical devices override via the BFF_BASE_URL gradle
-        // property or env var.
+        // 10.0.2.2 is the emulator's alias for the host; physical devices set
+        // BFF_BASE_URL.
         val bffBaseUrl =
             (project.findProperty("BFF_BASE_URL") as String?)
                 ?: System.getenv("BFF_BASE_URL")
                 ?: "http://10.0.2.2:4000"
         buildConfigField("String", "BFF_BASE_URL", "\"$bffBaseUrl\"")
 
-        // Web/server OAuth client ID, passed to Credential Manager as the
-        // serverClientId so the Google ID token's aud is the server client
-        // ID the BFF verifies. Empty disables the Google button (it falls
-        // back to the disabled placeholder).
+        // Passed to Credential Manager as serverClientId, so the ID token's aud
+        // is the client ID the BFF verifies. Empty disables the Google button.
         val googleServerClientId =
             (project.findProperty("GOOGLE_SERVER_CLIENT_ID") as String?)
                 ?: System.getenv("GOOGLE_SERVER_CLIENT_ID")
@@ -60,8 +57,8 @@ android {
 
     testOptions {
         unitTests {
-            // Robolectric renders the screens for the snapshot tests (ADR 0027),
-            // which needs the merged resources.
+            // Robolectric renders the screens for the snapshot tests, which
+            // needs the merged resources.
             isIncludeAndroidResources = true
         }
     }
@@ -79,13 +76,9 @@ kotlin {
 
 apollo {
     service("quran") {
-        // Schema sourced from the cross-platform contract; iOS uses the
-        // same file via apollo-ios-cli (see apps/ios/Makefile).
         schemaFiles.from(rootProject.file("schemas/graphql/schema.graphql"))
         srcDir("src/main/graphql")
         packageName.set("com.tilawah.android.graphql")
-        // The schema declares scalar JSONObject + DateTime; map them to
-        // safe Kotlin types instead of letting codegen guess.
         mapScalarToKotlinAny("JSONObject")
         mapScalarToKotlinString("DateTime")
         generateOptionalOperationVariables.set(false)

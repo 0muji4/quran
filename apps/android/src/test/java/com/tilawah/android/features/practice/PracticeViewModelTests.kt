@@ -85,7 +85,7 @@ class PracticeViewModelTests {
     private object StubRecorder : Recorder {
         override val state: StateFlow<RecorderState> = MutableStateFlow(RecorderState())
         override suspend fun start() = Unit
-        override suspend fun stop(): RecordingResult = error("not used in PR 12 tests")
+        override suspend fun stop(): RecordingResult = error("not used in these tests")
         override fun cancel() = Unit
     }
 

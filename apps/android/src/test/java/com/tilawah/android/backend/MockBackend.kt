@@ -3,13 +3,6 @@ package com.tilawah.android.backend
 import com.tilawah.android.app.AppError
 import java.io.File
 
-/**
- * Test double for [QuranBackend]. Each method returns a per-call
- * configurable [Result]; closure-based lookups for surahs / ayahs let
- * tests describe a virtual catalogue without arranging full lists.
- *
- * Mirrors `apps/ios/Tests/QuranRecitationAppTests/MockBackend.swift`.
- */
 class MockBackend(
     var surahsResult: Result<List<SurahSummary>> = Result.success(emptyList()),
     var surahLookup: (String) -> Result<SurahSummary?> = { Result.success(null) },
@@ -86,7 +79,6 @@ class MockBackend(
     }
 }
 
-/** Convenience builder for a "completed" ScoringResult fixture. */
 fun completedScoringResult(
     jobId: String = "job-1",
     score: Int = 84,

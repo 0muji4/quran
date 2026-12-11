@@ -16,10 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.tilawah.android.designsystem.AppTheme
 
-/**
- * The main card of a screen, such as the one that holds the ayah: a Material 3
- * elevated card at its default shape, colour and elevation.
- */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
@@ -36,20 +32,12 @@ fun AppCard(
     }
 }
 
-/** The colour of an [AppPanel]. */
 enum class AppPanelTone {
-    /** A Material 3 filled card, for rows and status panels. */
     Neutral,
 
-    /** A filled card on the error container, for a failure and what to do about it. */
     Error,
 }
 
-/**
- * A panel inside or below a card, such as the teacher recitation row or the
- * analysing, scored and error panels: a Material 3 filled card at its default
- * shape. [AppPanelTone.Error] changes only its colours.
- */
 @Composable
 fun AppPanel(
     modifier: Modifier = Modifier,
@@ -77,7 +65,6 @@ fun AppPanel(
     }
 }
 
-/** A card and both panel tones, for previews and snapshot tests. */
 @Composable
 internal fun AppSurfacesSpecimen() {
     val typography = AppTheme.typography

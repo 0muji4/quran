@@ -2,10 +2,6 @@ package com.tilawah.android.telemetry
 
 import com.tilawah.android.app.AppError
 
-/**
- * Discards every telemetry call. Used by Compose previews and unit
- * tests where Logcat noise would obscure the signal.
- */
 object NoOpTelemetry : Telemetry {
     override fun event(name: String, attributes: Map<String, String>) = Unit
 

@@ -12,14 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Backs the Edit Profile sheet. Owns `displayName` / `level` inputs,
- * the submit lifecycle, and propagates the BFF's refreshed user shape
- * back into [AuthSession] so the Profile header repaints without a
- * re-sign-in.
- *
- * Mirrors `apps/ios/Sources/QuranRecitationApp/Features/Profile/EditProfileViewModel.swift`.
- */
 class EditProfileViewModel(
     initialUser: AuthUser,
     private val profileService: ProfileService,
@@ -66,10 +58,6 @@ class EditProfileViewModel(
         }
     }
 
-    /**
-     * Returns true on success so the caller can dismiss the sheet.
-     * Leaves the sheet open with an error banner on failure.
-     */
     fun submit(onSuccess: () -> Unit) {
         val snapshot = _state.value
         if (!snapshot.canSubmit(initialDisplayName, initialLevel)) return
@@ -77,8 +65,8 @@ class EditProfileViewModel(
         _state.update { it.copy(status = EditProfileStatus.Submitting) }
         viewModelScope.launch {
             val trimmed = snapshot.displayName.trim()
-            // `null` here means "leave the column alone" — we never echo
-            // an unchanged value through the PATCH, matching iOS.
+            // Null leaves the column alone, so an unchanged value is never
+            // sent.
             val displayDelta = if (trimmed != initialDisplayName) trimmed else null
             val levelDelta = if (snapshot.level != initialLevel) snapshot.level else null
 
@@ -110,12 +98,6 @@ class EditProfileViewModel(
     }
 }
 
-/**
- * UI state for the Edit Profile sheet. `hasChanges` and `canSubmit`
- * derive from a pair of "initial" values held by the ViewModel rather
- * than living in the state itself — the state stays a pure snapshot
- * that the Composable observes.
- */
 data class EditProfileUiState(
     val displayName: String,
     val level: String?,
@@ -147,9 +129,5 @@ sealed class EditProfileStatus {
     data class Error(val message: String) : EditProfileStatus()
 }
 
-/**
- * Level vocabulary accepted by the BFF zod schema
- * (`apps/bff/src/auth/users.ts:VALID_LEVELS`). Kept here as raw strings
- * so the wire mapping lives in one place.
- */
+/** Must match VALID_LEVELS in apps/bff/src/auth/users.ts. */
 val EditProfileLevelOptions: List<String> = listOf("beginner", "intermediate", "advanced")

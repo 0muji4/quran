@@ -22,11 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import com.tilawah.android.designsystem.AppTheme
 
 /**
- * The one-shot "Welcome back" message above the Profile content after a
- * sign-in that reactivated a soft-deleted account (ADR 0024 §4). It uses the
- * pass container colour, as a good outcome. The close button calls
- * `AuthSession.acknowledgeReactivationNotice`, so the message does not come
- * back on a tab switch.
+ * Closing calls AuthSession.acknowledgeReactivationNotice, so the message does
+ * not come back on a tab switch.
  */
 @Composable
 fun ReactivationBanner(

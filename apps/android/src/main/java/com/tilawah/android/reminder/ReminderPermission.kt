@@ -16,21 +16,17 @@ import com.tilawah.android.app.reminderDataStore
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 
-/** Whether this device shows the reminder notification. */
 enum class ReminderAuthorization {
     Allowed,
 
-    /** The system prompt has not been shown on this device yet. */
     NotAsked,
 
-    /** Only the system settings can turn the notifications on. */
     Denied,
 }
 
 interface ReminderPermission {
     suspend fun authorization(): ReminderAuthorization
 
-    /** Called once the system prompt has been answered. */
     suspend fun markAsked()
 }
 

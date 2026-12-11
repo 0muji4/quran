@@ -14,26 +14,8 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 
 /**
- * [HistoryStore] decorator that mirrors local writes through to the
- * BFF `/me` endpoints and rebuilds the local cache from the server on
- * demand. Reads return from the local cache (the [Flow]s of the wrapped
- * store) so the UI is instant; writes update the cache synchronously
- * and fire a [HistoryRemoteClient] call in the background.
- *
- * Layered under [SignInGatedHistoryStore] (landed in PR9), so anonymous
- * calls never reach this class. [refreshFromRemote] is the bulk-pull
- * called by `AppRoot` on sign-in to seed the cache from the server
- * before any view consumes it; per-call throttling can layer on later
- * if reads-from-stale-cache become a problem.
- *
- * BFF write failures are logged through [Telemetry]. The cache write
- * has already succeeded by the time we know — the call is
- * fire-and-forget — so we don't surface anything to the user, but the
- * failure is no longer invisible. Dashboards can group by
- * `AppError.telemetryCode` to spot a sustained desync between the
- * device cache and the server-of-record.
- *
- * Mirrors `apps/ios/Sources/QuranRecitationApp/Storage/RemoteSyncedHistoryStore.swift`.
+ * Writes update the cache, then go to the BFF in the background; a failed write
+ * is reported to telemetry, not to the user.
  */
 class RemoteSyncedHistoryStore(
     private val cache: HistoryCache,
@@ -102,15 +84,8 @@ class RemoteSyncedHistoryStore(
     // MARK: - Remote refresh
 
     /**
-     * Pull every record from the BFF concurrently and replace the local
-     * cache with it in one write. Nothing from the previous content
-     * survives, so a sign-in against a different account leaves no
-     * stragglers, and a screen reading during the refresh never sees an
-     * empty cache.
-     *
-     * Failures are reported through telemetry but otherwise swallowed:
-     * a transient network blip leaves the cache as-is, and the next
-     * per-write fire-and-forget converges.
+     * Replaces the cache in one write, so nothing from another account survives
+     * and a reader never sees it empty. Failures leave the cache as it is.
      */
     override suspend fun refreshFromRemote() {
         try {
@@ -141,11 +116,6 @@ class RemoteSyncedHistoryStore(
         }
     }
 
-    /**
-     * Joins every in-flight remote write spawned by this store. Test
-     * helper — production callers don't need to drain since the writes
-     * are fire-and-forget by design.
-     */
     suspend fun awaitPendingWrites() {
         scope.coroutineContext[Job]?.children?.toList()?.forEach { it.join() }
     }
@@ -179,9 +149,7 @@ class RemoteSyncedHistoryStore(
     }
 
     /**
-     * Best-score map keys are `"<surahId>:<ayahNumber>"`. A malformed
-     * key from the server is silently skipped rather than crashing the
-     * whole refresh — one bad entry should not strand the rest.
+     * A malformed key is skipped, so one bad entry does not fail the refresh.
      */
     private fun parseBestScoreKey(key: String): Pair<String, Int>? {
         val parts = key.split(":", limit = 2)

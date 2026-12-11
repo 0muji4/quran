@@ -2,15 +2,7 @@ package com.tilawah.android.telemetry
 
 import com.tilawah.android.app.AppError
 
-/**
- * Test double for [Telemetry]. Records every call so unit tests can
- * assert event names, attribute keys, and error codes. Mirrors
- * `apps/ios/Tests/QuranRecitationAppTests/TelemetrySpy.swift`.
- *
- * `measure` records `<name>.succeeded` / `<name>.failed` synthetic
- * events with a `duration_ms="0"` placeholder so assertions are
- * deterministic; tests should not rely on the value.
- */
+/** `measure` records `duration_ms="0"`, so tests must not rely on the value. */
 class TelemetrySpy : Telemetry {
     sealed interface Record {
         data class Event(val name: String, val attributes: Map<String, String>) : Record

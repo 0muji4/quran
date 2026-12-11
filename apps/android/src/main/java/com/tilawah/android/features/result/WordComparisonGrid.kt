@@ -40,13 +40,6 @@ import com.tilawah.android.designsystem.AppTheme
 import com.tilawah.android.designsystem.components.AppPanel
 import kotlin.math.roundToInt
 
-/**
- * The ayah's words as the recognizer aligned them, right to left and
- * wrapping: green for a match, amber for a substitution with what was heard
- * under it, a dashed struck-through word for one that is missing, and blue
- * for an extra word. A legend and a note that a difference may come from the
- * recognizer follow.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WordComparisonGrid(
@@ -93,7 +86,6 @@ fun WordComparisonGrid(
     }
 }
 
-/** How the recognizer aligned a word with the ayah. */
 private enum class WordOp { Match, Substituted, Missing, Extra }
 
 private fun opOf(op: String): WordOp = when (op.lowercase()) {
@@ -172,7 +164,6 @@ private fun LegendItem(op: WordOp) {
     }
 }
 
-/** The word's container: a filled rounded rectangle, or a dashed outline for a missing word. */
 @Composable
 private fun Modifier.wordContainer(colors: WordColors, corner: Dp = 8.dp): Modifier {
     val outline = AppTheme.colorScheme.outline

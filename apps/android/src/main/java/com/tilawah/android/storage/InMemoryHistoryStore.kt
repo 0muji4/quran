@@ -7,9 +7,8 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 
 /**
- * In-process [HistoryStore] for unit tests and Compose previews.
- * Mirrors the production [DataStoreHistoryStore] semantics (50-attempt
- * cap, best-of replacement).
+ * Keeps the DataStore store's semantics: a 50-attempt cap and best-of
+ * replacement.
  */
 class InMemoryHistoryStore : HistoryCache {
 

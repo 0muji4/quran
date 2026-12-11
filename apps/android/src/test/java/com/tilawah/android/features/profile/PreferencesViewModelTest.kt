@@ -181,8 +181,6 @@ class PreferencesViewModelTest {
         assertNull(reminders.alarm.scheduledAt)
     }
 
-    // Notification permission notice
-
     private val reminderOn = PracticePreferences.Default.copy(dailyReminderEnabled = true)
 
     private fun permissionViewModel(

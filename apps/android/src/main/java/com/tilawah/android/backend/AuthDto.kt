@@ -2,12 +2,7 @@ package com.tilawah.android.backend
 
 import kotlinx.serialization.Serializable
 
-/**
- * Wire types for `POST /auth/signup` and `POST /auth/login`. Shape
- * matches `apps/bff/src/auth/routes.ts`. Internal to the backend
- * package — ViewModels only see [AuthUser] and [AuthSessionPayload]
- * through [AuthApi].
- */
+/** Must match apps/bff/src/auth/routes.ts. */
 @Serializable
 internal data class SignInRequest(
     val email: String,
@@ -61,11 +56,7 @@ internal data class RefreshResponseDto(
     val refreshToken: String,
 )
 
-/**
- * Result of a successful `POST /auth/refresh`. Just the rotated token
- * pair — the BFF doesn't return the user shape on refresh, so the
- * existing in-memory session still holds it.
- */
+/** The BFF returns no user on refresh, so the session keeps the one it has. */
 data class RefreshedTokens(
     val accessToken: String,
     val refreshToken: String,
@@ -77,12 +68,8 @@ internal data class AuthErrorDto(
 )
 
 /**
- * ViewModel-facing user record. Strips wire-only fields.
- *
- * `createdAt` and `level` are populated by `GET /auth/me` and round-trip
- * through `/auth/login` and `/auth/signup` when the BFF includes them;
- * both stay nullable so older persisted sessions (saved before this
- * shape landed) decode cleanly.
+ * `createdAt` and `level` are nullable, so sessions saved without them still
+ * decode.
  */
 data class AuthUser(
     val id: String,
@@ -93,14 +80,7 @@ data class AuthUser(
     val passwordChangedAt: String? = null,
 )
 
-/**
- * ViewModel-facing auth result.
- *
- * `reactivated` is `true` when the BFF resurrected a soft-deleted row
- * during sign-in (ADR-0024 §4). The flag flows from `AuthApi` into
- * `AuthSession` so the Profile tab can show a one-shot "Welcome back"
- * banner without re-fetching the user.
- */
+/** `reactivated` is true when sign-in restored a soft-deleted account. */
 data class AuthSessionPayload(
     val accessToken: String,
     val refreshToken: String,

@@ -42,13 +42,8 @@ import com.tilawah.android.R
 import com.tilawah.android.designsystem.AppTheme
 
 /**
- * Edit profile, as a Material 3 full-screen dialog on [AppTheme] (ADR 0030):
- * close, the title and Save in the top bar, then the display name and the
- * skill level. Drives `PATCH /auth/me`. Close and system back dismiss without
- * persisting, but do nothing while saving; Save persists, then dismisses on
- * success and stays with the error on failure.
- *
- * [ProfileViewModel] owns the show and hide flag and the ViewModel's lifetime.
+ * Close and system back do nothing while saving. [ProfileViewModel] owns the
+ * show flag and the ViewModel's lifetime.
  */
 @Composable
 fun EditProfileSheet(
@@ -80,7 +75,6 @@ fun EditProfileSheet(
     }
 }
 
-/** The dialog drawn from its state, so any state renders without a ViewModel. */
 @Composable
 internal fun EditProfileScreenContent(
     state: EditProfileUiState,
@@ -149,7 +143,6 @@ private fun EditProfileTopBar(canSave: Boolean, saving: Boolean, onClose: () -> 
     )
 }
 
-/** The skill level, chosen from a menu under a read-only outlined field. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LevelField(selection: String?, onSelect: (String) -> Unit, enabled: Boolean) {
@@ -188,8 +181,7 @@ private fun LevelField(selection: String?, onSelect: (String) -> Unit, enabled: 
 }
 
 /**
- * Where to change everything not edited here. Informational: the dialog is not
- * a navigation host for those sections, so their names are emphasised, not links.
+ * Section names are emphasised, not links: the dialog is not a navigation host.
  */
 @Composable
 private fun ElsewhereFooter() {
