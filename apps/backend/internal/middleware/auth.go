@@ -9,7 +9,6 @@ import (
 
 const healthPath = "/healthz"
 
-// RequireBearerToken rejects requests that lack the bearer token, except health checks.
 func RequireBearerToken(token string, next http.Handler) http.Handler {
 	want := sha256.Sum256([]byte(token))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -10,18 +10,15 @@ import (
 )
 
 func TestInitMetrics(t *testing.T) {
-	// Setup meter provider
 	reader := metric.NewManualReader()
 	mp := metric.NewMeterProvider(metric.WithReader(reader))
 	otel.SetMeterProvider(mp)
 	defer mp.Shutdown(context.Background())
 
-	// Initialize metrics
 	if err := InitMetrics(); err != nil {
 		t.Fatalf("InitMetrics failed: %v", err)
 	}
 
-	// Verify metrics are initialized
 	if sessionsCreatedCounter == nil {
 		t.Error("expected sessionsCreatedCounter to be initialized")
 	}
@@ -31,29 +28,24 @@ func TestInitMetrics(t *testing.T) {
 }
 
 func TestRecordSessionCreated(t *testing.T) {
-	// Setup meter provider with manual reader
 	reader := metric.NewManualReader()
 	mp := metric.NewMeterProvider(metric.WithReader(reader))
 	otel.SetMeterProvider(mp)
 	defer mp.Shutdown(context.Background())
 
-	// Initialize metrics
 	if err := InitMetrics(); err != nil {
 		t.Fatalf("InitMetrics failed: %v", err)
 	}
 
 	ctx := context.Background()
 
-	// Record session created
 	RecordSessionCreated(ctx, "user123")
 
-	// Collect metrics
 	var rm metricdata.ResourceMetrics
 	if err := reader.Collect(ctx, &rm); err != nil {
 		t.Fatalf("failed to collect metrics: %v", err)
 	}
 
-	// Verify metric was recorded
 	found := false
 	for _, sm := range rm.ScopeMetrics {
 		for _, m := range sm.Metrics {
@@ -63,7 +55,6 @@ func TestRecordSessionCreated(t *testing.T) {
 					if len(sum.DataPoints) == 0 {
 						t.Error("expected at least one data point")
 					}
-					// Verify value
 					if sum.DataPoints[0].Value != 1 {
 						t.Errorf("expected value=1, got %d", sum.DataPoints[0].Value)
 					}
@@ -110,13 +101,11 @@ func TestRecordSessionCompleted(t *testing.T) {
 }
 
 func TestRecordMetricsWithNilCounters(t *testing.T) {
-	// Reset counters to nil
 	sessionsCreatedCounter = nil
 	sessionsCompletedCounter = nil
 
 	ctx := context.Background()
 
-	// These should not panic
 	RecordSessionCreated(ctx, "user123")
 	RecordSessionCompleted(ctx, "user123", 0.95)
 }

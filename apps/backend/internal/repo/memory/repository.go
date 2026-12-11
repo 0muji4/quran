@@ -1,4 +1,3 @@
-// Package memory is an in-memory adapter for the repo ports, used in tests.
 package memory
 
 import (
@@ -9,7 +8,6 @@ import (
 	"quran-project/apps/backend/internal/repo"
 )
 
-// Repository is an in-memory implementation of the repo.* ports.
 type Repository struct {
 	Surahs []domain.Surah
 	Ayahs  []domain.Ayah

@@ -18,10 +18,8 @@ import (
 	"quran-project/apps/backend/internal/testutil"
 )
 
-// waitForReady polls the store until EnsureBucket succeeds or the deadline
-// passes. MinIO inside testcontainers needs a few hundred ms after its
-// container reports "ready" before its HTTP listener accepts requests
-// without reset; without this loop the first call here flakes.
+// MinIO resets connections for a few hundred ms after its container reports
+// ready.
 func waitForReady(t *testing.T, store *minio.Store) {
 	t.Helper()
 	deadline := time.Now().Add(15 * time.Second)
@@ -55,7 +53,6 @@ func TestMinIOStoreRoundTrip(t *testing.T) {
 	waitForReady(t, store)
 
 	ctx := context.Background()
-	// Idempotent: a second call on an existing bucket must not error.
 	require.NoError(t, store.EnsureBucket(ctx))
 
 	const key = "uploads/sample.txt"
@@ -93,7 +90,6 @@ func TestMinIOStoreGetMissingReturnsErrObjectNotFound(t *testing.T) {
 	}
 }
 
-// errorChain renders the Unwrap chain for diagnostic messages.
 func errorChain(err error) string {
 	var b strings.Builder
 	for err != nil {

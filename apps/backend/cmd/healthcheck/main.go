@@ -1,8 +1,5 @@
-// Command healthcheck is a tiny HTTP client invoked by Docker HEALTHCHECK
-// in distroless images (which have no shell, curl, or wget). It probes the
-// backend's /healthz endpoint on localhost and exits 0 on HTTP 200, 1
-// otherwise. The port is read from the PORT env var so it tracks the
-// server's runtime configuration in Cloud Run.
+// Command healthcheck is the Docker HEALTHCHECK probe: distroless images have
+// no shell, curl or wget.
 package main
 
 import (

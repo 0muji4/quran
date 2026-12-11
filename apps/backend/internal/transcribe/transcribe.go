@@ -1,4 +1,3 @@
-// Package transcribe defines the speech-to-text port.
 package transcribe
 
 import (
@@ -8,13 +7,11 @@ import (
 	"time"
 )
 
-// Request is the input to a Transcriber.
 type Request struct {
 	Audio        io.Reader
 	ExpectedText string
 }
 
-// Result is the output of a transcription.
 type Result struct {
 	Transcript string
 	Words      []Word
@@ -28,10 +25,8 @@ type Word struct {
 	Confidence float64
 }
 
-// Transcriber converts speech audio into text.
 type Transcriber interface {
 	Transcribe(ctx context.Context, req Request) (Result, error)
 }
 
-// ErrUnavailable reports that no transcriber is configured.
 var ErrUnavailable = errors.New("transcribe: transcriber not configured")

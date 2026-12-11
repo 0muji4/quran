@@ -1,4 +1,3 @@
-// Package repo defines the persistence ports; adapters live in subpackages.
 package repo
 
 import (
@@ -9,13 +8,11 @@ import (
 	"quran-project/apps/backend/internal/domain"
 )
 
-// SurahRepository reads surah metadata.
 type SurahRepository interface {
 	ListSurahs(ctx context.Context) ([]domain.Surah, error)
 	GetSurah(ctx context.Context, id int32) (domain.Surah, error)
 }
 
-// AyahRepository reads verse-level data.
 type AyahRepository interface {
 	ListBySurah(ctx context.Context, surahID int32) ([]domain.Ayah, error)
 	GetAyah(ctx context.Context, id int64) (domain.Ayah, error)
@@ -23,7 +20,6 @@ type AyahRepository interface {
 	GetByNumber(ctx context.Context, surahID, ayahNumber int32) (domain.Ayah, error)
 }
 
-// StartScoringJobParams are the fields to open or refresh a RUNNING scoring job.
 type StartScoringJobParams struct {
 	SessionID         string
 	UserID            string
@@ -34,13 +30,10 @@ type StartScoringJobParams struct {
 	ReferenceAudioKey string
 }
 
-// ScoringJobRepository persists the lifecycle of recitation scoring jobs.
 type ScoringJobRepository interface {
 	// Start upserts the job in RUNNING state and returns its created_at.
 	Start(ctx context.Context, params StartScoringJobParams) (time.Time, error)
-	// Complete marks the job COMPLETED with the score and evaluation JSON.
 	Complete(ctx context.Context, sessionID string, score float64, evaluation json.RawMessage) error
-	// MarkFailed marks the job FAILED.
 	MarkFailed(ctx context.Context, sessionID string) error
 	// Get returns the job or domain.ErrScoringJobNotFound.
 	Get(ctx context.Context, sessionID string) (domain.ScoringJob, error)

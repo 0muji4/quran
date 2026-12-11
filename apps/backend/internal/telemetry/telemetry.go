@@ -27,7 +27,6 @@ var (
 	serviceVersion = getenv("SERVICE_VERSION", "0.0.0")
 )
 
-// Init configures OTLP exporters for traces and metrics.
 func Init(ctx context.Context) error {
 	initOnce.Do(func() {
 		endpoint := os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
@@ -72,7 +71,6 @@ func Init(ctx context.Context) error {
 			sdkmetric.WithResource(res),
 		))
 
-		// Set W3C Trace Context propagator for distributed tracing
 		otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(
 			propagation.TraceContext{},
 			propagation.Baggage{},
@@ -82,12 +80,10 @@ func Init(ctx context.Context) error {
 	return initErr
 }
 
-// Tracer returns the backend tracer.
 func Tracer() trace.Tracer {
 	return otel.Tracer(serviceName)
 }
 
-// Meter returns the backend meter.
 func Meter() metric.Meter {
 	return otel.Meter(serviceName)
 }

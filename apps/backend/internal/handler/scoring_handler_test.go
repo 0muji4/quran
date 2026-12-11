@@ -16,9 +16,6 @@ import (
 	"quran-project/apps/backend/internal/scoring"
 )
 
-// fakeScoringRepo is a hand-rolled repo.ScoringJobRepository whose behaviour
-// each test sets per-method, so the scoring handlers can be exercised without
-// a database or the ASR engine.
 type fakeScoringRepo struct {
 	startFn    func(ctx context.Context, p repo.StartScoringJobParams) (time.Time, error)
 	completeFn func(ctx context.Context, sessionID string, score float64, evaluation json.RawMessage) error
@@ -42,8 +39,6 @@ func (f fakeScoringRepo) Get(ctx context.Context, sessionID string) (domain.Scor
 	return f.getFn(ctx, sessionID)
 }
 
-// fakeAyahLookup satisfies scoring.AyahLookup so create-path error mapping can
-// be tested: a lookup failure short-circuits Create before the ASR engine.
 type fakeAyahLookup struct {
 	fn func(ctx context.Context, surahID, ayahNumber int32) (domain.Ayah, error)
 }
@@ -52,8 +47,6 @@ func (f fakeAyahLookup) GetAyahByNumber(ctx context.Context, surahID, ayahNumber
 	return f.fn(ctx, surahID, ayahNumber)
 }
 
-// serveScoring routes one request through a freshly-registered mux against a
-// REST handler wired with the given JobService.
 func serveScoring(t *testing.T, jobs *scoring.JobService, method, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	mux := http.NewServeMux()
@@ -96,7 +89,6 @@ func TestRESTHandleGetScoringJob(t *testing.T) {
 	require.NotNil(t, body.Score)
 	require.InDelta(t, 0.88, *body.Score, 1e-9)
 	require.JSONEq(t, string(eval), string(body.Evaluation))
-	// Empty segments column surfaces as a JSON array, never null.
 	require.JSONEq(t, "[]", string(body.Segments))
 }
 

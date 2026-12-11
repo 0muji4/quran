@@ -1,6 +1,5 @@
 package arabic
 
-// Op identifies a word-alignment operation.
 type Op string
 
 const (
@@ -10,17 +9,14 @@ const (
 	OpInsert     Op = "insert"
 )
 
-// Alignment is one row of the reference/hypothesis alignment. RefWord is empty
-// for inserts; HypWord is empty for deletes.
+// RefWord is empty for inserts; HypWord is empty for deletes.
 type Alignment struct {
 	RefWord string `json:"ref_word,omitempty"`
 	HypWord string `json:"hyp_word,omitempty"`
 	Op      Op     `json:"op"`
 }
 
-// Align returns the word-level edit script between reference and hypothesis
-// after diacritic normalization. Ties are broken in match > substitute >
-// delete > insert order to match the Python implementation.
+// Ties are broken in match > substitute > delete > insert order.
 func Align(reference, hypothesis string) []Alignment {
 	ref := tokenize(Normalize(reference))
 	hyp := tokenize(Normalize(hypothesis))
@@ -62,7 +58,6 @@ func Align(reference, hypothesis string) []Alignment {
 	return alignments
 }
 
-// pickBest selects the cheapest candidate, breaking ties by operation priority.
 func pickBest(c1 int, o1 Op, c2 int, o2 Op, c3 int, o3 Op) (int, Op) {
 	bestCost, bestOp := c1, o1
 	for _, cand := range [...]struct {

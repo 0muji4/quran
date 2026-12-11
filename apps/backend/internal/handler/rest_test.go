@@ -46,9 +46,6 @@ func (f fakeAyahRepo) GetByNumber(ctx context.Context, surahID, ayahNumber int32
 	return f.getByNumberFn(ctx, surahID, ayahNumber)
 }
 
-// serveREST routes a single request through a freshly-registered mux so
-// tests exercise the same pattern-matching logic the production server
-// uses (PathValue, method dispatch, 405 / 404 fallbacks).
 func serveREST(t *testing.T, svc service.SurahService, method, path string) *httptest.ResponseRecorder {
 	t.Helper()
 	mux := http.NewServeMux()

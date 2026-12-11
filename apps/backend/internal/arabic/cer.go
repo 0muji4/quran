@@ -2,7 +2,6 @@ package arabic
 
 import "strings"
 
-// CER returns the Character Error Rate between reference and hypothesis
 func CER(reference, hypothesis string) float64 {
 	ref := []rune(strings.Join(strings.Fields(Normalize(reference)), ""))
 	hyp := []rune(strings.Join(strings.Fields(Normalize(hypothesis)), ""))

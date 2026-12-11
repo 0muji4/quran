@@ -11,12 +11,10 @@ import (
 	"quran-project/apps/backend/internal/repo"
 )
 
-// AyahLookup resolves the reference verse for a scoring request.
 type AyahLookup interface {
 	GetAyahByNumber(ctx context.Context, surahID, ayahNumber int32) (domain.Ayah, error)
 }
 
-// Evaluation is the scoring breakdown persisted with a job and returned to clients.
 type Evaluation struct {
 	Accuracy     float64            `json:"accuracy"`
 	Fluency      float64            `json:"fluency"`
@@ -27,7 +25,6 @@ type Evaluation struct {
 	Alignments   []arabic.Alignment `json:"alignments"`
 }
 
-// JobInput is a validated request to score one recitation.
 type JobInput struct {
 	SessionID         string
 	UploadKey         string
@@ -37,7 +34,6 @@ type JobInput struct {
 	ReferenceAudioKey string
 }
 
-// JobResult is the outcome of a successful scoring pass.
 type JobResult struct {
 	SessionID  string
 	UploadKey  string
@@ -46,13 +42,10 @@ type JobResult struct {
 	CreatedAt  time.Time
 }
 
-// DefaultJobTimeout caps a single scoring pipeline.
 const DefaultJobTimeout = 30 * time.Second
 
 const markFailedTimeout = 5 * time.Second
 
-// JobService orchestrates one scoring request: resolve the verse, open the
-// job, run the Engine, persist the result.
 type JobService struct {
 	Ayahs   AyahLookup
 	Jobs    repo.ScoringJobRepository
@@ -64,7 +57,6 @@ func NewJobService(ayahs AyahLookup, jobs repo.ScoringJobRepository, engine *Eng
 	return &JobService{Ayahs: ayahs, Jobs: jobs, Engine: engine}
 }
 
-// Create scores one recitation and persists the result.
 func (s *JobService) Create(ctx context.Context, in JobInput) (JobResult, error) {
 	timeout := s.Timeout
 	if timeout <= 0 {
@@ -131,11 +123,11 @@ func (s *JobService) Create(ctx context.Context, in JobInput) (JobResult, error)
 	}, nil
 }
 
-// Get returns the persisted job, or domain.ErrScoringJobNotFound.
 func (s *JobService) Get(ctx context.Context, sessionID string) (domain.ScoringJob, error) {
 	return s.Jobs.Get(ctx, sessionID)
 }
 
+// ctx may be past its deadline, and the job must not stay RUNNING.
 func (s *JobService) markFailed(ctx context.Context, sessionID string) {
 	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), markFailedTimeout)
 	defer cancel()

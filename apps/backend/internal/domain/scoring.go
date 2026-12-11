@@ -5,8 +5,7 @@ import (
 	"time"
 )
 
-// ScoringStatus is the lifecycle state of a scoring job. The values are the
-// ones the scoring_jobs_status_check constraint accepts.
+// The values must match the scoring_jobs_status_check constraint.
 type ScoringStatus string
 
 const (
@@ -16,8 +15,6 @@ const (
 	ScoringStatusFailed    ScoringStatus = "FAILED"
 )
 
-// ScoringJob is one recitation scoring job. Segments and Evaluation are JSON
-// documents stored and returned as is.
 type ScoringJob struct {
 	SessionID  string
 	UploadKey  string

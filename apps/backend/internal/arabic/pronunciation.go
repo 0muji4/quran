@@ -1,7 +1,6 @@
 package arabic
 
-// PronunciationScore is the per-recitation breakdown returned by
-// ScorePronunciation. All fields are clamped to [0, 1].
+// All fields are in [0, 1].
 type PronunciationScore struct {
 	Accuracy     float64 `json:"accuracy"`
 	Fluency      float64 `json:"fluency"`
@@ -9,19 +8,7 @@ type PronunciationScore struct {
 	Overall      float64 `json:"overall"`
 }
 
-// ScorePronunciation aggregates an Align result and per-word probabilities
-// into a final pronunciation score.
-//
-//   - accuracy = clamp(1 - *wer) when wer is non-nil, otherwise
-//     matches / (matches + substitutes + deletes).
-//   - completeness = (ref_count - delete_count) / ref_count.
-//   - fluency = mean of probabilities (0 when none are supplied).
-//   - overall = mean of accuracy and completeness; fluency is excluded
-//     because chirp_3 returns no per-word confidence (always 0).
-//
-// probabilities should contain confidence values for recognised words only;
-// callers filter out words without a confidence. Passing nil or an empty
-// slice yields fluency = 0.
+// probabilities holds the confidences of recognised words only.
 func ScorePronunciation(alignments []Alignment, probabilities []float64, wer *float64) PronunciationScore {
 	var refCount, matchCount, subCount, delCount int
 	for _, a := range alignments {

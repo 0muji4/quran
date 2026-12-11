@@ -13,13 +13,11 @@ import (
 	"quran-project/apps/backend/internal/telemetry"
 )
 
-// REST exposes the HTTP surface for surahs, ayahs, and recitation scoring.
 type REST struct {
 	SurahService service.SurahService
 	Jobs         *scoring.JobService
 }
 
-// Register wires the API endpoints onto mux.
 func (h REST) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/surahs", h.handleListSurahs)
 	mux.HandleFunc("GET /api/surahs/{id}", h.handleGetSurah)
@@ -68,8 +66,6 @@ func (h REST) handleListSurahAyahs(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, toAyahResponses(ayahs))
 }
 
-// parseSurahID reads the {id} path value, writing a 400 and returning false
-// when it is not an int32.
 func parseSurahID(w http.ResponseWriter, r *http.Request) (int32, bool) {
 	raw := r.PathValue("id")
 	id, err := strconv.Atoi(raw)
@@ -100,7 +96,6 @@ type scoringJobResponse struct {
 	CreatedAt  time.Time            `json:"createdAt"`
 }
 
-// emptyJSONArray is the default `segments` payload.
 var emptyJSONArray = json.RawMessage("[]")
 
 func (h REST) handleCreateScoringJob(w http.ResponseWriter, r *http.Request) {
@@ -199,7 +194,6 @@ func writeJSON(w http.ResponseWriter, v any) {
 	}
 }
 
-// writeError logs err and sends a sanitized status message to the client.
 func writeError(w http.ResponseWriter, r *http.Request, status int, msg string, err error) {
 	if err != nil {
 		telemetry.Logger().ErrorContext(r.Context(), msg,

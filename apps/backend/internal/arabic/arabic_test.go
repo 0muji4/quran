@@ -43,7 +43,6 @@ func TestWER(t *testing.T) {
 }
 
 func TestWERIgnoresDiacritics(t *testing.T) {
-	// Same text with and without tashkeel must score zero.
 	ref := "بِسْمِ اللَّهِ"
 	hyp := "بسم الله"
 	if got := WER(ref, hyp); got != 0 {

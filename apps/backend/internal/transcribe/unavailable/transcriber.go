@@ -1,4 +1,3 @@
-// Package unavailable is a null transcribe.Transcriber for when none is configured.
 package unavailable
 
 import (
@@ -7,7 +6,6 @@ import (
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-// Transcriber returns transcribe.ErrUnavailable from every call.
 type Transcriber struct{}
 
 func NewTranscriber() *Transcriber {
