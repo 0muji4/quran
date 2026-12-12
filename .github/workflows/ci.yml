@@ -1,11 +1,8 @@
 name: CI
 
 on:
-  # PRs trigger CI regardless of base branch so stacked PRs targeting
-  # a feature branch still get the path-filtered checks. Path filtering
-  # (the `changes` job + per-stack `if:` guards) keeps run cost bounded
-  # to the stacks the diff actually touches; ci-summary treats skipped
-  # stacks as success (see ADR 0014).
+  # Every base branch, so stacked PRs get the checks too. ci-summary counts
+  # skipped stacks as success.
   pull_request:
   push:
     branches: [main, develop]
@@ -105,9 +102,8 @@ jobs:
       - name: Run build
         run: pnpm build
 
-  # Repo-wide Prettier gate. js-quality's format:check is per-workspace,
-  # so root files (docs, ops, workflows) went unchecked. Ungated so drift
-  # in any path is caught.
+  # js-quality's format:check is per workspace and misses root files such as
+  # docs, ops and workflows.
   format:
     runs-on: ubuntu-latest
     steps:
@@ -346,9 +342,9 @@ jobs:
   mobile-ios:
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    # Snapshot tests compare against images recorded on this exact runner
-    # image, Xcode, device and runtime (ADR 0027). Change them together with
-    # re-recorded snapshots, and keep apps/ios/README.md in step.
+    # Snapshot tests compare against images recorded on this exact runner image,
+    # Xcode, device and runtime. Change them together with re-recorded snapshots
+    # and apps/ios/README.md.
     runs-on: macos-26
     defaults:
       run:
@@ -393,8 +389,8 @@ jobs:
           -clonedSourcePackagesDirPath .build/SourcePackages
           build
 
-      # The tests run inside the TestHost app (ADR 0031), from an Xcode
-      # project that XcodeGen generates from TestHost/project.yml.
+      # The tests run inside the TestHost app, from an Xcode project that
+      # XcodeGen generates from TestHost/project.yml.
       - name: Generate the test project
         run: make test-project
 
@@ -417,12 +413,9 @@ jobs:
           if-no-files-found: ignore
 
   ci-summary:
-    # The single stable required check. Branch protection on develop/main
-    # should require ONLY this job. It aggregates every upstream job's
-    # `needs.*.result` and fails on any result but `success` or `skipped`,
-    # including `abandoned`, which a job gets when no runner ever picks it
-    # up. `skipped` (the natural outcome of a stack the PR did not touch)
-    # counts as success so partial-stack PRs remain mergeable. See ADR 0014.
+    # The one required check. It fails on any upstream result but `success` or
+    # `skipped`, including `abandoned`, which a job gets when no runner picks it
+    # up. `skipped` means the PR did not touch that stack.
     needs:
       - changes
       - js-quality

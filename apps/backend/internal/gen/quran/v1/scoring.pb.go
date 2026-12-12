@@ -79,7 +79,6 @@ func (ScoringStatus) EnumDescriptor() ([]byte, []int) {
 	return file_quran_v1_scoring_proto_rawDescGZIP(), []int{0}
 }
 
-// ScoringJob is one recitation scoring attempt.
 type ScoringJob struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
@@ -180,7 +179,6 @@ func (x *ScoringJob) GetCreateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// CreateScoringJobRequest is the input of CreateScoringJob.
 type CreateScoringJobRequest struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	SessionId         string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
@@ -265,7 +263,6 @@ func (x *CreateScoringJobRequest) GetReferenceAudioKey() string {
 	return ""
 }
 
-// CreateScoringJobResponse is the output of CreateScoringJob.
 type CreateScoringJobResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Job           *ScoringJob            `protobuf:"bytes,1,opt,name=job,proto3" json:"job,omitempty"`
@@ -310,7 +307,6 @@ func (x *CreateScoringJobResponse) GetJob() *ScoringJob {
 	return nil
 }
 
-// GetScoringJobRequest is the input of GetScoringJob.
 type GetScoringJobRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
@@ -355,7 +351,6 @@ func (x *GetScoringJobRequest) GetSessionId() string {
 	return ""
 }
 
-// GetScoringJobResponse is the output of GetScoringJob.
 type GetScoringJobResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Job           *ScoringJob            `protobuf:"bytes,1,opt,name=job,proto3" json:"job,omitempty"`

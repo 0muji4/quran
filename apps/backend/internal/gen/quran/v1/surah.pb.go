@@ -23,7 +23,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Surah is one chapter of the Qur'an.
 type Surah struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Id              int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -124,7 +123,6 @@ func (x *Surah) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// Ayah is one verse of a surah.
 type Ayah struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Id              int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -233,7 +231,6 @@ func (x *Ayah) GetUpdateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-// ListSurahsRequest is the input of ListSurahs.
 type ListSurahsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -270,7 +267,6 @@ func (*ListSurahsRequest) Descriptor() ([]byte, []int) {
 	return file_quran_v1_surah_proto_rawDescGZIP(), []int{2}
 }
 
-// ListSurahsResponse is the output of ListSurahs.
 type ListSurahsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Surahs        []*Surah               `protobuf:"bytes,1,rep,name=surahs,proto3" json:"surahs,omitempty"`
@@ -315,7 +311,6 @@ func (x *ListSurahsResponse) GetSurahs() []*Surah {
 	return nil
 }
 
-// GetSurahRequest is the input of GetSurah.
 type GetSurahRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SurahId       int32                  `protobuf:"varint,1,opt,name=surah_id,json=surahId,proto3" json:"surah_id,omitempty"`
@@ -360,7 +355,6 @@ func (x *GetSurahRequest) GetSurahId() int32 {
 	return 0
 }
 
-// GetSurahResponse is the output of GetSurah.
 type GetSurahResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Surah         *Surah                 `protobuf:"bytes,1,opt,name=surah,proto3" json:"surah,omitempty"`
@@ -405,7 +399,6 @@ func (x *GetSurahResponse) GetSurah() *Surah {
 	return nil
 }
 
-// ListAyahsRequest is the input of ListAyahs.
 type ListAyahsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SurahId       int32                  `protobuf:"varint,1,opt,name=surah_id,json=surahId,proto3" json:"surah_id,omitempty"`
@@ -450,7 +443,6 @@ func (x *ListAyahsRequest) GetSurahId() int32 {
 	return 0
 }
 
-// ListAyahsResponse is the output of ListAyahs.
 type ListAyahsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Ayahs         []*Ayah                `protobuf:"bytes,1,rep,name=ayahs,proto3" json:"ayahs,omitempty"`
@@ -495,7 +487,6 @@ func (x *ListAyahsResponse) GetAyahs() []*Ayah {
 	return nil
 }
 
-// GetAyahRequest is the input of GetAyah.
 type GetAyahRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SurahId       int32                  `protobuf:"varint,1,opt,name=surah_id,json=surahId,proto3" json:"surah_id,omitempty"`
@@ -548,7 +539,6 @@ func (x *GetAyahRequest) GetAyahNumber() int32 {
 	return 0
 }
 
-// GetAyahResponse is the output of GetAyah.
 type GetAyahResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Ayah          *Ayah                  `protobuf:"bytes,1,opt,name=ayah,proto3" json:"ayah,omitempty"`

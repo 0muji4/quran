@@ -1,21 +1,13 @@
 import { test, expect } from '../fixtures/page-fixtures';
 import { testSurahs } from '../fixtures/test-data';
 
-/**
- * Recording Flow E2E Tests
- * Tests the practice screen state transitions in the redesigned UI.
- *
- * Real ASR scoring (which requires non-empty audio and the worker pipeline)
- * is intentionally skipped in CI; we exercise UI state changes only.
- */
+/** Real scoring needs non-empty audio, so CI checks the UI states only. */
 
 test.describe('Recording Flow', () => {
   test.beforeEach(async ({ page }) => {
-    // Grant microphone permission for MediaRecorder.
     await page.context().grantPermissions(['microphone']);
   });
 
-  // Skipped in CI: requires real audio + worker.
   test.skip('should complete full recording and scoring workflow', async ({ recordPage }) => {
     await recordPage.goto(testSurahs.alFatihah.id, 1);
     await recordPage.startRecording();
@@ -97,10 +89,8 @@ test.describe('Recording Flow', () => {
     page,
     recordPage
   }) => {
-    // Re-enable when the signed-in Playwright fixture lands. The
-    // storage gate now drops writes for anonymous users so this
-    // assertion would race the auth state instead of the recording
-    // flow it actually means to exercise.
+    // Skipped until a signed-in fixture exists: the storage gate drops a
+    // signed-out user's writes.
     await recordPage.goto(testSurahs.alFatihah.id, 1);
     await recordPage.startRecording();
     await recordPage.waitForRecordingState();

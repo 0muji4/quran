@@ -1,19 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Playwright configuration for E2E tests
- * Tests run against full Docker Compose stack with real worker processing
- */
 export default defineConfig({
   testDir: './e2e/tests',
 
-  // Match only E2E test files
   testMatch: '**/*.spec.ts',
 
-  // Run tests serially to avoid resource conflicts
   fullyParallel: false,
 
-  // Forbid test.only in CI
   forbidOnly: !!process.env.CI,
 
   // In CI a failed test runs once more, only so Playwright can tell a
@@ -22,57 +15,37 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   failOnFlakyTests: !!process.env.CI,
 
-  // Single worker to avoid DB/Redis conflicts
+  // One worker: the tests share one database.
   workers: 1,
 
-  // Reporters
   reporter: process.env.CI ? [['html'], ['github']] : [['html'], ['list']],
 
-  // Global test timeout (60s per test - scoring jobs are slow)
+  // Scoring is slow.
   timeout: 60000,
 
-  // Assertion timeout
   expect: {
     timeout: 10000
   },
 
-  // Shared test configuration
   use: {
-    // Base URL for tests
     baseURL: process.env.E2E_BASE_URL || 'http://localhost:3000',
 
-    // Capture trace on failure for debugging
     trace: 'retain-on-failure',
 
-    // Screenshots on failure only
     screenshot: 'only-on-failure',
 
-    // Videos on failure only
     video: 'retain-on-failure',
 
-    // Microphone permission is *not* set globally: Playwright only
-    // recognises the `microphone` permission name on Chromium, so
-    // requesting it at the top level causes Firefox / WebKit to throw
-    // `Unknown permission: microphone` from `browser.newContext`
-    // before any test runs. Each Chromium-based project below opts in
-    // explicitly; cross-browser projects (firefox-desktop /
-    // webkit-desktop) intentionally omit it.
+    // Microphone permission is set per project: Playwright knows it only on
+    // Chromium, and Firefox and WebKit fail to create a context with it.
 
-    // Viewport size
     viewport: { width: 1280, height: 720 }
   },
 
-  // Project layout
-  // - chromium-desktop: 1280x720 desktop coverage; skips mobile-only specs
-  // - mobile-iphone / tablet-ipad / desktop-1024: viewport-only overrides for the
-  //   mobile-layout regression specs under e2e/tests/mobile/. Stays on the
-  //   chromium engine so CI's `playwright install chromium` is sufficient.
-  // - firefox-desktop / webkit-desktop: opt-in via E2E_CROSS_BROWSER=true
-  //   (nightly only). Runs the static-UI subset only — explicitly excludes
-  //   the Linux-Chromium-only visual baselines (ADR 0004), the a11y baseline
-  //   (chromium-locked per PR #142), the mobile viewport projects, and the
-  //   MediaRecorder-driven recording-flow spec whose fake-mic flags are
-  //   chromium-specific. See ADR 0017.
+  // The mobile projects run only e2e/tests/mobile/ on Chromium, so CI installs
+  // Chromium alone. Firefox and WebKit run in the nightly only
+  // (E2E_CROSS_BROWSER=true), without the Chromium-only visual, a11y, mobile
+  // and recording specs.
   projects: [
     {
       name: 'chromium-desktop',
@@ -153,7 +126,6 @@ export default defineConfig({
       : [])
   ],
 
-  // Start Docker Compose stack if not already running
   webServer: process.env.CI
     ? undefined
     : {

@@ -1,10 +1,6 @@
 import type { Page } from '@playwright/test';
 
-/**
- * Helpers for seeding the Tilawah localStorage namespace before navigation.
- *
- * Each helper installs an `addInitScript`, so call it BEFORE `page.goto`.
- */
+/** Each helper installs an addInitScript, so call it before page.goto. */
 
 export interface LastPracticedSeed {
   surahId: string;

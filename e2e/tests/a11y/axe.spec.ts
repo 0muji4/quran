@@ -1,25 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-/**
- * Axe-core a11y baseline.
- *
- * Originally scaffolded in Phase 2.3-A with an allow-list of pre-existing
- * violations that 2.3-B〜E were expected to retire one by one. After
- * those PRs (#142–#146) all merged, the only rule that still fires is
- * page-has-heading-one on /practice/[s]/[a]. Everything else is now
- * enforced.
- *
- * If a future change reintroduces a previously-fixed rule, the test
- * fails loudly with the rule ID and helpUrl rather than silently
- * accepting the regression.
- */
-
-// All previously allow-listed rules have been retired. Any new
-// violation surfaces as a hard CI failure with the rule ID and helpUrl.
-// If a future audit cycle catalogues a new pre-existing rule that
-// should land before being fixed, add it here with a comment naming
-// the PR that retires it.
+// Empty: every violation fails the run with its rule ID and help URL.
 const KNOWN_VIOLATIONS: readonly string[] = [];
 
 const KNOWN = new Set<string>(KNOWN_VIOLATIONS);

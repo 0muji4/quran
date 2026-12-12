@@ -24,15 +24,8 @@ services:
     ports:
       - '5432:5432'
     volumes:
-      # Postgres 18 Docker image stores data under a major-version
-      # subdirectory of `/var/lib/postgresql` (e.g.
-      # `/var/lib/postgresql/18/docker/`) to keep pg_upgrade workflows
-      # clean. Mounting the named volume at the parent path is the
-      # upstream-recommended layout for 18+; the 16-era
-      # `/var/lib/postgresql/data` mount makes the 18 entrypoint
-      # refuse to start because it treats the legacy directory as
-      # leftover data from a previous major version. See
-      # docker-library/postgres#37 + #1259.
+      # Postgres 18 keeps its data in a major-version subdirectory and refuses
+      # to start on the old /var/lib/postgresql/data mount.
       - postgres_data:/var/lib/postgresql
 
   # S3-compatible storage. RustFS replaces the archived MinIO server.
@@ -160,20 +153,12 @@ services:
       DATABASE_URL: postgres://app:app@postgres:5432/app?sslmode=disable
       JWT_SECRET: local-jwt-secret
       REFRESH_TOKEN_SECRET: local-refresh-secret
-      # Google sign-in (web). Client ID is public; the secret drives the
-      # auth-code exchange. Both via substitution so the tracked file is not
-      # pinned to a GCP project — set them in ops/docker/.env or via shell
-      # export. Either empty = /auth/google returns 503.
+      # Set in ops/docker/.env or the shell; either empty makes /auth/google
+      # return 503.
       GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
-      # MOCK_SESSION only takes effect when NODE_ENV != production
-      # (apps/bff/src/auth/auth.ts). The BFF Dockerfile pins
-      # NODE_ENV=production for the runtime image, so override it back
-      # to development here — compose.dev.yml is the dev / CI stack and
-      # never deploys to real production (Cloud Run uses its own env).
-      # Without this override, /scoring-jobs/:id and /me/* would 401
-      # against the seeded mock user and the visual result-scene
-      # baseline (db/seed.sql) cannot be rendered.
+      # MOCK_SESSION works only outside production, and the BFF image sets
+      # NODE_ENV=production. This stack never deploys.
       NODE_ENV: development
       MOCK_SESSION: 'true'
       <<: *object-store
@@ -197,7 +182,6 @@ services:
       - bff
     environment:
       BFF_BASE_URL: http://bff:4000
-      # OpenTelemetry configuration
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       OTEL_SERVICE_NAME: quran-web
       SERVICE_VERSION: '0.1.0'

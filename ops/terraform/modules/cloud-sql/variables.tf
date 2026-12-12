@@ -14,7 +14,7 @@ variable "name" {
 }
 
 variable "database_version" {
-  description = "Postgres major version. ADR 0010 pins 16."
+  description = "Postgres major version."
   type        = string
   default     = "POSTGRES_16"
 }
@@ -28,8 +28,6 @@ variable "tier" {
 variable "availability_type" {
   description = <<-EOT
     "ZONAL" (single zone) or "REGIONAL" (multi-zone synchronous HA replica).
-    ZONAL is the default for MVP. Flip to REGIONAL when the
-    "Postgres requires HA" reconsideration trigger in ADR 0001 fires.
     REGIONAL roughly doubles instance cost.
   EOT
   type        = string

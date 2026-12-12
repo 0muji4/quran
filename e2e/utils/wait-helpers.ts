@@ -1,8 +1,5 @@
 import type { Page } from '@playwright/test';
 
-/**
- * Wait for a specific network response
- */
 export async function waitForResponse(
   page: Page,
   urlPattern: string | RegExp,
@@ -20,9 +17,6 @@ export async function waitForResponse(
   );
 }
 
-/**
- * Wait for multiple conditions with retry
- */
 export async function waitWithRetry<T>(
   condition: () => Promise<T>,
   options: {
@@ -51,9 +45,6 @@ export async function waitWithRetry<T>(
   throw new Error(`${errorMessage} (timeout: ${timeout}ms)`);
 }
 
-/**
- * Poll for a condition to be true
- */
 export async function pollUntil(
   condition: () => Promise<boolean>,
   timeout = 30000,

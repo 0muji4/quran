@@ -1,11 +1,6 @@
 import { test, expect } from '../fixtures/page-fixtures';
 import { testSurahs } from '../fixtures/test-data';
 
-/**
- * Navigation E2E Tests
- * Tests basic routing and page navigation in the Tilawah redesign.
- */
-
 test.describe('Navigation', () => {
   test('should navigate from home to practice page via a surah card', async ({
     page,

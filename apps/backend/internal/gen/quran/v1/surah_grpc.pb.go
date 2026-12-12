@@ -28,8 +28,6 @@ const (
 // SurahServiceClient is the client API for SurahService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// SurahService reads Qur'an content.
 type SurahServiceClient interface {
 	// ListSurahs returns every surah in canonical order.
 	ListSurahs(ctx context.Context, in *ListSurahsRequest, opts ...grpc.CallOption) (*ListSurahsResponse, error)
@@ -92,8 +90,6 @@ func (c *surahServiceClient) GetAyah(ctx context.Context, in *GetAyahRequest, op
 // SurahServiceServer is the server API for SurahService service.
 // All implementations must embed UnimplementedSurahServiceServer
 // for forward compatibility.
-//
-// SurahService reads Qur'an content.
 type SurahServiceServer interface {
 	// ListSurahs returns every surah in canonical order.
 	ListSurahs(context.Context, *ListSurahsRequest) (*ListSurahsResponse, error)

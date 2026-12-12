@@ -25,7 +25,6 @@ export const protobufPackage = "quran.v1";
 
 export const protobufFileName = "quran/v1/surah.proto";
 
-/** Surah is one chapter of the Qur'an. */
 export interface Surah {
   id: number;
   nameAr: string;
@@ -37,7 +36,6 @@ export interface Surah {
   updateTime: Date | undefined;
 }
 
-/** Ayah is one verse of a surah. */
 export interface Ayah {
   id: number;
   surahId: number;
@@ -50,42 +48,34 @@ export interface Ayah {
   updateTime: Date | undefined;
 }
 
-/** ListSurahsRequest is the input of ListSurahs. */
 export interface ListSurahsRequest {
 }
 
-/** ListSurahsResponse is the output of ListSurahs. */
 export interface ListSurahsResponse {
   surahs: Surah[];
 }
 
-/** GetSurahRequest is the input of GetSurah. */
 export interface GetSurahRequest {
   surahId: number;
 }
 
-/** GetSurahResponse is the output of GetSurah. */
 export interface GetSurahResponse {
   surah: Surah | undefined;
 }
 
-/** ListAyahsRequest is the input of ListAyahs. */
 export interface ListAyahsRequest {
   surahId: number;
 }
 
-/** ListAyahsResponse is the output of ListAyahs. */
 export interface ListAyahsResponse {
   ayahs: Ayah[];
 }
 
-/** GetAyahRequest is the input of GetAyah. */
 export interface GetAyahRequest {
   surahId: number;
   ayahNumber: number;
 }
 
-/** GetAyahResponse is the output of GetAyah. */
 export interface GetAyahResponse {
   ayah: Ayah | undefined;
 }
@@ -1094,7 +1084,6 @@ export const GetAyahResponse: MessageFns<GetAyahResponse> = {
   },
 };
 
-/** SurahService reads Qur'an content. */
 export type SurahServiceService = typeof SurahServiceService;
 export const SurahServiceService = {
   /** ListSurahs returns every surah in canonical order. */

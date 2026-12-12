@@ -1,7 +1,3 @@
-/**
- * Test data and utilities for E2E tests
- */
-
 export const testSurahs = {
   alFatihah: {
     id: '1',
@@ -38,18 +34,12 @@ export const testAyahs = {
   }
 } as const;
 
-/**
- * Generate a unique session ID for test isolation
- */
 export function generateSessionId(): string {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substr(2, 9);
   return `e2e-test-${timestamp}-${random}`;
 }
 
-/**
- * Wait utility with timeout
- */
 export async function waitFor(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

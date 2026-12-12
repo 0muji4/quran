@@ -1,10 +1,6 @@
--- Per-user practice preferences (Issue #476). Separate table, mirroring
--- the other per-user state (last_practiced / best_scores).
 CREATE TABLE IF NOT EXISTS user_preferences (
     user_id                 UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    -- Slug, not an FK: there is no reciters table yet. The allowed set is
-    -- validated at the BFF, not by a CHECK here, because it changes once a
-    -- reciters source of truth lands.
+    -- A slug, not an FK: there is no reciters table. The BFF validates the set.
     reference_reciter_id    TEXT         NOT NULL DEFAULT 'husary-muallim',
     default_playback_speed  NUMERIC(3,2) NOT NULL DEFAULT 1.00
                             CHECK (default_playback_speed BETWEEN 0.5 AND 2.0),

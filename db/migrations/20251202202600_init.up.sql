@@ -1,10 +1,8 @@
--- Initialize Quran project schema with core study objects.
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 CREATE EXTENSION IF NOT EXISTS "btree_gin";
 CREATE EXTENSION IF NOT EXISTS citext;
 
--- Reference data: Surahs and Ayahs.
 CREATE TABLE IF NOT EXISTS surahs (
     id              SMALLINT PRIMARY KEY,
     name_ar         TEXT        NOT NULL,
@@ -30,39 +28,28 @@ CREATE TABLE IF NOT EXISTS ayahs (
     UNIQUE (surah_id, ayah_number)
 );
 
--- Application accounts. password_hash is nullable so the seeded mock
--- user and any pre-OAuth rows stay valid; /auth/login refuses null.
+-- password_hash is nullable for the seeded mock user and OAuth-only accounts;
+-- /auth/login refuses null.
 CREATE TABLE IF NOT EXISTS users (
     id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     email         CITEXT UNIQUE,
     display_name  TEXT,
     password_hash TEXT,
-    -- Skill bucket the user chose on sign-up. Constrained to the three
-    -- known values so a typo in client code becomes a 23514 instead of
-    -- a render glitch on the profile badge.
     level         TEXT
                   CHECK (level IS NULL OR level IN ('beginner', 'intermediate', 'advanced')),
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    -- Soft-delete marker per ADR-0024. NULL = live; non-NULL = the
-    -- account is scheduled for hard deletion after a 30-day grace
-    -- window. Every authenticated read filters on `deleted_at IS NULL`
-    -- so a deleted user behaves identically to a never-existed user
-    -- until the purge job (PR-E8) physically removes the row.
+    -- Non-NULL while the account waits out its 30-day grace window before the
+    -- purge job deletes it.
     deleted_at    TIMESTAMPTZ
 );
 
--- Partial index lets the daily purge job find purge-eligible rows
--- without scanning live users. The grace-window comparison is done
--- in the WHERE of the purge query itself; this index just narrows
--- the scan to soft-deleted rows.
+-- Lets the purge job find soft-deleted rows without scanning live users.
 CREATE INDEX IF NOT EXISTS users_deleted_at_idx
     ON users (deleted_at)
     WHERE deleted_at IS NOT NULL;
 
--- Text search helpers.
 CREATE INDEX IF NOT EXISTS idx_surahs_name_en_trgm ON surahs USING GIN (name_en gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS idx_ayahs_text_ar_trgm ON ayahs USING GIN (text_ar gin_trgm_ops);
 
--- Metadata lookup acceleration.
 CREATE INDEX IF NOT EXISTS idx_ayahs_metadata_gin ON ayahs USING GIN (metadata);

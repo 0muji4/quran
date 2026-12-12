@@ -1,9 +1,6 @@
 name: Tests
 
-# Called from ci.yml after dorny/paths-filter resolves which stacks
-# changed. Direct push/pull_request triggers are intentionally absent
-# so this workflow only runs through the orchestrator (avoids double
-# execution and lets ci-summary aggregate the result). See ADR 0014.
+# Runs only from ci.yml, so ci-summary can aggregate the result.
 on:
   workflow_call:
     inputs:

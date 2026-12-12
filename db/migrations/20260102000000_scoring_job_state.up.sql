@@ -1,4 +1,3 @@
--- Track scoring job lifecycle state for queued audio evaluations.
 CREATE TABLE IF NOT EXISTS scoring_jobs (
     session_id  TEXT PRIMARY KEY,
     user_id     TEXT,

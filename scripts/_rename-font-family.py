@@ -4,7 +4,7 @@
 OFL §"Reserved Font Name" requires modified copies of an OFL font to
 not use the original Reserved Name. The Amiri OFL designates "Amiri"
 itself as the reserved name; our subset must therefore identify as
-something else when read via CSS / `next/font/local`. ADR 0020.
+something else when read via CSS / `next/font/local`.
 
 Replaces every NameID 1 (Family Name), NameID 4 (Full Font Name) and
 NameID 16 (Preferred Family) record across every platform and language
@@ -20,8 +20,8 @@ from fontTools.ttLib import TTFont
 
 # NameIDs (https://learn.microsoft.com/typography/opentype/spec/name)
 RENAME_IDS = {1, 4, 16}
-# We append " Subset" so the subset is also distinct from any future
-# upstream "Tilawah Amiri Quran" full-font release. ADR 0020 §"Naming".
+# " Subset" keeps the name distinct from any upstream "Tilawah Amiri Quran"
+# release.
 SUFFIX = " Subset"
 
 

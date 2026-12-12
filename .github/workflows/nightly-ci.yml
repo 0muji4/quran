@@ -1,15 +1,7 @@
 name: Nightly Full CI
 
-# Safety net for the path-filter pattern: runs the entire CI graph
-# unconditionally so any silent under-execution caused by a missing
-# entry in .github/filters.yml surfaces within 24h. See ADR 0014
-# §"Why a nightly full-CI is mandatory rather than optional".
-#
-# Also runs the cross-browser e2e matrix (firefox + webkit) that
-# PR-time CI deliberately skips for speed. See ADR 0017.
-#
-# Cron fires from the default branch (currently `develop`). Once
-# `main` exists, this workflow should grow a branch matrix.
+# Runs the whole CI graph, so a file missing from .github/filters.yml shows
+# within a day. Also runs the Firefox and WebKit e2e that PR CI skips.
 on:
   schedule:
     - cron: '0 18 * * *' # 03:00 JST daily, outside Asia working hours
@@ -21,15 +13,9 @@ jobs:
     with:
       force_all: true
 
-  # Catches one-way migrations: a broken DOWN file does not show up in
-  # day-to-day PR CI (we only roll forward there) but bites the moment
-  # an emergency rollback is needed. Running up → down -all → up nightly
-  # against a fresh Postgres surfaces broken reversibility within 24h,
-  # in line with the cadence used by the path-filter safety-net job above.
-  #
-  # Image versions match ops/docker/compose.dev.yml exactly so a passing
-  # nightly is evidence that the same migrate CLI a developer runs locally
-  # (`make db-migrate`) reproduces the same round-trip.
+  # A broken down migration does not show in PR CI, which only rolls forward.
+  # Image versions match ops/docker/compose.dev.yml, so this reproduces `make
+  # db-migrate`.
   migration-roundtrip:
     name: Migration round-trip (up → down → up)
     runs-on: ubuntu-latest
@@ -60,9 +46,7 @@ jobs:
             migrate/migrate:v4.17.1 \
             -path=/migrations -database "$DATABASE_URL" up
 
-      # `down -all` is interactive in the migrate CLI to guard against a
-      # foot-gun in dev shells; piping `y` is the documented way to
-      # confirm it non-interactively in CI.
+      # `down -all` asks for confirmation; piping `y` answers it.
       - name: Roll DOWN all
         run: |
           echo y | docker run --rm -i --network=host \
@@ -77,10 +61,8 @@ jobs:
             migrate/migrate:v4.17.1 \
             -path=/migrations -database "$DATABASE_URL" up
 
-      # Belt-and-braces: after the round-trip the schema must contain the
-      # tables the application reads from, in case a broken DOWN left the
-      # DB in a partially-migrated state that the migrate CLI's own
-      # exit-code did not catch.
+      # In case a broken down migration left the schema partly migrated without
+      # the migrate CLI failing.
       - name: Verify expected tables exist
         run: |
           docker run --rm --network=host \

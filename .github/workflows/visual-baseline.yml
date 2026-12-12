@@ -32,7 +32,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      # Keep the Docker image tag in sync with the installed Playwright.
       - name: Resolve Playwright version
         id: playwright
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -42,8 +41,7 @@ jobs:
       - name: Start the e2e stack
         uses: ./.github/actions/e2e-stack
 
-      # Match e2e.yml's image + host networking so the PNGs match what the
-      # e2e visual job compares against.
+      # The same image and host networking as e2e.yml.
       - name: Regenerate visual baselines
         run: |
           docker run --rm \

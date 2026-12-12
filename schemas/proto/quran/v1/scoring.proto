@@ -7,7 +7,6 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "quran-project/apps/backend/internal/gen/quran/v1;quranpb";
 
-// ScoringService scores recitations.
 service ScoringService {
   // CreateScoringJob scores one recitation synchronously.
   rpc CreateScoringJob(CreateScoringJobRequest) returns (CreateScoringJobResponse);
@@ -24,7 +23,6 @@ enum ScoringStatus {
   SCORING_STATUS_FAILED = 4;
 }
 
-// ScoringJob is one recitation scoring attempt.
 message ScoringJob {
   string session_id = 1;
   string upload_key = 2;
@@ -36,7 +34,6 @@ message ScoringJob {
   google.protobuf.Timestamp create_time = 8;
 }
 
-// CreateScoringJobRequest is the input of CreateScoringJob.
 message CreateScoringJobRequest {
   string session_id = 1;
   string upload_key = 2;
@@ -46,17 +43,14 @@ message CreateScoringJobRequest {
   string reference_audio_key = 6;
 }
 
-// CreateScoringJobResponse is the output of CreateScoringJob.
 message CreateScoringJobResponse {
   ScoringJob job = 1;
 }
 
-// GetScoringJobRequest is the input of GetScoringJob.
 message GetScoringJobRequest {
   string session_id = 1;
 }
 
-// GetScoringJobResponse is the output of GetScoringJob.
 message GetScoringJobResponse {
   ScoringJob job = 1;
 }

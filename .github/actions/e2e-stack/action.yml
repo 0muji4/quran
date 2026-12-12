@@ -18,10 +18,8 @@ runs:
     - name: Setup Docker Buildx
       uses: docker/setup-buildx-action@v4
 
-    # compose.ci.yml names the images and reads their layers from the
-    # GitHub Actions cache. Bake resolves the compose `context: ../..`
-    # against its working directory, which a local `source` sets, so it
-    # must be ops/docker.
+    # Bake resolves the compose `context: ../..` against its working directory,
+    # so `source` must be ops/docker.
     - name: Build app images
       uses: docker/bake-action@v7
       with:
