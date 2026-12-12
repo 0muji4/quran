@@ -18,8 +18,6 @@ class ReminderCoordinatorTest {
     private fun at(text: String, zone: ZoneId = tokyo): ZonedDateTime =
         LocalDateTime.parse(text).atZone(zone)
 
-    // nextAlarm
-
     @Test
     fun `before the set time the alarm is today`() {
         assertEquals(at("2026-12-10T08:00"), ReminderCoordinator.nextAlarm(on, at("2026-12-10T07:00")))
@@ -67,8 +65,6 @@ class ReminderCoordinatorTest {
             ReminderCoordinator.nextAlarm(on.copy(time = "8am"), at("2026-12-10T07:00")),
         )
     }
-
-    // practicedToday
 
     @Test
     fun `a practice earlier on the same local day counts as today`() {

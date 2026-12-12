@@ -116,7 +116,6 @@ class RemoteSyncedHistoryStoreTest {
         store.setLastPracticed(lastPracticed())
         store.awaitPendingWrites()
 
-        // Cache write went through despite the remote failure.
         assertEquals(lastPracticed(), cache.lastPracticed().first())
         assertEquals(1, telemetry.errors.size)
         assertEquals("network", telemetry.errors[0].first.telemetryCode)
@@ -145,9 +144,7 @@ class RemoteSyncedHistoryStoreTest {
         store.refreshFromRemote()
         advanceUntilIdle()
 
-        // Last practiced replaced with the server view.
         assertEquals("fresh", cache.lastPracticed().first()?.surahId)
-        // Best score loaded; malformed key silently skipped.
         assertEquals(99, cache.bestScore("fresh", 1).first()?.score)
         // Newest-first server order preserved after the oldest-first replay.
         val attempts = cache.recentAttempts().first()

@@ -2,15 +2,6 @@ package com.tilawah.android.backend
 
 import com.tilawah.android.app.AppError
 
-/**
- * Test double for [ProfileService]. Each method returns a configurable
- * [Result] (per-call closures where the input matters), and records a
- * `callLog` so ViewModel tests can assert what was invoked with which
- * arguments.
- *
- * Mirrors `MockBackend` (this file's neighbour) and
- * `apps/ios/Tests/QuranRecitationAppTests/MockProfileService.swift`.
- */
 class MockProfileService(
     var fetchCurrentUserResult: Result<AuthUser> = Result.failure(
         AppError.BackendUnavailable("profile.fetch"),

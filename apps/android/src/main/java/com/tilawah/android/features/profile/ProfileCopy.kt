@@ -1,10 +1,6 @@
 package com.tilawah.android.features.profile
 
-/**
- * UI strings for the Profile tab and its modal sheets. Lives in code
- * rather than `strings.xml` until the deferred Arabic translation pass
- * lands (ADR 0009 update 2026-05-09).
- */
+/** In code, not strings.xml, until the Arabic translation. */
 object ProfileCopy {
     const val editEntryLabel: String = "Edit profile"
     const val changeEmailEntryLabel: String = "Change email"

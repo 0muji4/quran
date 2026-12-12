@@ -6,14 +6,8 @@ import android.media.AudioManager
 import com.tilawah.android.app.AppError
 
 /**
- * Centralises `AudioFocus` requests so the recorder and the player do
- * not race for the route. Mirrors the iOS
- * `AudioSessionCoordinator.ensureMode(.playback | .record | .idle)`
- * pattern.
- *
- * Loss callbacks are routed to [onFocusLoss], which the active client
- * is expected to wire when it acquires the focus (so it can pause /
- * stop and surface an [AppError]).
+ * Loss callbacks go to [onFocusLoss], which the active client sets when it
+ * takes focus.
  */
 class AudioFocusCoordinator(private val audioManager: AudioManager) {
 
@@ -31,11 +25,7 @@ class AudioFocusCoordinator(private val audioManager: AudioManager) {
         }
     }
 
-    /**
-     * Ensure the requested [mode] holds audio focus. No-op if the same
-     * mode is already active. Throws [AppError.AudioPlaybackFailed] /
-     * [AppError.AudioRecordingFailed] when the system denies focus.
-     */
+    /** No-op when [mode] already holds focus. */
     @Synchronized
     fun ensureMode(mode: Mode, onLoss: () -> Unit = {}) {
         if (mode == currentMode && currentRequest != null) {

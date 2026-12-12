@@ -3,17 +3,12 @@ package com.tilawah.android.audio
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Audio playback surface used by the Practice (teacher reference) and
- * Result (listen-back) screens. Mirrors iOS `AudioPlayer`.
- *
- * Implementations throw
- * [com.tilawah.android.app.AppError.AudioPlaybackFailed] when
- * the source fails to load or playback is denied audio focus.
+ * Throws [com.tilawah.android.app.AppError.AudioPlaybackFailed] when the source
+ * fails to load or focus is denied.
  */
 interface Player {
     val state: StateFlow<PlayerState>
 
-    /** Load a remote URL or local file path; resets the player. */
     suspend fun load(source: String)
 
     fun play()

@@ -14,12 +14,6 @@ import com.tilawah.android.telemetry.Telemetry
 import com.tilawah.android.telemetry.TelemetryAttribute
 import com.tilawah.android.telemetry.TelemetryEvent
 
-/**
- * Result-detail state container. Mirrors
- * `apps/ios/.../Features/Result/ResultDetailViewModel.swift`. Holds
- * the scoring payload and a pair of [Player]s for listen-back of the
- * teacher reference + the user's own recording.
- */
 class ResultDetailViewModel(
     private val backend: QuranBackend,
     private val telemetry: Telemetry,

@@ -1,6 +1,6 @@
 package com.tilawah.android.snapshot
 
-/** One of the 8 renderings every snapshot is taken in (ADR 0027). */
+/** One of the 8 renderings every snapshot is taken in. */
 data class RenderVariant(
     val dark: Boolean,
     val largeText: Boolean,

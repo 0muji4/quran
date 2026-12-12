@@ -19,11 +19,6 @@ import com.tilawah.android.designsystem.AppTheme
 import com.tilawah.android.designsystem.components.AppRecordButton
 import com.tilawah.android.designsystem.components.AppWaveform
 
-/**
- * The record button and what goes with it. Before recording: a prompt above
- * and a hint below. While recording: the elapsed time beside a recording
- * dot, the live waveform, and the button as a stop button.
- */
 @Composable
 fun RecordingPanel(
     state: PracticeState,
@@ -73,7 +68,6 @@ fun RecordingPanel(
     }
 }
 
-/** "Recording…" and the elapsed time in the recording colour, after a recording dot. */
 @Composable
 private fun RecordingStatus(durationMs: Long) {
     val recording = AppTheme.appColors.recording

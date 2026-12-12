@@ -12,10 +12,6 @@ import kotlinx.coroutines.flow.stateIn
 import com.tilawah.android.storage.Attempt
 import com.tilawah.android.storage.HistoryStore
 
-/**
- * History tab state container. Reads attempts from [HistoryStore] and
- * filters by chip. Mirrors `apps/ios/.../Features/History/HistoryViewModel.swift`.
- */
 class HistoryViewModel(
     historyStore: HistoryStore,
 ) : ViewModel() {
@@ -33,7 +29,7 @@ class HistoryViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** Top-5 distinct surahs (most-recent attempt first) for chip rendering. */
+    /** The five most recent distinct surahs. */
     val filterOptions: StateFlow<List<HistoryFilter>> = attempts
         .map { items ->
             val seen = LinkedHashSet<String>()

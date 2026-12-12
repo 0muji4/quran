@@ -4,13 +4,11 @@ import com.tilawah.android.features.profile.ReminderClock
 import java.time.Instant
 import java.time.ZonedDateTime
 
-/** Decides when the daily reminder alarm goes off and whether it notifies. */
 object ReminderCoordinator {
 
     /**
-     * The first time after [now] at the set local time, computed from the
-     * local date each time so a time zone or daylight saving change does
-     * not shift it. Null when the reminder is off.
+     * Computed from the local date each time, so a time zone or daylight saving
+     * change does not shift it. Null when the reminder is off.
      */
     fun nextAlarm(setting: ReminderSetting, now: ZonedDateTime): ZonedDateTime? {
         if (!setting.enabled) return null

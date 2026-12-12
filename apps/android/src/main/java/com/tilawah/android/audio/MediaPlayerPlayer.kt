@@ -17,12 +17,6 @@ import com.tilawah.android.app.AppError
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/**
- * [Player] backed by [android.media.MediaPlayer]. Sufficient for the
- * teacher-reference and listen-back use cases (single signed URL,
- * pause / resume, rate change). Future swap to ExoPlayer is a single
- * implementation change at the [Player] interface.
- */
 class MediaPlayerPlayer(
     private val focus: AudioFocusCoordinator,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),

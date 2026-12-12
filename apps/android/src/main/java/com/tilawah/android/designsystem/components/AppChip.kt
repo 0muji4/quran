@@ -16,11 +16,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import com.tilawah.android.designsystem.AppTheme
 
-/**
- * A Material 3 assist chip at its default shape, size and colours, for a small
- * setting beside other content, such as the playback speed. Pass
- * [trailingIcon] `Icons.Filled.ArrowDropDown` when the chip opens a menu.
- */
 @Composable
 fun AppChip(
     label: String,
@@ -46,7 +41,6 @@ fun AppChip(
     )
 }
 
-/** Chips with and without a trailing icon, in both states, for previews and snapshot tests. */
 @Composable
 internal fun AppChipSpecimen() {
     Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.space2)) {

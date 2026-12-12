@@ -11,10 +11,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.tilawah.android.app.AppError
 
 /**
- * Wraps Credential Manager's "Sign in with Google" (DD: native Google
- * sign-in, Q4). Given a server-issued nonce, returns the Google ID token,
- * or null if the user dismisses the sheet. `serverClientId` is the web/
- * server OAuth client ID, so the token's `aud` is what the BFF verifies.
+ * `serverClientId` is the web client ID, so the token's `aud` is what the BFF
+ * verifies.
  */
 class GoogleCredentialClient(
     private val context: Context,

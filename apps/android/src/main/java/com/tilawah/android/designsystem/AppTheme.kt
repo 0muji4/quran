@@ -24,20 +24,8 @@ import com.tilawah.android.designsystem.generated.TokenShape
 import com.tilawah.android.designsystem.generated.TokenSpacing
 
 /**
- * Layer 5 of the design system (ADR 0026): binds the generated tokens in
- * `designsystem.generated` to Compose. This is the only main-source file
- * outside that package that imports it; components and screens read
- * colours, spacing and shapes through [AppTheme].
- *
- * - Material 3 roles: [colorScheme], backed by `MaterialTheme.colorScheme`,
- *   so Material components use them with no mapping.
- * - Roles Material 3 has no slot for (recording, verdicts, ornament):
- *   [appColors].
- * - Spacing: [spacing]. Corner radii: [shapes], backed by
- *   `MaterialTheme.shapes`.
- * - Type: [typography], the Material 3 type scale at its default values,
- *   backed by `MaterialTheme.typography`. Quran text, which Material 3 has
- *   no role for: [quranTypography] (ADR 0028).
+ * The only file outside `designsystem.generated` that imports it; components
+ * read tokens through [AppTheme].
  */
 object AppTheme {
     val colorScheme: ColorScheme
@@ -59,7 +47,7 @@ object AppTheme {
         get() = AppQuranTypography
 }
 
-/** Quran text styles, in the bundled Amiri subset. Sizes are `sp`, so they follow the font scale. */
+/** Sizes are `sp`, so they follow the font scale. */
 data class QuranTypography(
     val ayah: TextStyle,
     /** An ayah too long for [ayah], such as 2:255. */
@@ -75,7 +63,6 @@ internal val AppQuranTypography = QuranTypography(
     ayahNumber = TextStyle(fontFamily = AmiriQuran, fontSize = 20.sp),
 )
 
-/** The colours for one appearance. */
 internal data class AppThemeColors(
     val colorScheme: ColorScheme,
     val appColors: AppColors,
@@ -88,7 +75,6 @@ internal fun appThemeColors(darkTheme: Boolean): AppThemeColors =
         AppThemeColors(LightColorScheme, LightAppColors)
     }
 
-/** The Material 3 shape scale, from the generated corner radii. */
 internal val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(TokenShape.extraSmall),
     small = RoundedCornerShape(TokenShape.small),
@@ -102,9 +88,8 @@ private val LocalAppColors = staticCompositionLocalOf<AppColors> {
 }
 
 /**
- * Applies the brand theme. [darkTheme] follows the system setting by
- * default. Android dynamic colour is not used, so the brand palette applies
- * whatever the wallpaper (ADR 0026).
+ * Dynamic colour is not used, so the brand palette applies whatever the
+ * wallpaper.
  */
 @Composable
 fun AppTheme(

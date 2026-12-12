@@ -16,11 +16,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Drives the Practice Preferences card with an optimistic-write model:
- * each edit applies locally at once, fires a single-field `PATCH`, and
- * rolls back with an error message if the server rejects it. The server's
- * echo — not the local guess — becomes the source of truth so a
- * server-side normalisation (e.g. `1` → `1.0`) sticks.
+ * Edits apply at once and roll back if the PATCH fails. The server's echo wins,
+ * so its normalisation sticks.
  */
 class PreferencesViewModel(
     private val client: PreferencesClient,
@@ -38,10 +35,8 @@ class PreferencesViewModel(
     val state: StateFlow<PreferencesUiState> = _state.asStateFlow()
 
     /**
-     * Loads once per instance. A failed load keeps the defaults rather
-     * than blocking the card — "user has no row yet" is the common case
-     * and the BFF returns defaults for it, so a transient fetch error
-     * degrades to the same place.
+     * A failed load keeps the defaults, which the BFF would return for a user
+     * without a row anyway.
      */
     fun load() {
         if (_state.value.isLoaded) return
@@ -55,7 +50,7 @@ class PreferencesViewModel(
         }
     }
 
-    /** Read whenever the screen resumes, since the user can change it in the system settings at any time. */
+    /** Read on every resume: the user can change it in the system settings. */
     fun refreshReminderAuthorization() {
         val permission = permission ?: return
         viewModelScope.launch {
@@ -96,10 +91,6 @@ class PreferencesViewModel(
             onSaved = { reminders?.preferencesSaved(it) },
         ) { it.copy(dailyReminderTime = time) }
 
-    /**
-     * Apply [optimistic] locally, PATCH [patch], and reconcile against the
-     * server echo — or roll back to the pre-edit snapshot on failure.
-     */
     private fun applyEdit(
         patch: PracticePreferencesPatch,
         onSaved: suspend (PracticePreferences) -> Unit = {},
@@ -124,16 +115,12 @@ class PreferencesViewModel(
     }
 }
 
-/** Snapshot the Practice Preferences card observes. */
 data class PreferencesUiState(
     val preferences: PracticePreferences,
-    /** Whether the first GET has resolved — gates the loading affordance. */
     val isLoaded: Boolean,
     val errorMessage: String?,
-    /** Null until first read, and without a [ReminderPermission]. */
     val reminderAuthorization: ReminderAuthorization? = null,
 ) {
-    /** Shown when the reminder is on for the account but this device will not show it. */
     val reminderPermissionNotice: ReminderPermissionNotice?
         get() = if (!preferences.dailyReminderEnabled) {
             null
@@ -146,11 +133,8 @@ data class PreferencesUiState(
         }
 }
 
-/** Why a reminder that is on will not show on this device. */
 enum class ReminderPermissionNotice {
-    /** The app can show the system prompt. */
     NotAsked,
 
-    /** Only the system settings can change it. */
     Denied,
 }

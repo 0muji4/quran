@@ -18,11 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.tilawah.android.designsystem.AppTheme
 
-/**
- * The live input level as a row of bars, one per entry of [levels] (0 to 1),
- * oldest first. It is 56dp tall; each bar is 4dp wide with a 3dp gap, so 28
- * levels take 193dp. It is drawn only: screen readers skip it.
- */
 @Composable
 fun AppWaveform(
     levels: List<Float>,
@@ -52,13 +47,11 @@ private val MIN_BAR_HEIGHT = 4.dp
 private val BAR_WIDTH = 4.dp
 private val BAR_GAP = 3.dp
 
-/** Fixed levels that look like speech, for previews and snapshot tests. */
 internal val specimenLevels: List<Float> = List(28) { i ->
     val wave = kotlin.math.abs(kotlin.math.sin(i * 0.7) * kotlin.math.cos(i * 0.23))
     (0.1 + 0.75 * wave).toFloat()
 }
 
-/** A waveform at speech levels and at silence, for previews and snapshot tests. */
 @Composable
 internal fun AppWaveformSpecimen() {
     AppWaveform(levels = specimenLevels)

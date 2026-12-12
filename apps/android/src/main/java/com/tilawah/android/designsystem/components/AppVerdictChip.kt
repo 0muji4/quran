@@ -21,23 +21,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tilawah.android.designsystem.AppTheme
 
-/** How well part of a recitation went. */
 enum class AppVerdict { Pass, Warn, Fail }
 
-/** How prominent an [AppVerdictChip] is. */
 enum class AppVerdictEmphasis {
-    /** The verdict on the whole recitation: larger type and icon. */
     Overall,
 
-    /** The verdict on one tajweed rule: smaller type and icon. */
     Rule,
 }
 
-/**
- * A verdict in its container colour with an icon (a check, an exclamation
- * mark or a cross), so the verdict does not rely on colour alone. [label]
- * says the verdict in words.
- */
+/** The icon repeats the verdict, so it does not rely on colour alone. */
 @Composable
 fun AppVerdictChip(
     verdict: AppVerdict,
@@ -86,7 +78,6 @@ private val ICON_GAP = 6.dp
 private val OVERALL_ICON_SIZE = 16.dp
 private val RULE_ICON_SIZE = 14.dp
 
-/** Every verdict at both emphases, for previews and snapshot tests. */
 @Composable
 internal fun AppVerdictChipSpecimen() {
     val gap = Arrangement.spacedBy(AppTheme.spacing.space2)

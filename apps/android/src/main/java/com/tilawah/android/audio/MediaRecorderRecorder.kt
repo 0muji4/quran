@@ -19,15 +19,7 @@ import kotlinx.coroutines.launch
 import com.tilawah.android.app.AppError
 import java.io.File
 
-/**
- * [Recorder] backed by [android.media.MediaRecorder]. Polls
- * `getMaxAmplitude()` every [METER_INTERVAL_MS] ms and decays older
- * samples by [METER_DECAY] so the waveform animates smoothly. Mirrors
- * the iOS `AudioRecorder.startMeterTimer()` behaviour.
- *
- * Some Android vendors return 0 amplitude unconditionally; the
- * waveform falls back to a flat low-amplitude render in that case.
- */
+/** Some vendors always report 0 amplitude; the waveform then stays flat. */
 class MediaRecorderRecorder(
     private val context: Context,
     private val focus: AudioFocusCoordinator,
@@ -48,10 +40,7 @@ class MediaRecorderRecorder(
         }
         ensurePermission()
         focus.ensureMode(AudioFocusCoordinator.Mode.Record, onLoss = { cancel() })
-        // OGG/Opus is one of the audio encodings Google Cloud Speech-to-Text v2
-        // can auto-decode with Chirp 3; MPEG-4 / AAC (the original choice here)
-        // is not, so the backend rejected every upload with
-        // "Audio data does not appear to be in a supported encoding".
+        // OGG/Opus, which Chirp 3 decodes; it rejects MPEG-4/AAC.
         val file = File(context.cacheDir, "recording-${System.currentTimeMillis()}.ogg")
         try {
             @Suppress("DEPRECATION")

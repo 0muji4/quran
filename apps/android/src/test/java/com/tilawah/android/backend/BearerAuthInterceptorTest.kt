@@ -128,7 +128,6 @@ class BearerAuthInterceptorTest {
             authSession = session,
             scope = CoroutineScope(SupervisorJob() + dispatcher),
         )
-        // Both attempts get 401 → no infinite loop, session dropped.
         val chain = CapturingChain(responses = listOf(statusResponse(401), statusResponse(401)))
         val interceptor = BearerAuthInterceptor(session, refresher)
 

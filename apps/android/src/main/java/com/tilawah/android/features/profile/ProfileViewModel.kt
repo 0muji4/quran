@@ -19,21 +19,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * State container for the Profile tab. Surfaces the current signed-in
- * user (or `null`) by collecting [AuthSession.sessionFlow] into a
- * `StateFlow`, and exposes a single `signOut()` action that delegates
- * back to the session store.
- *
- * The tab UI flips between signed-out (Sign in / Create an account
- * buttons) and signed-in (display name / email / Sign out) purely from
- * this flow — no extra `mutableStateOf` flags or navigation state.
- *
- * Also owns which account sheet is open ([activeSheet]) and that sheet's
- * ViewModels ([sheetViewModels]), which hold the typed input. Both live
- * here rather than in the composition so they share one lifetime: a
- * rotation keeps both, closing the sheet ends both, and a save that
- * finishes after a rotation still dismisses the sheet on screen, because
- * its callback reaches this same instance.
+ * Owns the open sheet and its ViewModels, so they share one lifetime: a
+ * rotation keeps both, closing the sheet ends both, and a save that finishes
+ * after a rotation still dismisses the sheet.
  */
 class ProfileViewModel(
     private val authSession: AuthSession,
@@ -54,19 +42,15 @@ class ProfileViewModel(
     val activeSheet: StateFlow<ProfileSheet?> = _activeSheet.asStateFlow()
 
     /**
-     * Owner for the open sheet's ViewModels. The Activity's store only
-     * clears when the Activity finishes, which would keep a closed
-     * sheet's draft, passwords included, and show it on the next open.
-     * This store is retained across a rotation and cleared when the
-     * sheet closes, which also cancels any save still running in it.
+     * The Activity's store would keep a closed sheet's draft, passwords
+     * included. This one survives rotation and clears when the sheet closes,
+     * cancelling any save still running.
      */
     val sheetViewModels: ViewModelStoreOwner = object : ViewModelStoreOwner {
         override val viewModelStore = ViewModelStore()
     }
 
     init {
-        // Drop an open sheet if the session disappears under us
-        // (sign-out from another path, token eviction, etc.).
         viewModelScope.launch {
             session.collect { if (it == null) dismissSheet() }
         }
@@ -101,9 +85,8 @@ class ProfileViewModel(
 }
 
 /**
- * The account sheet shown over the Profile tab. [EditProfile] and
- * [ChangeEmail] carry the values read when the sheet opened. They seed
- * the sheet's ViewModel and stay put if the session updates mid-save.
+ * [EditProfile] and [ChangeEmail] carry the values read when the sheet opened,
+ * so a session update mid-save does not change them.
  */
 sealed interface ProfileSheet {
     data class EditProfile(val user: AuthUser) : ProfileSheet

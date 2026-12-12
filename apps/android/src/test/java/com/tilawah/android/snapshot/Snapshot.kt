@@ -10,11 +10,9 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import org.robolectric.RuntimeEnvironment
 
 /**
- * Renders [content] in [variant] and compares it with `src/test/snapshots/<path>`.
- *
- * The configuration is applied before the activity starts, because changing it afterwards
- * recreates the activity. [composeRule] must be an empty rule: it drives the composition so
- * infinite animations stop instead of keeping the capture waiting for idle.
+ * The configuration is applied before the activity starts, because changing it
+ * afterwards recreates the activity. [composeRule] must be an empty rule, so
+ * infinite animations stop instead of blocking idle.
  */
 fun captureSnapshot(
     composeRule: ComposeTestRule,

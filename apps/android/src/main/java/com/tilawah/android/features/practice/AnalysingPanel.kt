@@ -15,9 +15,8 @@ import com.tilawah.android.designsystem.components.AppStepList
 import com.tilawah.android.designsystem.components.AppStepStatus
 
 /**
- * The three scoring steps while the backend scores a recording, with a
- * progress bar that advances one step at a time. The bar never reaches the
- * end: the panel gives way to the score when scoring finishes.
+ * The bar never reaches the end: the panel gives way to the score when scoring
+ * finishes.
  */
 @Composable
 fun AnalysingPanel(

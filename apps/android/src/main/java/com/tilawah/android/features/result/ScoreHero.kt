@@ -15,11 +15,7 @@ import com.tilawah.android.designsystem.components.AppVerdict
 import com.tilawah.android.designsystem.components.AppVerdictChip
 import com.tilawah.android.designsystem.components.AppVerdictEmphasis
 
-/**
- * The score out of 100 with its verdict chip, then the verdict band's
- * headline and advice. Score is whole points out of 100; null shows a dash
- * and no chip.
- */
+/** Null shows a dash and no chip. */
 @Composable
 fun ScoreHero(
     score: Int?,
@@ -66,7 +62,6 @@ fun ScoreHero(
     }
 }
 
-/** The verdict chip a score band shows; none while the score is not in yet. */
 val VerdictBand.appVerdict: AppVerdict?
     get() = when (this) {
         VerdictBand.Mastered, VerdictBand.Great -> AppVerdict.Pass

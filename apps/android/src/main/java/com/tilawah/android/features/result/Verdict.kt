@@ -4,9 +4,8 @@ import androidx.annotation.StringRes
 import com.tilawah.android.R
 
 /**
- * Score band → verdict badge. Thresholds mirror the other clients so the
- * same numeric score never disagrees across platforms; computed locally
- * because the server `verdict` field is never populated.
+ * Computed here because the server never sets `verdict`. Thresholds match the
+ * other clients.
  */
 enum class VerdictBand(
     @StringRes val badgeRes: Int,
@@ -40,7 +39,6 @@ enum class VerdictBand(
     ),
 }
 
-/** `score` is the 0–100 value, or null before scoring resolves. */
 fun verdictBandForScore(score: Int?): VerdictBand = when {
     score == null -> VerdictBand.Awaiting
     score >= 90 -> VerdictBand.Mastered

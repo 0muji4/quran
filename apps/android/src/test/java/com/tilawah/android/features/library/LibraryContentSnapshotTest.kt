@@ -22,7 +22,6 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Renders the Library in each state, in every [RenderVariant] (ADR 0027). */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [SNAPSHOT_SDK], qualifiers = SNAPSHOT_DEVICE)

@@ -296,7 +296,6 @@ class ChangeEmailViewModelTest {
             profileService = service,
             authSession = newSession(makeUser()),
         )
-        // No password set → preflight fails.
         viewModel.setNewEmail("new@example.com")
 
         var dismissed = false

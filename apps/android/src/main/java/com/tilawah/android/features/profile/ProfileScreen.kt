@@ -71,15 +71,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * The Profile tab, on [AppTheme] (ADR 0026) and Material 3 components
- * (ADR 0030). The agreed mockup is the Profile page of the canvas linked
- * from #596. Signed out, it welcomes the user with Sign in and Create an
- * account; signed in, it shows the profile, the practice preferences, the
- * account, and Sign out and Delete account.
- *
- * Navigation between the auth screens and the sheets is the caller's
- * (`ProfileAuthHost`). Practice preferences persist through
- * [PreferencesViewModel].
+ * Navigation to the auth screens and sheets is the caller's (ProfileAuthHost).
  */
 @Composable
 fun ProfileScreen(
@@ -91,8 +83,7 @@ fun ProfileScreen(
     onChangeEmailTapped: () -> Unit,
     onUpdatePasswordTapped: () -> Unit,
     onDeleteAccountTapped: () -> Unit,
-    // Required whenever [session] is non-null; the signed-out shell never
-    // touches it. Defaulted so the signed-out call sites stay terse.
+    // Required whenever [session] is non-null.
     preferencesViewModel: PreferencesViewModel? = null,
     streakDays: Int = 0,
     showReactivationBanner: Boolean = false,
@@ -154,7 +145,6 @@ fun ProfileScreen(
     }
 }
 
-/** Everything the Profile tab can ask its caller to do. */
 internal data class ProfileActions(
     val onSignIn: () -> Unit = {},
     val onSignUp: () -> Unit = {},
@@ -172,14 +162,6 @@ internal data class ProfileActions(
     val onOpenNotificationSettings: () -> Unit = {},
 )
 
-/**
- * The Profile tab drawn from its state, so any state renders without a
- * ViewModel. The top app bar stays in place and the content scrolls below.
- *
- * @param user the signed-in user, or null when signed out.
- * @param preferencesError a failed preference save, shown under the preferences.
- * @param reminderPermissionNotice shown under the reminder rows when this device will not show the reminder.
- */
 @Composable
 internal fun ProfileContent(
     user: StoredAuthUser?,
@@ -315,7 +297,6 @@ private fun SignedIn(
     }
 }
 
-/** The user's initial, name, email, level and streak, and Edit profile. */
 @Composable
 private fun ProfileCard(user: StoredAuthUser, streakDays: Int, onEditProfile: () -> Unit) {
     val spacing = AppTheme.spacing
@@ -366,7 +347,6 @@ private fun ProfileCard(user: StoredAuthUser, streakDays: Int, onEditProfile: ()
     }
 }
 
-/** A level or streak badge: information, not a control, in the secondary container colour. */
 @Composable
 private fun ProfileBadge(text: String, streak: Boolean = false) {
     Surface(shape = AppTheme.shapes.small, color = AppTheme.colorScheme.secondaryContainer) {
@@ -468,7 +448,6 @@ private fun ReminderPermissionRow(notice: ReminderPermissionNotice, actions: Pro
     )
 }
 
-/** A preference chosen from a dropdown anchored to the row; a check marks the current choice. */
 @Composable
 private fun <T> MenuRow(
     label: String,
@@ -570,7 +549,6 @@ private fun ActionRow(label: String, value: String, support: String, action: Str
     )
 }
 
-/** A titled group of rows on a filled card. */
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.space2)) {

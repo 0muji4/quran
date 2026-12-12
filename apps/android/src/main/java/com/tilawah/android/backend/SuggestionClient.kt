@@ -8,7 +8,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.Request
 import java.io.IOException
 
-/** The surah the BFF suggests practising next, from `GET /me/suggestions`. */
 interface SuggestionClient {
     suspend fun suggestion(): SurahSuggestion
 }
@@ -58,7 +57,6 @@ class HttpSuggestionClient(
 @Serializable
 data class SurahSuggestion(val surahId: String)
 
-/** 2xx response shape for `GET /me/suggestions`. */
 @Serializable
 internal data class SuggestionsResponseDto(val suggested: SurahSuggestion)
 

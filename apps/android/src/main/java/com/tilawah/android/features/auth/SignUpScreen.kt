@@ -15,10 +15,8 @@ import com.tilawah.android.app.AppConfig
 import com.tilawah.android.designsystem.AppTheme
 
 /**
- * Create account, on [AppTheme] and Material 3 components (ADR 0030): a top
- * app bar with back, the name, email and password, the level, the terms, then
- * Google and Apple, and the way across to sign in. Back and system back return
- * to sign in, except while the account is being created.
+ * Back and system back return to sign in, except while the account is being
+ * created.
  */
 @Composable
 fun SignUpScreen(
@@ -60,11 +58,7 @@ fun SignUpScreen(
     }
 }
 
-/**
- * The create-account screen drawn from its state, so any state renders
- * without a ViewModel. [onGoogle] is null when the app is not configured for
- * Google.
- */
+/** [onGoogle] is null when the app is not configured for Google. */
 @Composable
 internal fun SignUpContent(
     state: AuthUiState,

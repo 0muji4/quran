@@ -9,13 +9,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Verifies the reactivation notice contract on [AuthSession]
- * implementations: a payload with `reactivated = true` flips the flag
- * on; [AuthSession.acknowledgeReactivationNotice] and [AuthSession.clear]
- * flip it back off; a normal sign-in must not clear a still-pending
- * notice from a prior reactivating sign-in.
- */
 class AuthSessionReactivationTest {
 
     private fun user() = AuthUser(

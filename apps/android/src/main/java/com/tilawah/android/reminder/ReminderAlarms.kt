@@ -16,9 +16,8 @@ import java.time.ZoneId
 private val mutex = Mutex()
 
 /**
- * Keeps one alarm set for the next reminder and decides, when it goes
- * off, whether to notify. Works from what is on the device, because the
- * alarm and the system broadcasts run it with no network or UI.
+ * Works from what is on the device: the alarm and system broadcasts run it with
+ * no network or UI.
  */
 class ReminderAlarms(
     private val settings: ReminderSettingStore,

@@ -18,13 +18,7 @@ import kotlinx.serialization.json.Json
 import java.io.IOException
 
 /**
- * Production [AuthSession] backed by Jetpack DataStore Preferences.
- * Follows the same pattern as [DataStoreHistoryStore]: a single key,
- * JSON-encoded value, and `IOException` recovery on the read flow.
- *
- * Writes raise [AppError.StorageUnavailable] on `IOException` so
- * ViewModel sign-in / sign-out handlers can surface a recoverable
- * error rather than crashing the activity.
+ * Reads recover from IOException; writes throw [AppError.StorageUnavailable].
  */
 class DataStoreAuthSession(
     private val dataStore: DataStore<Preferences>,
@@ -32,10 +26,8 @@ class DataStoreAuthSession(
 ) : AuthSession {
 
     private val sessionKey = stringPreferencesKey(SESSION_KEY)
-    // Notice is intentionally process-lifetime: ADR 0024 §4 says the
-    // banner is a one-shot UI hint, not a durable account state, so
-    // persisting it would re-show it after an app restart and a tab
-    // switch — exactly the spam we want to avoid.
+    // Not persisted: the banner is a one-shot hint, and a restart must not show
+    // it again.
     private val notice = MutableStateFlow(false)
 
     override fun sessionFlow(): Flow<StoredSession?> = dataStore.data

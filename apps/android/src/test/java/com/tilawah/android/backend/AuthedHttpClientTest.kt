@@ -149,7 +149,6 @@ class AuthedHttpClientTest {
                 client.send(Request.Builder().url(server.url("/auth/me")).get().build())
             }
         }
-        // Refresh rejected → session dropped so the UI flips to signed-out.
         assertNull(session.sessionFlow().first())
     }
 
@@ -163,7 +162,6 @@ class AuthedHttpClientTest {
             scope = CoroutineScope(SupervisorJob() + dispatcher),
         )
         val client = DefaultAuthedHttpClient(session, OkHttpClient(), tokenRefresher = refresher)
-        // Both attempts return 401 → confirmed sign-out, no infinite loop.
         server.enqueue(MockResponse().setResponseCode(401))
         server.enqueue(MockResponse().setResponseCode(401))
 

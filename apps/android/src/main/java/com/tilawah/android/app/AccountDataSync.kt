@@ -10,9 +10,7 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Decides when the signed-in account's data (history, suggestion and
- * reminder setting) is pulled from BFF into the device, and wipes it on
- * sign-out so the previous account's data never shows up for the next one.
+ * Wipes the account's data on sign-out, so it never shows for the next account.
  */
 class AccountDataSync(
     private val historyStore: HistoryStore,
@@ -35,7 +33,6 @@ class AccountDataSync(
         }
     }
 
-    /** Picks up practice done on another device while the app was in the background. */
     suspend fun didBecomeActive(signedIn: Boolean) {
         // Without a previous refresh, `sessionChanged` has not run yet and
         // will do the first one.
@@ -44,7 +41,6 @@ class AccountDataSync(
         refresh()
     }
 
-    /** A new practice changes what the BFF suggests next. */
     suspend fun historyChanged(signedIn: Boolean) {
         val practicedAt = historyStore.lastPracticed().first()?.practicedAt ?: return
         if (!signedIn || practicedAt == lastSeenPracticedAt) return
@@ -66,10 +62,7 @@ class AccountDataSync(
     }
 
     companion object {
-        /**
-         * Matches the web client's `REFRESH_INTERVAL_MS`, so both surfaces
-         * converge at the same rate when the user switches between them.
-         */
+        /** Matches the web client's REFRESH_INTERVAL_MS. */
         val FOREGROUND_REFRESH_THROTTLE: Duration = Duration.ofSeconds(30)
     }
 }

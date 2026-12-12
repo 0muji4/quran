@@ -10,23 +10,19 @@ import com.tilawah.android.storage.LastPracticed
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** A graded recording the Practice tab shows in place of the ayah. */
 @Serializable
 data class PracticeResult(val jobId: String, val recordingPath: String?)
 
-/** A [PracticeTabState] kept across activity recreation, such as a rotation. */
 @Composable
 fun rememberPracticeTabState(initial: LastPracticed): PracticeTabState =
     rememberSaveable(saver = PracticeTabState.Saver) { PracticeTabState(initial) }
 
-/** What the Practice tab shows: the ayah being practised and, once graded, its result. */
 class PracticeTabState(initial: LastPracticed) {
     var target: LastPracticed by mutableStateOf(initial)
         private set
     var result: PracticeResult? by mutableStateOf(null)
         private set
 
-    /** Starts practising [target]. A result from an earlier ayah no longer applies. */
     fun open(target: LastPracticed) {
         this.target = target
         result = null

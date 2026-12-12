@@ -33,9 +33,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val telemetry: Telemetry = TraceTelemetry(tag = AppConfig.TELEMETRY_SUBSYSTEM)
         val authApi: AuthApi = OkHttpAuthApi()
-        // Mirrors the HistoryStore fallback in AppRoot: degrade to a
-        // process-lifetime session if DataStore is unavailable so the
-        // Profile tab still works for the current launch.
+        // Without DataStore the session lasts for this process only, so Profile
+        // still works.
         val authSession: AuthSession = try {
             DataStoreAuthSession(applicationContext.authDataStore)
         } catch (_: Throwable) {

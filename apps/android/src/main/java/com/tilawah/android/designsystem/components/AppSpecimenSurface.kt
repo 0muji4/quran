@@ -10,11 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.tilawah.android.designsystem.AppTheme
 
-/**
- * The page a component specimen is drawn on, in `@Preview` functions and in
- * the component snapshot tests: the theme's surface colour, with the
- * specimen's rows stacked at a 16dp margin.
- */
 @Composable
 internal fun AppSpecimenSurface(content: @Composable ColumnScope.() -> Unit) {
     AppTheme {

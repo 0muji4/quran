@@ -21,10 +21,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Renders the four Profile sheets in each state, in every [RenderVariant]
- * (ADR 0027). Edit profile is a full-screen dialog at a phone's height; the
- * bottom sheets are drawn on the sheet's container colour and shape, without
- * the modal around them.
+ * Edit profile is a full-screen dialog at a phone's height; the bottom sheets
+ * are drawn without the modal around them.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

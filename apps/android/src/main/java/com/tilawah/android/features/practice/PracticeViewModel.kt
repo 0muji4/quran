@@ -27,13 +27,6 @@ import com.tilawah.android.telemetry.TelemetryEvent
 import java.time.Instant
 import java.util.UUID
 
-/**
- * Practice tab state container. Mirrors
- * `apps/ios/.../Features/Practice/PracticeViewModel.swift`. Drives
- * the full Recording -> Uploading -> Analysing -> Done arc; PR 16
- * adds the analysing checklist UI + error panel; PR 17 wires the
- * Result navigation.
- */
 class PracticeViewModel(
     private val backend: QuranBackend,
     private val recorder: Recorder,
@@ -69,7 +62,6 @@ class PracticeViewModel(
         viewModelScope.launch { loadReference() }
     }
 
-    /** Suspending helper exposed for unit tests. */
     suspend fun loadAyah() {
         try {
             _ayah.value = backend.ayah(surahId, ayahNumber)
@@ -158,7 +150,6 @@ class PracticeViewModel(
         _state.value = PracticeState.Idle
     }
 
-    /** Convenience used by PracticeScreen's Replay action. */
     fun viewModelScopeLaunchUploadAndScore(recording: RecordingResult) {
         viewModelScope.launch { uploadAndScore(recording) }
     }
@@ -182,7 +173,6 @@ class PracticeViewModel(
         }
     }
 
-    /** Suspending helper exposed for unit tests; safe to call directly. */
     suspend fun uploadAndScore(recording: RecordingResult) {
         _state.value = PracticeState.Uploading
         try {

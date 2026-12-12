@@ -11,7 +11,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
-/** The suggested surah with what the reminder needs to name it. */
 @Serializable
 data class SuggestedSurah(
     val surahId: String,
@@ -61,7 +60,6 @@ class DataStoreSuggestionStore(
     }
 }
 
-/** In-process [SuggestionStore] for unit tests and Compose previews. */
 class InMemorySuggestionStore(private var stored: SuggestedSurah? = null) : SuggestionStore {
     override suspend fun suggestion(): SuggestedSurah? = stored
 

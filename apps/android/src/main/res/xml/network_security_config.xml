@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Cleartext is permitted only for localhost and 10.0.2.2 (the Android
-  emulator's alias for the host machine's localhost). All other hosts
-  must use HTTPS. Production traffic targets the BFF over TLS.
--->
+<!-- 10.0.2.2 is the emulator's alias for the host. -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">localhost</domain>

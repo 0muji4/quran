@@ -75,8 +75,6 @@ class HttpPreferencesClientTest {
         assertEquals(1.25, echoed.defaultPlaybackSpeed, 0.0)
         val request = server.takeRequest()
         assertEquals("PATCH", request.method)
-        // Unsent fields are dropped on the wire so a PATCH never clobbers a
-        // column it didn't touch.
         val body = request.body.readUtf8()
         assertTrue(body.contains("defaultPlaybackSpeed"))
         assertFalse(body.contains("referenceReciterId"))

@@ -26,14 +26,8 @@ import com.tilawah.android.backend.SurahSummary
 import com.tilawah.android.designsystem.AppTheme
 
 /**
- * One surah in the Library list, as a Material 3 list item: the surah's
- * number, its English name with the revelation place, ayah count and best
- * score under it, and its Arabic name at the end. The surah the user left
- * off at ([resume]) carries a bookmark.
- *
- * @param canonicalNumber the surah's 1–114 number, derived from `surah.id`
- *   by the caller (falling back to the list position).
- * @param bestScore the best score out of 100, or null before the first attempt.
+ * @param canonicalNumber the 1–114 number, which the caller derives from
+ * `surah.id` or the list position.
  */
 @Composable
 fun SurahRow(
@@ -83,7 +77,7 @@ fun SurahRow(
     )
 }
 
-/** A surah's Arabic name in Amiri, right to left whatever the interface direction. */
+/** Right to left whatever the interface direction. */
 @Composable
 internal fun SurahNameArabic(name: String, modifier: Modifier = Modifier) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

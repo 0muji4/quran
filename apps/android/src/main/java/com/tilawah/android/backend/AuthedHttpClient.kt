@@ -10,29 +10,13 @@ import okhttp3.Request
 import okhttp3.Response
 
 /**
- * Authenticated HTTP transport for the BFF REST surface.
- *
- * Production [DefaultAuthedHttpClient] reads the latest access token
- * from [AuthSession] and attaches it as `Authorization: Bearer <token>`
- * on every outbound request. Callers receive the raw [Response] so they
- * can map domain status codes (400 / 404 / 409 / 422 / …) themselves.
- *
- * When a [TokenRefresher] is wired in, a 401 response triggers a single
- * rotate-and-retry: the refresh is coalesced across concurrent callers
- * by [TokenRefresher], the request is replayed with the new access
- * token, and only a second 401 (or a confirmed refresh failure) drops
- * the session.
- *
- * Mirrors the seam iOS exposes via `AuthHTTPClient.send(URLRequest)`
- * (`apps/ios/Sources/QuranRecitationApp/Backend/AuthHTTPClient.swift`).
+ * A 401 triggers one refresh and retry; only a second 401 or a failed refresh
+ * drops the session.
  */
 interface AuthedHttpClient {
     /**
-     * Send [request] with the current access token attached. Throws
-     * [AppError.InvalidCredentials] when no session is stored or when
-     * the rotated token is also rejected — that condition is
-     * unrecoverable here, so the caller is expected to route the user
-     * back to sign-in rather than retry.
+     * Throws [AppError.InvalidCredentials] when there is no session or the
+     * refreshed token is rejected too.
      */
     suspend fun send(request: Request): Response
 }
@@ -59,9 +43,7 @@ class DefaultAuthedHttpClient(
         val rotated = try {
             tokenRefresher.refresh()
         } catch (cause: AppError.InvalidCredentials) {
-            // Refresh token revoked / replayed → the session is dead.
-            // Drop it locally so the UI flips back to the signed-out
-            // shell on the next observation.
+            // The refresh token was revoked or replayed: the session is dead.
             authSession.clear()
             throw cause
         } catch (cause: AppError) {

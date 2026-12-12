@@ -3,11 +3,7 @@ package com.tilawah.android.features.auth
 import androidx.compose.runtime.Immutable
 import com.tilawah.android.app.AppError
 
-/**
- * Snapshot consumed by `SignInScreen` / `SignUpScreen`. `displayName`,
- * `level`, and `agreedToTerms` are only read by the sign-up form;
- * `agreedToTerms` is not sent to the BFF.
- */
+/** `agreedToTerms` is not sent to the BFF. */
 @Immutable
 data class AuthUiState(
     val email: String = "",

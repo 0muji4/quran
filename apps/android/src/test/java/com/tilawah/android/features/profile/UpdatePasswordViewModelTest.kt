@@ -211,7 +211,6 @@ class UpdatePasswordViewModelTest {
     fun `submit short-circuits when preflight fails`() = runTest {
         val service = MockProfileService()
         val viewModel = UpdatePasswordViewModel(profileService = service)
-        // Only new password set → preflight fails.
         viewModel.setNewPassword("new-password-1")
 
         var dismissed = false

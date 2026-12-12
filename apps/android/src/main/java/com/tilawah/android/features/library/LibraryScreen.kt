@@ -47,11 +47,6 @@ import com.tilawah.android.designsystem.components.AppPanel
 import com.tilawah.android.designsystem.components.AppPanelTone
 import com.tilawah.android.storage.LastPracticed
 
-/**
- * The Library tab, on [AppTheme] (ADR 0026) and Material 3 components
- * (ADR 0030). The agreed mockup is the Library page of the canvas linked
- * from #596.
- */
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
@@ -95,12 +90,8 @@ fun LibraryScreen(
 }
 
 /**
- * The Library drawn from its state, so any state renders without a
- * ViewModel. The top app bar and the search bar stay in place; the Continue
- * card, the filter chips and the surahs scroll below them.
- *
- * The Continue card resumes [lastPracticed] whenever there is one. Without
- * one, once the surahs are in, it offers to start at the first surah.
+ * Without [lastPracticed], the Continue card offers to start at the first surah
+ * once the surahs are in.
  */
 @Composable
 internal fun LibraryContent(
@@ -193,10 +184,7 @@ private fun LibraryTopBar() {
     TopAppBar(title = { Text(text = stringResource(R.string.library_title)) })
 }
 
-/**
- * A Material 3 search bar that filters the list as the user types. It does
- * not expand into a search view: the results are the list below it.
- */
+/** Does not expand into a search view: the results are the list below. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LibrarySearchBar(
@@ -234,7 +222,6 @@ private fun LibrarySearchBar(
     }
 }
 
-/** One filter chip per [LibraryFilter], in a row that scrolls sideways when it does not fit. */
 @Composable
 private fun FilterChips(
     selection: LibraryFilter,
@@ -283,7 +270,6 @@ private fun filterLabel(filter: LibraryFilter, totalCount: Int?): String = when 
     LibraryFilter.Short -> stringResource(R.string.library_filter_short)
 }
 
-/** No surah matches the search and filter. */
 @Composable
 private fun NoMatch() {
     Column(

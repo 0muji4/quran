@@ -2,13 +2,7 @@ package com.tilawah.android.backend
 
 import java.io.File
 
-/**
- * Backend facade. Hides the transport (Apollo Kotlin / OkHttp) from
- * the View / ViewModel layer; every implementation throws only
- * [com.tilawah.android.app.AppError] across this seam.
- *
- * Mirrors `apps/ios/.../Backend/QuranBackend.swift`. See ADR 0006.
- */
+/** Implementations throw only [com.tilawah.android.app.AppError]. */
 interface QuranBackend {
 
     suspend fun surahs(limit: Int? = null, offset: Int? = null): List<SurahSummary>
@@ -17,13 +11,8 @@ interface QuranBackend {
 
     suspend fun ayah(surahId: String, ayahNumber: Int): AyahDetail?
 
-    /**
-     * Fetch every ayah of a surah. Used by the legacy MVP picker; the
-     * design-aligned Practice flow consumes [ayah] one at a time.
-     */
     suspend fun ayahs(surahId: String): List<AyahDetail>
 
-    /** REST `GET /reference-audio?surah=N&ayah=M`. */
     suspend fun referenceAudio(surahId: String, ayah: Int): ReferenceAudio
 
     suspend fun requestSignedUploadUrl(
@@ -31,7 +20,6 @@ interface QuranBackend {
         contentType: String,
     ): SignedUploadPayload
 
-    /** PUT the local recording to the S3-signed URL. */
     suspend fun uploadAudio(file: File, signedUrl: String, contentType: String)
 
     suspend fun createScoringJob(

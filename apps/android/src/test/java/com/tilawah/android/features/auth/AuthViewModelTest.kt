@@ -40,7 +40,6 @@ class AuthViewModelTest {
         assertTrue(success)
         assertFalse(viewModel.state.value.pending)
         assertNull(viewModel.state.value.error)
-        // The API receives the trimmed email.
         assertEquals("noor@example.com", api.lastSignInEmail)
     }
 
@@ -116,7 +115,6 @@ class AuthViewModelTest {
         assertFalse(success)
         assertFalse(viewModel.state.value.pending)
         assertEquals(AppError.InvalidCredentials, viewModel.state.value.error)
-        // sessionFlow stays null — session save was never reached.
         assertNull(session.sessionFlow().first())
     }
 
@@ -322,7 +320,6 @@ class AuthViewModelTest {
         user = AuthUser("u-1", "noor@example.com", "Noor"),
     )
 
-    /** Sets every field away from its default, as a user would on the sign-up form. */
     private fun AuthViewModel.fillForm() {
         setEmail("noor@example.com")
         setPassword("correct-horse")

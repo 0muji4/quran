@@ -3,15 +3,6 @@ package com.tilawah.android.app
 import androidx.annotation.StringRes
 import com.tilawah.android.R
 
-/**
- * Single error type that every layer (Backend, Audio, Storage) converts
- * to before throwing across protocol boundaries. Centralising error
- * vocabulary is what lets the View, telemetry, and retry policy share
- * one when() switch.
- *
- * Mirrors `apps/ios/Sources/QuranRecitationApp/App/AppError.swift`.
- * See ADR 0006 (layer boundaries) and ADR 0009 (i18n).
- */
 sealed class AppError(message: String? = null, cause: Throwable? = null) :
     Throwable(message, cause) {
 
@@ -46,8 +37,8 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
     data object EmailInUse : AppError(message = "email already in use")
 
     /**
-     * BFF `POST /auth/google` returned 409 — the email already has an
-     * account that must be linked by signing in with the password first.
+     * BFF `POST /auth/google` returned 409: the email has an account that must
+     * be linked by password sign-in first.
      */
     data object GoogleLinkRequired : AppError(message = "google account link required")
 
@@ -62,9 +53,7 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
         AppError(message = "validation failed: $reason")
 
     /**
-     * Whether the action that produced this error can be retried as-is
-     * (without user intervention beyond a button tap). Drives the
-     * choice between "Replay" and "Record again" in the Practice
+     * Drives the choice between "Replay" and "Record again" in the Practice
      * error panel.
      */
     val isRetriable: Boolean
@@ -77,9 +66,8 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
         }
 
     /**
-     * Stable identifier emitted as the `error_code` attribute on
-     * telemetry events such as `practice.scoring.failed`. See
-     * `docs/telemetry.md` and `apps/ios/.../Telemetry/Telemetry.swift`.
+     * The `error_code` attribute on telemetry events such as
+     * `practice.scoring.failed`.
      */
     val telemetryCode: String
         get() = when (this) {
@@ -99,11 +87,6 @@ sealed class AppError(message: String? = null, cause: Throwable? = null) :
             is ValidationFailed -> "validation_failed"
         }
 
-    /**
-     * @StringRes for the user-facing title. Resolve via
-     * `stringResource(error.titleRes)` in Composables or
-     * `context.getString(error.titleRes)` elsewhere.
-     */
     @get:StringRes
     val titleRes: Int
         get() = when (this) {

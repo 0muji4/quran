@@ -8,22 +8,8 @@ import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
 
 /**
- * Decorator that gates every [HistoryStore] operation by the signed-in
- * state of the current session. Reads emit nil / empty for anonymous
- * users, writes are silently dropped, and [clear] always delegates so
- * callers can wipe the cache irrespective of session state (used on
- * sign-out — see `AppRoot`).
- *
- * Why a decorator rather than inline gates at each ViewModel call
- * site: a new write path could be added later and forget the
- * signed-in check; centralising the gate at the storage seam
- * prevents that drift. ADR 0021 §"Decision (1)" defines the
- * invariant the gate enforces.
- *
- * Reads follow [signedIn], so a flow collected before sign-in starts
- * emitting the cache once the user signs in. Writes check its current value.
- *
- * Mirrors `apps/ios/Sources/QuranRecitationApp/Storage/SignInGatedHistoryStore.swift`.
+ * Gating at the storage seam means a new write path cannot forget the signed-in
+ * check. Reads follow [signedIn]; writes check its current value.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SignInGatedHistoryStore(
@@ -64,20 +50,14 @@ class SignInGatedHistoryStore(
     }
 
     /**
-     * Always delegates — callers (sign-out) need to wipe the cache
-     * regardless of the current session state, otherwise a race where
-     * [signedIn] flips before [clear] lands would strand the
-     * previous user's records.
+     * Always delegates: sign-out must wipe the cache even after [signedIn] has
+     * flipped.
      */
     override suspend fun clear() {
         base.clear()
     }
 
-    /**
-     * Delegates without gating. AppRoot calls this exactly when the
-     * gate is about to flip to signed-in, so a guard here would race
-     * the bridge that flips it.
-     */
+    /** Not gated: AppRoot calls this just as the gate flips to signed in. */
     override suspend fun refreshFromRemote() {
         base.refreshFromRemote()
     }

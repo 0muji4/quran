@@ -9,12 +9,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.IOException
 
-/**
- * Tiny REST client for `GET /reference-audio?surah=N&ayah=M`. The
- * GraphQL schema does not yet expose teacher-reference audio, so this
- * lives as a sibling of [ApolloQuranBackend] and is composed into the
- * facade. See `apps/bff/src/rest/rest.ts`.
- */
+/** The GraphQL schema has no teacher audio, so this calls REST. */
 class ReferenceAudioClient(
     private val httpClient: OkHttpClient = OkHttpClient(),
     private val baseUrl: String = AppConfig.restBaseUrl,

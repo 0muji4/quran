@@ -11,17 +11,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Backs the Update Password sheet. Owns the three input fields, the
- * client-side preflight rules, and the submit lifecycle. Mirrors the
- * iOS `UpdatePasswordViewModel` and the web `UpdatePasswordButton`
- * modal — every preflight rule here also runs server-side (BFF zod +
- * `verifyPassword`), so the client checks are UX guards rather than
- * security boundaries.
- *
- * No session-store write on success: the BFF deliberately leaves
- * refresh tokens alive across the rotation so a user can change their
- * password without being signed out on every device. The sheet just
- * dismisses.
+ * No session write on success: the BFF keeps refresh tokens alive, so other
+ * devices stay signed in.
  */
 class UpdatePasswordViewModel(
     private val profileService: ProfileService,
@@ -102,10 +93,8 @@ class UpdatePasswordViewModel(
     }
 
     private fun messageFor(error: AppError): String = when (error) {
-        // ProfileService maps the BFF's 422 ("current password is
-        // incorrect") to InvalidCredentials. The expired-token 401
-        // path is handled separately, so this branch is unambiguously
-        // the wrong-current-password case.
+        // ProfileService maps the BFF's 422 to InvalidCredentials, so this is a
+        // wrong current password.
         AppError.InvalidCredentials -> "Current password is incorrect."
         is AppError.ValidationFailed -> "Please check the form and try again."
         AppError.TooManyRequests -> "Too many attempts. Wait a while and try again."
@@ -115,9 +104,7 @@ class UpdatePasswordViewModel(
 
     private companion object {
         /**
-         * Minimum length enforced here and by the BFF zod schema on
-         * `/auth/signup`. Keep in lockstep — see
-         * `apps/bff/src/auth/routes.ts`.
+         * Must match the BFF's sign-up minimum in apps/bff/src/auth/routes.ts.
          */
         const val MIN_NEW_PASSWORD_LENGTH = 8
         const val FALLBACK_MESSAGE = "Couldn't update password. Try again."

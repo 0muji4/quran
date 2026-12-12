@@ -8,7 +8,6 @@ import com.tilawah.android.backend.SurahSummary
 val Ikhlas = SuggestedSurah(surahId = "112", nameEn = "Al-Ikhlas", ayahCount = 4)
 val Asr = SuggestedSurah(surahId = "103", nameEn = "Al-Asr", ayahCount = 3)
 
-/** A backend that knows the surahs of [Ikhlas] and [Asr]. */
 fun backendKnowingSuggestedSurahs(): MockBackend = MockBackend(
     surahLookup = { id ->
         Result.success(

@@ -66,13 +66,7 @@ import com.tilawah.android.R
 import com.tilawah.android.app.AppError
 import com.tilawah.android.designsystem.AppTheme
 
-// The pieces the sign-in and create-account screens share, on AppTheme and
-// Material 3 components (ADR 0030).
-
-/**
- * The frame of an auth screen: a top app bar with back and the [title], then
- * the form, which scrolls. Back is disabled while a request is in flight.
- */
+/** Back is disabled while a request is in flight. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AuthScaffold(
@@ -109,16 +103,11 @@ internal fun AuthScaffold(
     }
 }
 
-/** The line under the top app bar that says what the screen is for. */
 @Composable
 internal fun AuthLede(text: String) {
     Text(text = text, style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.onSurfaceVariant)
 }
 
-/**
- * A Material 3 outlined text field with its label and supporting text. A
- * [password] field hides its text, with a button to show it.
- */
 @Composable
 internal fun AuthTextField(
     label: String,
@@ -162,7 +151,6 @@ internal fun AuthTextField(
     )
 }
 
-/** A failed sign-in or sign-up and what to do next, in the error colour, read out when it appears. */
 @Composable
 internal fun AuthError(error: AppError, modifier: Modifier = Modifier) {
     val color = AppTheme.colorScheme.error
@@ -191,10 +179,6 @@ internal fun AuthError(error: AppError, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The full-width submit button. While [pending], it shows a spinner and
- * [pendingLabel], and stays disabled.
- */
 @Composable
 internal fun AuthSubmitButton(
     label: String,
@@ -217,7 +201,6 @@ internal fun AuthSubmitButton(
     }
 }
 
-/** "or" between the email form and the other ways to sign in. */
 @Composable
 internal fun AuthOrDivider() {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -233,9 +216,8 @@ internal fun AuthOrDivider() {
 }
 
 /**
- * Continue with Google, enabled when the app is configured for it
- * ([onGoogle] is not null) and nothing is in flight, and Continue with Apple,
- * which is not built yet and stays disabled.
+ * Google is enabled only when configured ([onGoogle] is not null) and nothing
+ * is in flight. Apple is not built yet and stays disabled.
  */
 @Composable
 internal fun AuthProviderButtons(onGoogle: (() -> Unit)?, enabled: Boolean) {
@@ -272,7 +254,6 @@ internal fun AuthProviderButtons(onGoogle: (() -> Unit)?, enabled: Boolean) {
     }
 }
 
-/** The way across to the other auth screen: a prompt and a text button. */
 @Composable
 internal fun AuthFooter(prompt: String, action: String, onAction: () -> Unit, enabled: Boolean) {
     Row(
@@ -287,7 +268,6 @@ internal fun AuthFooter(prompt: String, action: String, onAction: () -> Unit, en
     }
 }
 
-/** The self-declared level, as radio list items on a filled card, with a note that it can change later. */
 @Composable
 internal fun AuthLevelSection(selection: Level, onSelect: (Level) -> Unit, enabled: Boolean) {
     val spacing = AppTheme.spacing
@@ -330,10 +310,6 @@ internal fun AuthLevelSection(selection: Level, onSelect: (Level) -> Unit, enabl
     }
 }
 
-/**
- * The terms checkbox. When the terms were not accepted on submit ([error]),
- * the box and its label turn the error colour and the reason shows under them.
- */
 @Composable
 internal fun AuthTermsRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean, error: Boolean) {
     val spacing = AppTheme.spacing

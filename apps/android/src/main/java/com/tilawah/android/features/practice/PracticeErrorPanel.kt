@@ -20,14 +20,9 @@ import com.tilawah.android.designsystem.components.AppPanel
 import com.tilawah.android.designsystem.components.AppPanelTone
 
 /**
- * The panel for any [PracticeState.Error]: what went wrong, then Replay and
- * Record again.
- *
- * The copy is this panel's own ("Couldn't hear that" / "Try again — move
- * closer to the mic") rather than [AppError.titleRes], because the error
- * strings are shared across screens. The scoring limit is the exception:
- * moving closer or replaying cannot help, so it shows the [AppError] copy
- * and only Record again.
+ * Uses its own copy, not [AppError.titleRes], because the error strings are
+ * shared across screens. The scoring limit is the exception: it shows the
+ * [AppError] copy and only Record again.
  */
 @Composable
 fun PracticeErrorPanel(

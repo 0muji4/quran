@@ -30,11 +30,6 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/**
- * The card at the top of the Library that resumes the last session: the
- * surah in English and Arabic, how far into it the user got and when, and a
- * button to resume at that ayah.
- */
 @Composable
 fun ContinueCard(
     entry: LastPracticed,
@@ -74,10 +69,6 @@ fun ContinueCard(
     }
 }
 
-/**
- * The same card for a user with no session yet: an invitation to start, with
- * a button that opens the first surah at ayah 1.
- */
 @Composable
 fun GetStartedCard(
     onStart: () -> Unit,
@@ -111,7 +102,6 @@ private fun Eyebrow(icon: ImageVector, label: String) {
     }
 }
 
-/** A filled button with a forward arrow, at the card's end. */
 @Composable
 private fun CardAction(label: String, onClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -126,12 +116,7 @@ private fun CardAction(label: String, onClick: () -> Unit) {
     }
 }
 
-/**
- * Human-friendly "last practiced" label derived from [practicedAt]:
- * `today` / `yesterday` for the two most recent calendar days, otherwise a
- * short `MMM d` date. Computed against the device's local time zone so the
- * day boundary matches the user's perception.
- */
+/** Days are counted in the device's time zone. */
 internal fun relativeLastPracticed(
     practicedAt: Instant,
     now: Instant = Instant.now(),
