@@ -1,7 +1,5 @@
 import Foundation
 
-/// Keeps the pending daily reminders in step with the account's reminder
-/// setting and the last practice.
 @MainActor
 final class ReminderSync {
   private let me: MeClient
@@ -11,8 +9,7 @@ final class ReminderSync {
   private let telemetry: Telemetry
   private let now: () -> Date
   private let calendar: Calendar
-  /// `nil` until the setting is first known, and again after sign-out.
-  /// Without it the pending reminders are left as they are.
+  /// Without a known setting the pending reminders are left as they are.
   private var preferences: PracticePreferences?
   private var applied: (reminders: [ScheduledReminder], content: ReminderContent)?
   private var lastOperation: Task<Void, Never>?

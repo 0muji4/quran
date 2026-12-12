@@ -2,30 +2,13 @@ import Apollo
 import ApolloAPI
 import Foundation
 
-/// Mirror of `apps/android/.../backend/BearerAuthInterceptor.kt`. Adds
-/// `Authorization: Bearer <accessToken>` from `TokenStore` to every
-/// GraphQL request, and on a 401 re-fires the chain once after asking
-/// `TokenRefresher` for a rotated pair. On a confirmed auth failure
-/// (refresh rejected / rotated token also rejected) the `onSignOut`
-/// hook fires so the UI flips back to the signed-out shell.
-///
-/// Both are `GraphQLInterceptor`s rather than `HTTPInterceptor`s because
-/// only a `GraphQLRequest` can be handed back to the chain as a
-/// `RequestChain.Retry`. `ResponseCodeInterceptor`, in Apollo's default
-/// HTTP interceptors, turns the 401 into a thrown `ResponseCodeError`,
-/// which `RefreshOn401Interceptor` catches on the way back up. After a
-/// successful refresh, throwing `Retry` restarts from the top of the
-/// chain, so `BearerAuthInterceptor` re-reads `TokenStore` and picks up
-/// the rotated access token automatically.
-///
-/// A custom header (`X-Tilawah-Auth-Retried`) marks the retried
-/// request so a second 401 surfaces as sign-out instead of an infinite
-/// refresh loop.
+// Both are `GraphQLInterceptor`s because only a `GraphQLRequest` can be handed
+// back to the chain as a `RequestChain.Retry`. `ResponseCodeInterceptor` turns
+// the 401 into a thrown `ResponseCodeError`, which `RefreshOn401Interceptor`
+// catches; the retry restarts the chain, so `BearerAuthInterceptor` reads the
+// rotated token. The `X-Tilawah-Auth-Retried` header makes a second 401 sign
+// out instead of looping.
 
-/// Pre-flight interceptor that stamps `Authorization` on every
-/// outbound GraphQL request. Reads `TokenStore` on each invocation so
-/// post-refresh retries pick up the rotated access token without any
-/// extra wiring.
 struct BearerAuthInterceptor: GraphQLInterceptor {
   let tokenStore: TokenStore
 
@@ -44,10 +27,6 @@ struct BearerAuthInterceptor: GraphQLInterceptor {
   }
 }
 
-/// Post-flight interceptor that detects a 401, asks `TokenRefresher`
-/// to rotate, marks the request as retried via a custom header, and
-/// re-fires the chain. A second 401 — or a refresh that itself
-/// returns `AppError.invalidCredentials` — triggers `onSignOut`.
 struct RefreshOn401Interceptor: GraphQLInterceptor {
   static let retryHeaderName = "X-Tilawah-Auth-Retried"
 
@@ -76,10 +55,8 @@ struct RefreshOn401Interceptor: GraphQLInterceptor {
       do {
         _ = try await refresher.refresh()
       } catch AppError.invalidCredentials {
-        // Refresh token revoked / replayed — fresh /auth/login
-        // required. Any other error is transient (network / 5xx) and
-        // surfaces as-is so the caller can retry without stranding the
-        // user.
+        // The refresh token was revoked or replayed. Any other error is
+        // transient and surfaces as is.
         await onSignOut()
         throw AppError.invalidCredentials
       }

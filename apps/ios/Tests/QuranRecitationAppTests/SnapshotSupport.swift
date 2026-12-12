@@ -2,12 +2,13 @@ import SnapshotTesting
 import SwiftUI
 import XCTest
 
-/// One of the 8 renderings every snapshot is taken in (ADR 0027).
+/// One of the 8 renderings every snapshot is taken in.
 ///
-/// Each test runs twice, once per configuration of `QuranRecitationAppTests.xctestplan`: in the
-/// app laid out left-to-right, and in the app forced right-to-left (ADR 0031). UIKit places
-/// some parts of system controls by the app's direction rather than the trait, such as the
-/// search field's magnifying glass, so each run renders only the variants in its own direction
+/// Each test runs twice, once per configuration of
+/// `QuranRecitationAppTests.xctestplan`: in the app laid out left-to-right, and
+/// in the app forced right-to-left. UIKit places some parts of system controls
+/// by the app's direction rather than the trait, such as the search field's
+/// magnifying glass, so each run renders only the variants in its own direction
 /// (`isRenderedInThisRun`).
 struct RenderVariant: CustomStringConvertible {
   let dark: Bool
@@ -50,18 +51,20 @@ struct RenderVariant: CustomStringConvertible {
 /// each capture, and keeps the screen's safe area (the status bar and the home indicator).
 let snapshotSize = CGSize(width: 402, height: 1800)
 
-/// Compares `view`, rendered in `variant`, with `__Snapshots__/<test class>/<test>.<variant>.png`.
-/// A variant in the other direction is left to the test plan's other configuration, and
-/// passes without a capture (`RenderVariant.isRenderedInThisRun`).
+/// Compares `view`, rendered in `variant`, with
+/// `__Snapshots__/<test class>/<test>.<variant>.png`. A variant in the other
+/// direction is left to the test plan's other configuration, and passes without
+/// a capture (`RenderVariant.isRenderedInThisRun`).
 ///
-/// The tests run inside the TestHost app (ADR 0031). `captureInKeyWindow(_:in:)` shows the
-/// view as the root of the app's key window and captures it through the render server, which
-/// includes what only the render server draws, such as iOS 26 glass. swift-snapshot-testing
-/// records, loads and compares the files.
+/// The tests run inside the TestHost app. `captureInKeyWindow(_:in:)` shows the
+/// view as the root of the app's key window and captures it through the render
+/// server, which includes what only the render server draws, such as iOS 26
+/// glass. swift-snapshot-testing records, loads and compares the files.
 ///
-/// Glass is not drawn the same way every time: repeat captures differ by up to 2/255 in a
-/// colour channel inside glass, and nowhere else. So every pixel is compared, and a colour
-/// channel matches when it differs by at most `snapshotChannelTolerance` (3/255).
+/// Glass is not drawn the same way every time: repeat captures differ by up to
+/// 2/255 in a colour channel inside glass, and nowhere else. So every pixel is
+/// compared, and a colour channel matches when it differs by at most
+/// `snapshotChannelTolerance` (3/255).
 @MainActor
 func assertSnapshot<V: View>(
   of view: V,
@@ -179,7 +182,7 @@ final class FrozenTimeView: UIView {
   }
 }
 
-/// The TestHost app's key window, which snapshots are captured in (ADR 0031).
+/// The TestHost app's key window, which snapshots are captured in.
 @MainActor
 func snapshotWindow(file: StaticString = #filePath, line: UInt = #line) -> UIWindow {
   guard

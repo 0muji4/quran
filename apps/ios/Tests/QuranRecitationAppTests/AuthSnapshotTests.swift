@@ -2,9 +2,8 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders sign in and create account in each state, in every
-/// `RenderVariant` (ADR 0027). Each form is pushed onto a navigation stack,
-/// as the Profile tab pushes it, so the back button and large title show.
+/// Each form is pushed onto a navigation stack, as the Profile tab pushes it,
+/// so the back button and large title show.
 @MainActor
 final class AuthSnapshotTests: XCTestCase {
   func test_signIn() {
@@ -82,7 +81,6 @@ final class AuthSnapshotTests: XCTestCase {
   }
 }
 
-/// A navigation stack with `content` pushed onto it from the start.
 private struct Pushed<Content: View>: View {
   let content: Content
   @State private var path = [0]

@@ -1,11 +1,7 @@
 import Foundation
 @testable import QuranRecitationApp
 
-/// `Telemetry` test double that captures events and errors so tests can
-/// assert on what was reported. `measure(_:_:)` runs the block and
-/// records both a `<name>.measured` start marker and a final
-/// `<name>.succeeded` / `.failed` event with `duration_ms` set to "0"
-/// (deterministic for assertions).
+/// `measure` records `duration_ms` as "0", so assertions are deterministic.
 final class TelemetrySpy: Telemetry {
   enum Record: Equatable {
     case event(name: String, attributes: [String: String])

@@ -2,9 +2,7 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders the four Profile sheets' forms in each state, in every
-/// `RenderVariant` (ADR 0027). The forms are drawn full height, without the
-/// sheet presentation around them.
+/// The forms are drawn full height, without the sheet presentation around them.
 @MainActor
 final class ProfileSheetsSnapshotTests: XCTestCase {
   func test_edit() {

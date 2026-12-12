@@ -2,9 +2,6 @@ import Combine
 import Foundation
 import SwiftUI
 
-/// State container for the History tab. Reads attempts from
-/// `HistoryStore` and exposes a derived `filteredAttempts` for the
-/// chip filter row. Stats grid (PR 23) reuses the same attempts array.
 @MainActor
 @Observable
 final class HistoryViewModel {
@@ -37,9 +34,6 @@ final class HistoryViewModel {
     }
   }
 
-  /// Distinct surah filters derived from history. Capped at 4 so the
-  /// chip row doesn't overflow on narrow phones; the most recent
-  /// surahs win.
   var filterOptions: [Filter] {
     var seen = Set<String>()
     var result: [Filter] = [.all]

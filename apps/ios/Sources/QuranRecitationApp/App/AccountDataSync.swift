@@ -1,13 +1,10 @@
 import Foundation
 
-/// Decides when the signed-in account's data (history, suggestion and
-/// reminder setting) is pulled from BFF into the device, and wipes it on
-/// sign-out so the previous account's data never shows up for the next
-/// one.
+/// Wipes the account's data on sign-out, so it never shows for the next
+/// account.
 @MainActor
 final class AccountDataSync {
-  /// Matches the web client's `REFRESH_INTERVAL_MS`, so both surfaces
-  /// converge at the same rate when the user switches between them.
+  /// Matches the web client's `REFRESH_INTERVAL_MS`.
   static let foregroundRefreshThrottle: TimeInterval = 30
 
   private let historyStore: HistoryStore
@@ -41,8 +38,6 @@ final class AccountDataSync {
     }
   }
 
-  /// Picks up practice done on another device while the app was in
-  /// the background.
   func didBecomeActive(isSignedIn: Bool) async {
     // Without a previous refresh, `sessionChanged` has not run yet and
     // will do the first one.

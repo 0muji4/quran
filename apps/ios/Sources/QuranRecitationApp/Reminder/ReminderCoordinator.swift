@@ -1,7 +1,7 @@
 import Foundation
 
-/// One daily reminder, registered with the OS as its own request so the
-/// reminder for a single day can be removed once the user has practiced.
+/// Each day is its own OS request, so one day's reminder can be removed once
+/// the user has practiced.
 struct ScheduledReminder: Equatable {
   let identifier: String
   /// Year, month, day, hour and minute, with no time zone, so the
@@ -9,16 +9,14 @@ struct ScheduledReminder: Equatable {
   let fireDate: DateComponents
 }
 
-/// Decides which daily reminders should be pending with the OS.
 enum ReminderCoordinator {
   static let identifierPrefix = "daily-reminder-"
   /// iOS keeps at most 64 pending notification requests per app, and
   /// the daily reminder is the app's only local notification.
   static let pendingLimit = 64
 
-  /// One reminder per day at `preferences.dailyReminderTime`, starting
-  /// today unless that time has passed or the user has already practiced
-  /// today. Empty when the reminder is off.
+  /// Starts today unless the time has passed or the user has practiced today.
+  /// Empty when the reminder is off.
   static func reminders(
     preferences: PracticePreferences,
     lastPracticedAt: Date?,

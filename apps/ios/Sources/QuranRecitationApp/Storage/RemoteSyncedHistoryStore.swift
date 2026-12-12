@@ -1,38 +1,14 @@
 import Combine
 import Foundation
 
-/// `HistoryStore` decorator that mirrors writes through to the BFF
-/// `/me/*` endpoints and rebuilds the local cache from the server on
-/// demand. Reads return from the local cache for instant UI; writes
-/// update the cache synchronously and fire a `MeClient` call in the
-/// background.
-///
-/// Layered under `SignInGatedHistoryStore`, so anonymous calls never
-/// reach this class. `refreshFromRemote()` is the bulk-pull called by
-/// AppRoot on sign-in to seed the cache from the server before any
-/// view consumes it; per-call refresh-throttling can layer on later
-/// if reads-from-stale-cache become a problem.
-///
-/// BFF write failures are logged through `Telemetry`. The cache write
-/// has already succeeded by the time we know — the call is
-/// fire-and-forget — so we don't surface anything to the user, but the
-/// failure is no longer invisible. Dashboards can group by
-/// `AppError.telemetryCode` to spot a sustained desync between the
-/// device cache and the server-of-record.
+/// Writes update the cache, then go to the BFF in the background; a failed
+/// write is reported to telemetry, not to the user.
 final class RemoteSyncedHistoryStore: HistoryStore {
   private let cache: HistoryStore
   private let me: MeClient
   private let telemetry: Telemetry
 
-  /// Handle to the most recently spawned background write Task. Tests
-  /// `await pendingWriteTask?.value` to block until the fire-and-forget
-  /// write — including its telemetry-error catch block on the failure
-  /// path — has settled. Production never reads this; the existence is
-  /// purely to remove the yield-count race the older test pattern
-  /// (`for _ in 0..<10 { await Task.yield() }`) had on macOS CI.
-  /// Concurrent writes would race on this property but each Task still
-  /// runs to completion regardless — losing the handle to one is
-  /// acceptable because production never observes it.
+  /// For tests to await the last background write. Production never reads it.
   private(set) var pendingWriteTask: Task<Void, Never>?
 
   init(cache: HistoryStore, me: MeClient, telemetry: Telemetry) {
@@ -62,10 +38,8 @@ final class RemoteSyncedHistoryStore: HistoryStore {
           ]
         )
       } catch {
-        // Non-AppError shouldn't happen on this path — MeClient is
-        // contracted to throw AppError — but a generic error must
-        // not crash the task. Surface it with the closest match so
-        // dashboards still see it.
+        // MeClient throws only AppError, but a generic error must not crash the
+        // task.
         telemetry.error(
           AppError.backendUnavailable(operation: "me.last-practiced.put"),
           context: [
@@ -171,16 +145,8 @@ final class RemoteSyncedHistoryStore: HistoryStore {
 
   // MARK: - Remote refresh
 
-  /// Pull every record from the BFF concurrently and rebuild the
-  /// local cache. The previous cache is wiped first so a sign-in
-  /// against a different account does not leave stragglers from the
-  /// previous identity (`AppRoot` also clears on sign-out, but
-  /// belt-and-braces here keeps the contract local to one place).
-  ///
-  /// Failures are reported through telemetry but otherwise swallowed:
-  /// a transient network blip leaves the cache as-is, and the next
-  /// refresh attempt — or the next per-write fire-and-forget —
-  /// converges.
+  /// The previous cache is wiped, so nothing from another account survives. A
+  /// failed fetch leaves the cache as it is.
   @MainActor
   func refreshFromRemote() async {
     async let remoteLast = me.lastPracticed()
@@ -221,9 +187,7 @@ final class RemoteSyncedHistoryStore: HistoryStore {
 
   // MARK: - Helpers
 
-  /// Best-score map keys are `"<surahId>:<ayahNumber>"`. A malformed
-  /// key from the server is silently skipped rather than crashing the
-  /// whole refresh — one bad entry should not strand the rest.
+  /// A malformed key is skipped, so one bad entry does not fail the refresh.
   private static func parseBestScoreKey(_ key: String) -> (String, Int)? {
     let parts = key.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
     guard

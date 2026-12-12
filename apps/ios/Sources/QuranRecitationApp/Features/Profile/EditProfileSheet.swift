@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Edit profile: drives `PATCH /auth/me` through `EditProfileViewModel`.
-/// Cancel dismisses without persisting; Save persists, then dismisses on
-/// success and stays open with the error on failure.
 struct EditProfileSheet: View {
   let viewModel: EditProfileViewModel
   let onDismiss: () -> Void
@@ -24,9 +21,6 @@ struct EditProfileSheet: View {
   }
 }
 
-/// The edit-profile form drawn from values, so any state renders without a
-/// ViewModel: the display name and a skill-level menu in one section, with
-/// where to change everything else in the footer.
 struct EditProfileForm: View {
   @Binding var displayName: String
   @Binding var level: String?
@@ -69,8 +63,7 @@ struct EditProfileForm: View {
     }
   }
 
-  /// Where to change everything not edited here. Informational: the sheet is
-  /// modal, so the section names are emphasised, not links.
+  /// Section names are emphasised, not links: the sheet is modal.
   private var elsewhere: Text {
     Text("profile.edit.footer.lead", bundle: .module)
       + Text("profile.edit.footer.account", bundle: .module).fontWeight(.semibold)
@@ -90,7 +83,6 @@ struct EditProfileForm: View {
 }
 
 extension EditProfileViewModel.Status {
-  /// The message of a failed save, or nil.
   var errorMessage: String? {
     if case .error(let message) = self { return message }
     return nil

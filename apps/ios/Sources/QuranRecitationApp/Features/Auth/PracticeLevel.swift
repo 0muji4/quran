@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Self-reported recitation experience, chosen on the sign-up screen.
-/// Mirrors the web `LEVEL_OPTIONS` (`apps/web/app/(auth)/copy.ts`).
 /// The raw value is what the BFF stores.
 enum PracticeLevel: String, CaseIterable, Hashable {
   case beginner

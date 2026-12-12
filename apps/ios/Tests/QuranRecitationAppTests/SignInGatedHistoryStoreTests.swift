@@ -94,9 +94,6 @@ final class SignInGatedHistoryStoreTests: XCTestCase {
   // MARK: - Sign-in flip preserves base data through the flip
 
   func test_signInFlip_dataInBaseSurvivesAcrossFlip() {
-    // Recorded while signed in, then signed-out reads return empty,
-    // then signed-in reads return the original data. Demonstrates
-    // the gate is a presentation filter, not a destructive op.
     let base = InMemoryHistoryStore()
     let store = makeStore(base: base)
     signedIn = true
@@ -112,9 +109,7 @@ final class SignInGatedHistoryStoreTests: XCTestCase {
   // MARK: - Clear always delegates
 
   func test_clear_anonymous_stillWipesBase() {
-    // ADR 0021: SessionStore.signOut() clears the cache regardless of
-    // current session state. If `clear()` honoured the gate it would
-    // be a no-op precisely when we need it most.
+    // `clear()` ignores the gate: sign-out happens after it has closed.
     let base = InMemoryHistoryStore(
       lastPracticed: Self.lastPracticedFixture,
       bestScores: ["1:1": BestScoreEntry(score: 90, achievedAt: Date())],

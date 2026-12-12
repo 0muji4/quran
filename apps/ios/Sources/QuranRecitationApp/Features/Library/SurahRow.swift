@@ -1,9 +1,5 @@
 import SwiftUI
 
-/// One surah in the Library list: its number, its English name with the
-/// revelation place, ayah count and best score under it, its Arabic name and
-/// a disclosure chevron. The surah the user left off at (`resume`) carries a
-/// bookmark.
 struct SurahRow: View {
   let surah: SurahSummary
   let bestScore: Int?
@@ -55,7 +51,7 @@ struct SurahRow: View {
   }
 }
 
-/// A surah's Arabic name in Amiri, right to left whatever the interface direction.
+/// Right to left whatever the interface direction.
 struct SurahNameArabic: View {
   let name: String
 

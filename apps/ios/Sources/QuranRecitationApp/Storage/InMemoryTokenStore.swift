@@ -1,8 +1,5 @@
 import Foundation
 
-/// In-memory `TokenStore` for SwiftUI Previews and unit tests. State is
-/// held in plain properties; nothing is persisted. Mirrors
-/// `InMemoryHistoryStore`.
 final class InMemoryTokenStore: TokenStore {
   private var tokens: AuthTokens?
   private var user: AuthenticatedUser?

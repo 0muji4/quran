@@ -1,18 +1,14 @@
 import Foundation
 import Observation
 
-/// Drives the Practice Preferences card with an optimistic-write model:
-/// each edit applies locally at once, fires a single-field `PATCH`, and
-/// rolls back with an error banner if the server rejects it.
+/// Edits apply at once and roll back if the PATCH fails.
 @MainActor
 @Observable
 final class PreferencesViewModel {
   private(set) var preferences: PracticePreferences
-  /// Tracks whether the first GET has resolved so the card can show a
-  /// spinner instead of flashing the optimistic defaults as if loaded.
+  /// Lets the card show a spinner instead of the defaults as if loaded.
   private(set) var isLoaded = false
   var errorMessage: String?
-  /// `nil` until first read, and without `ReminderSync`.
   private(set) var reminderAuthorization: ReminderAuthorization?
 
   private let meClient: MeClient
@@ -28,10 +24,8 @@ final class PreferencesViewModel {
     self.preferences = preferences
   }
 
-  /// Loads once per instance. A failed load keeps the defaults rather
-  /// than blocking the card — the user has no row yet is the common
-  /// case, and the BFF itself returns defaults for that, so a transient
-  /// fetch error degrades to the same place.
+  /// A failed load keeps the defaults, which the BFF would return for a user
+  /// without a row anyway.
   func loadIfNeeded() async {
     guard !isLoaded else { return }
     if let loaded = try? await meClient.preferences() {
@@ -48,8 +42,6 @@ final class PreferencesViewModel {
     await apply(PracticePreferencesPatch(defaultPlaybackSpeed: speed)) { $0.defaultPlaybackSpeed = speed }
   }
 
-  /// Shown when the reminder is on for the account but this device will
-  /// not show it.
   var reminderPermissionNotice: ReminderPermissionNotice? {
     guard preferences.dailyReminderEnabled else { return nil }
     switch reminderAuthorization {
@@ -59,8 +51,7 @@ final class PreferencesViewModel {
     }
   }
 
-  /// Read again whenever the screen shows, since the user can change it
-  /// in the Settings app at any time.
+  /// Read on every appearance: the user can change it in the Settings app.
   func refreshReminderAuthorization() async {
     reminderAuthorization = await reminders?.authorizationStatus()
   }
@@ -85,10 +76,7 @@ final class PreferencesViewModel {
     await reminders?.preferencesSaved(preferences)
   }
 
-  /// Apply `optimistic` locally, PATCH `patch`, and reconcile against
-  /// the server's echo — or roll back to the pre-edit snapshot on
-  /// failure. The echo (not the local guess) becomes the source of
-  /// truth so a server-side normalisation (e.g. `1` → `1.00`) sticks.
+  /// The server's echo wins over the local guess, so its normalisation sticks.
   @discardableResult
   private func apply(
     _ patch: PracticePreferencesPatch,
@@ -110,10 +98,7 @@ final class PreferencesViewModel {
   static let saveFailedMessage = "Couldn't save preference. Try again."
 }
 
-/// Why a reminder that is on will not show on this device.
 enum ReminderPermissionNotice: Equatable {
-  /// Not asked yet on this device, so the app can show the system prompt.
   case notAsked
-  /// Declined; only the Settings app can change it.
   case denied
 }

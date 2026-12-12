@@ -1,10 +1,5 @@
 import Foundation
 
-/// Client for the BFF's `GET /reference-audio?surah=N&ayah=M` endpoint.
-/// Returns a presigned URL the iOS app can stream / download. Network
-/// failures convert to `AppError`; missing reference audio (404)
-/// converts to `AppError.referenceUnavailable` so the View can swap to
-/// the empty-state described in the design.
 struct ReferenceAudio: Equatable {
   let url: URL
   let expiresAt: Date?

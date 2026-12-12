@@ -261,8 +261,6 @@ final class RemoteSyncedHistoryStoreTests: XCTestCase {
       ]),
       attemptsResult: .success([attemptTwo, attemptOne])
     )
-    // Seed the cache with stale data that must be wiped before the
-    // refresh writes its results.
     let stale = LastPracticed(
       surahId: "9",
       ayahNumber: 9,
@@ -279,15 +277,10 @@ final class RemoteSyncedHistoryStoreTests: XCTestCase {
     XCTAssertEqual(cache.lastPracticed(), entry)
     XCTAssertEqual(cache.bestScore(surahId: "1", ayahNumber: 1)?.score, 88)
     XCTAssertEqual(cache.bestScore(surahId: "2", ayahNumber: 3)?.score, 95)
-    // Server returns attempts newest-first; the cache surface
-    // (prepend) yields the same ordering after replay.
     XCTAssertEqual(cache.recentAttempts(limit: 50), [attemptTwo, attemptOne])
   }
 
   func test_refreshFromRemote_whenRemoteFails_keepsExistingCache() async {
-    // A network blip during refresh must not wipe data the user can
-    // already see — the cache stays as-is and the next refresh
-    // attempt converges.
     let me = MockMeClient(
       lastPracticedResult: .failure(.network(underlying: URLError(.notConnectedToInternet)))
     )

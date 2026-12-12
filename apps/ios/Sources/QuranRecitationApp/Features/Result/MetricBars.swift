@@ -1,10 +1,8 @@
 import SwiftUI
 
-/// Accuracy, character match and completeness, each as a percentage over a
-/// linear progress view. Feedback values are 0…1 fractions; without feedback
-/// every row falls back to the overall score, which is already 0…100.
-/// Character match is `1 − CER`. chirp_3 gives no per-word confidence, so
-/// there is no fluency row.
+/// Feedback values are 0…1; without feedback every row uses the overall score,
+/// already 0…100. chirp_3 gives no per-word confidence, so there is no fluency
+/// row.
 struct MetricBars: View {
   let feedback: PronunciationFeedbackPayload?
   let fallbackScore: Int?

@@ -1,15 +1,8 @@
 import SwiftUI
 
-/// The profile at the top of the Profile tab: the initial on the primary
-/// container, the display name (the email when there is none), the email,
-/// the level and streak badges, and Edit profile. The streak badge shows only
-/// with a streak; without one, a "Joined" badge balances the row.
 struct ProfileHeader: View {
   let user: AuthenticatedUser
-  /// Consecutive-day practice streak, from the same history store as the
-  /// History tab. `0` hides the streak badge.
   let streakDays: Int
-  /// `nil` disables Edit profile, the read-only default.
   let onEdit: (() -> Void)?
 
   init(user: AuthenticatedUser, streakDays: Int = 0, onEdit: (() -> Void)? = nil) {
@@ -67,7 +60,6 @@ struct ProfileHeader: View {
     }
   }
 
-  /// "5-day streak". Localised count so plural-aware languages can adapt.
   static func streakText(_ days: Int) -> String {
     let template = Bundle.module.localizedString(
       forKey: "profile.header.streak", value: "%lld-day streak", table: nil
@@ -78,10 +70,7 @@ struct ProfileHeader: View {
   // MARK: - Helpers
 
   static func initial(displayName: String?, email: String) -> String {
-    // displayName "   " is a degenerate but valid persisted value
-    // (the BFF zod schema for sign-up only requires "non-empty before
-    // trim"). Treat it as no-name and fall back to email rather than
-    // rendering an empty avatar.
+    // A whitespace-only name is valid on the BFF; treat it as no name.
     let trimmedName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let source = trimmedName.isEmpty
       ? email.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -99,9 +88,6 @@ struct ProfileHeader: View {
     }
   }
 
-  /// "Joined March 2026". Parses the BFF's ISO-8601 string and formats
-  /// month + year in the user's locale. Day is dropped intentionally
-  /// (the design matches web — no UX value in surfacing it here).
   static func joinedText(_ iso: String?, now: Date = Date()) -> String? {
     guard let iso, let date = Self.parseISO(iso) else { return nil }
     let formatter = DateFormatter()
@@ -122,8 +108,6 @@ struct ProfileHeader: View {
   }
 }
 
-/// A level, streak or "Joined" badge: information, not a control, in the
-/// secondary container colour.
 struct ProfileBadge: View {
   let text: Text
   var symbol: String?

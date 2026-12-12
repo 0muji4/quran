@@ -1,10 +1,6 @@
 import Foundation
 @testable import QuranRecitationApp
 
-/// Configurable `ProfileService` test double. Each method returns the
-/// corresponding `Result`, defaulting to a `.backendUnavailable`
-/// failure when unset, and records its arguments so tests can assert
-/// on the request shape. Mirrors `MockAuthService`.
 @MainActor
 final class MockProfileService: ProfileService {
   var fetchCurrentUserResult: Result<AuthenticatedUser, AppError>?

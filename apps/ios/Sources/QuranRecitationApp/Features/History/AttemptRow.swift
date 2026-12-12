@@ -1,11 +1,7 @@
 import SwiftUI
 
-/// One attempt in the History list: the surah's number, the surah and ayah,
-/// when it was recorded, and the score.
-///
-/// The score is an `AppVerdictChip` in the Result screen's bands
-/// (`verdictForScore`), so a score reads the same on both screens. An attempt
-/// still being scored shows a dash; one whose scoring failed says so.
+/// The score chip uses the Result screen's bands, so a score reads the same on
+/// both screens.
 struct AttemptRow: View {
   let attempt: Attempt
   var now: Date = Date()
@@ -48,16 +44,12 @@ struct AttemptRow: View {
     }
   }
 
-  /// The Result screen's verdict for a score: 70 and up pass, 40 to 69 warn, below 40 fail.
   static func verdict(for score: Int) -> AppVerdict? {
     verdictForScore(score).verdict
   }
 
   // MARK: - Relative date
 
-  /// "Today · 14:02" for same-day attempts, "Yesterday" for the prior
-  /// day, and a "MMM d" date otherwise — the History list trades the
-  /// generic "2 hr ago" for the day-anchored labels in the design.
   static func relativeText(
     for date: Date,
     now: Date = Date(),

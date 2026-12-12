@@ -1,7 +1,6 @@
 import Foundation
 @testable import QuranRecitationApp
 
-/// `ReminderScheduler` that keeps the pending reminders in memory.
 final class FakeReminderScheduler: ReminderScheduler {
   private(set) var pending: [ScheduledReminder] = []
   private(set) var content: ReminderContent?

@@ -1,12 +1,7 @@
 import Foundation
 
-/// Result of a successful sign-in / sign-up: the JWT pair plus the
-/// user's public profile. Handed to `SessionStore` which persists it
-/// via `TokenStore` and flips the app into its signed-in state.
-///
-/// `reactivated` is `true` only when the BFF resurrected a
-/// soft-deleted account during sign-in (ADR-0024 §4). Sign-up never
-/// sets it. The UI uses the flag to surface a "Welcome back" toast.
+/// `reactivated` is true when sign-in restored a soft-deleted account. Sign-up
+/// never sets it.
 struct AuthSuccess: Equatable {
   let tokens: AuthTokens
   let user: AuthenticatedUser
@@ -19,46 +14,25 @@ struct AuthSuccess: Equatable {
   }
 }
 
-/// Email + password authentication against the BFF's REST `/auth`
-/// endpoints (ADR 0010). Auth is REST, not GraphQL, so this is its own
-/// protocol rather than a method on `QuranBackend` — the same split
-/// `ReferenceAudioClient` makes for its REST concern. View / ViewModel
-/// layers depend only on this protocol; production uses
-/// `URLSessionAuthService`, tests inject a mock.
 protocol AuthService {
-  /// `POST /auth/login`. Throws `AppError.invalidCredentials` on 401,
-  /// `.validationFailed` on 400, `.backendUnavailable` on 5xx,
-  /// `.network` on transport failure.
   func signIn(email: String, password: String) async throws -> AuthSuccess
 
-  /// `POST /auth/signup`. Throws `AppError.emailInUse` on 409,
-  /// `.validationFailed` on 400, `.backendUnavailable` on 5xx,
-  /// `.network` on transport failure. `displayName` and `level` are
-  /// omitted from the request body when `nil`.
+  /// `displayName` and `level` are omitted from the body when nil.
   func signUp(email: String, password: String, displayName: String?, level: String?) async throws -> AuthSuccess
 
-  /// `POST /auth/refresh`. Trades the current refresh token for a
-  /// freshly rotated access + refresh pair. Throws
-  /// `AppError.invalidCredentials` on 401 — the BFF returns 401 for an
-  /// unknown, revoked, or already-redeemed (replay) refresh token, and
-  /// each case means the caller must sign the user out. `.network` /
-  /// `.backendUnavailable` on transport / 5xx so the caller can retry
-  /// without nuking the session.
+  /// Throws `AppError.invalidCredentials` on 401: the refresh token is unknown,
+  /// revoked or replayed, and the user must sign in again.
   func refresh(refreshToken: String) async throws -> AuthTokens
 
   /// `POST /auth/google/nonce`. Returns a single-use nonce to hand to the
   /// GoogleSignIn SDK; the BFF consumes it when verifying the ID token.
   func requestGoogleNonce() async throws -> String
 
-  /// `POST /auth/google` with the native ID token. Throws
-  /// `AppError.googleLinkRequired` on 409 — the email already has an
-  /// account that must be linked via password sign-in.
+  /// Throws `AppError.googleLinkRequired` on 409: the email has an account that
+  /// must be linked by password sign-in first.
   func signInWithGoogle(idToken: String) async throws -> AuthSuccess
 }
 
-/// Production `AuthService` backed by `URLSession`. Every failure path
-/// converts to an `AppError` so call sites only handle one error
-/// vocabulary (see ADR 0006). Mirrors `HTTPReferenceAudioClient`.
 final class URLSessionAuthService: AuthService {
   private let baseURL: URL
   private let session: URLSession
@@ -174,7 +148,6 @@ final class URLSessionAuthService: AuthService {
       case 200..<300:
         return try Self.decodeSuccess(data, operation: operation)
       case 400:
-        // zod rejected the payload (email format, password length, …).
         throw AppError.validationFailed
       case 401:
         throw AppError.invalidCredentials
@@ -215,9 +188,6 @@ final class URLSessionAuthService: AuthService {
 
 // MARK: - Wire types
 
-/// `POST /auth/signup` body. `displayName` is an optional property, so
-/// the synthesised `Encodable` omits it from the JSON when `nil` — the
-/// BFF zod schema treats it as optional.
 private struct SignUpRequestBody: Encodable {
   let email: String
   let password: String
@@ -225,55 +195,39 @@ private struct SignUpRequestBody: Encodable {
   let level: String?
 }
 
-/// `POST /auth/login` body.
 private struct SignInRequestBody: Encodable {
   let email: String
   let password: String
 }
 
-/// 2xx response shape shared by `/auth/login` and `/auth/signup`.
-/// `refreshToken` rides in the JSON body (verified against
-/// `apps/bff/src/auth/routes.ts`).
 private struct AuthSuccessResponse: Decodable {
   let accessToken: String
   let refreshToken: String
   let user: UserBody
-  // Present and `true` only when /auth/login resurrected a
-  // soft-deleted row (ADR-0024 §4). Optional so this client decodes
-  // against a BFF that pre-dates the profile work.
+  // True only when sign-in restored a soft-deleted account.
   let reactivated: Bool?
 
   struct UserBody: Decodable {
     let id: String
     let email: String
     let displayName: String?
-    // Optional so this client decodes successfully against a BFF that
-    // pre-dates the profile work. The two fields were added together
-    // — see `apps/bff/src/auth/routes.ts`.
     let createdAt: String?
     let level: String?
   }
 }
 
-/// `POST /auth/refresh` body.
 private struct RefreshRequestBody: Encodable {
   let refreshToken: String
 }
 
-/// `POST /auth/google` body (native ID-token path).
 private struct GoogleSignInRequestBody: Encodable {
   let idToken: String
 }
 
-/// `POST /auth/google/nonce` 2xx response.
 private struct NonceResponseBody: Decodable {
   let nonce: String
 }
 
-/// 2xx response shape for `/auth/refresh`. Verified against
-/// `apps/bff/src/rest/rest.ts:257` — note the rotation endpoint
-/// returns only the JWT pair (no `user` field, since the identity
-/// has not changed).
 private struct RefreshResponseBody: Decodable {
   let accessToken: String
   let refreshToken: String

@@ -1,9 +1,8 @@
 import SwiftUI
 import UserNotifications
 
-/// The app: builds the services once and shows `AppRoot` with them. It lives in the
-/// `QuranRecitationApp` library so tests can link everything the app is made of;
-/// the `QuranRecitationAppMain` executable only marks it as the entry point.
+/// Lives in the library so tests link everything the app is made of; the
+/// executable only marks the entry point.
 public struct QuranRecitationApp: App {
   @State private var session: SessionStore
   private let backend: QuranBackend
@@ -24,10 +23,8 @@ public struct QuranRecitationApp: App {
     let tokenStore = KeychainTokenStore()
     let session = SessionStore(tokenStore: tokenStore)
     let refresher = TokenRefresher(authService: authService, tokenStore: tokenStore)
-    // Share `refresher` and `onSignOut` between Apollo and the REST
-    // HTTP client so concurrent 401s on the two transports coalesce
-    // into a single `POST /auth/refresh` and route through the same
-    // sign-out destination.
+    // Shared with the REST client, so concurrent 401s on both transports
+    // coalesce into one refresh.
     let backend = ApolloBackend(
       tokenStore: tokenStore,
       refresher: refresher,

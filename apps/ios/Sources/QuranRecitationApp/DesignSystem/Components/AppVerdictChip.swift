@@ -1,23 +1,17 @@
 import SwiftUI
 
-/// How well part of a recitation went.
 enum AppVerdict {
   case pass
   case warn
   case fail
 }
 
-/// How prominent an `AppVerdictChip` is.
 enum AppVerdictEmphasis {
-  /// The verdict on the whole recitation: a capsule.
   case overall
-  /// The verdict on one tajweed rule: a smaller rounded chip.
   case rule
 }
 
-/// A verdict in its container colour with an icon (a check, an exclamation
-/// mark or a cross), so the verdict does not rely on colour alone. `label`
-/// says the verdict in words.
+/// The icon repeats the verdict, so it does not rely on colour alone.
 struct AppVerdictChip: View {
   let verdict: AppVerdict
   let label: String
@@ -68,7 +62,6 @@ struct AppVerdictChip: View {
   }
 }
 
-/// Every verdict at both emphases, for `#Preview` and the snapshot tests.
 struct AppVerdictChipSpecimen: View {
   var body: some View {
     AppVerdictChip(verdict: .pass, label: "Well recited", emphasis: .overall)

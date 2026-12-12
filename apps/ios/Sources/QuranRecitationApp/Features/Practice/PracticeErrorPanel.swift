@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The panel for a failed recording or scoring: what went wrong, what to try,
-/// then Replay (when the error is retriable) and Record again.
 struct PracticeErrorPanel: View {
   let error: AppError
   let onReplay: () -> Void

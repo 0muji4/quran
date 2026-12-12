@@ -2,27 +2,15 @@ import Apollo
 import ApolloAPI
 import Foundation
 
-/// Production `QuranBackend` implementation. Wraps Apollo for GraphQL
-/// operations and `URLSession` for the signed-URL upload. Every
-/// failure path converts to an `AppError` so call sites only handle
-/// one error vocabulary (see ADR 0006). Polling exhaustion surfaces as
-/// `AppError.scoringTimeout` rather than silently returning the last
-/// non-terminal status.
+/// Polling exhaustion throws `AppError.scoringTimeout` rather than returning
+/// the last non-terminal status.
 final class ApolloBackend: QuranBackend {
   private let client: ApolloClient
   private let pollAttempts: Int
   private let pollIntervalNanos: UInt64
 
-  /// Production initialiser. Constructs an `ApolloClient` whose
-  /// network transport runs through `AuthInterceptorProvider`, so
-  /// every GraphQL request carries `Authorization: Bearer <token>`
-  /// and a 401 transparently refreshes via `TokenRefresher`.
-  ///
-  /// Mirrors the wiring on Android (PR #435). Shares the same
-  /// `TokenRefresher` instance with the REST `AuthHTTPClient` so
-  /// concurrent 401s across both transports coalesce into a single
-  /// `POST /auth/refresh` — see `TokenRefresher.refresh()` for why
-  /// this matters for the BFF's replay-detection logic.
+  /// Shares `TokenRefresher` with `AuthHTTPClient`, so concurrent 401s on both
+  /// transports coalesce into one refresh.
   init(
     endpoint: URL = AppConfig.graphqlURL,
     pollAttempts: Int = 20,

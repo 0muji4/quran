@@ -1,50 +1,22 @@
 import Foundation
 
-/// Client for the BFF `/auth/me*` REST surface — read + write of the
-/// signed-in user's own profile.
-///
-/// Kept distinct from `AuthService` (which fronts the unauthenticated
-/// `/auth/login`, `/auth/signup`, `/auth/refresh` calls) so the two
-/// concerns don't share a single fat protocol: every method here
-/// requires a Bearer token, while `AuthService` calls run cookie-less
-/// against the public surface. Both are REST rather than GraphQL per
-/// ADR-0010.
-///
-/// `@MainActor` matches `MeClient` and `AuthHTTPClient`: the consumer
-/// ViewModels (`ProfileViewModel`, the edit / change / delete sheets)
-/// are main-actor isolated and the underlying `TokenStore` access has
-/// to stay on the main actor too.
 @MainActor
 protocol ProfileService {
-  /// `GET /auth/me`. Returns the current snapshot so a long-lived
-  /// SessionStore can refresh `createdAt` / `level` / `displayName`
-  /// without forcing a sign-in round-trip.
   func fetchCurrentUser() async throws -> AuthenticatedUser
 
-  /// `PATCH /auth/me`. `displayName: nil` and `level: nil` mean
-  /// "don't touch that column" — distinct from `""` (cleared) which
-  /// the BFF zod schema currently rejects with 400. At least one
-  /// non-nil field is required; an all-nil call short-circuits before
-  /// the network so we don't spend a round trip on a no-op.
+  /// `nil` leaves a field unchanged. An all-nil call fetches the current user
+  /// instead.
   func updateProfile(displayName: String?, level: String?) async throws -> AuthenticatedUser
 
-  /// `POST /auth/me/email`. The BFF re-verifies `currentPassword`
-  /// before rotating. Throws `.invalidCredentials` on a wrong current
-  /// password, `.emailInUse` if another live row already holds the
-  /// new address. No confirmation email is sent (Phase 2.C-lite).
+  /// Throws `.invalidCredentials` on a wrong current password and `.emailInUse`
+  /// when another account has the address.
   func updateEmail(currentPassword: String, newEmail: String) async throws -> AuthenticatedUser
 
-  /// `POST /auth/me/password`. Same `.invalidCredentials` mapping as
-  /// `updateEmail` for the wrong-current-password path. The BFF does
-  /// not revoke other devices' refresh tokens (deliberate — tracked
-  /// separately), so the local session stays signed in across the
-  /// rotation.
+  /// Other devices stay signed in.
   func updatePassword(currentPassword: String, newPassword: String) async throws
 
-  /// `DELETE /auth/me`. Soft-deletes per ADR-0024: the row enters the
-  /// 30-day grace window and a subsequent sign-in within the window
-  /// reactivates it. The caller is expected to clear local session
-  /// state on success.
+  /// Signing in within 30 days restores the account. The caller clears the
+  /// local session.
   func deleteAccount() async throws
 }
 
@@ -121,10 +93,8 @@ final class HTTPProfileService: ProfileService {
     case 409:
       throw AppError.emailInUse
     case 422:
-      // 422 = "current password is incorrect" (distinct from a 401,
-      // which AuthHTTPClient handles as token expiry). Map it to
-      // `.invalidCredentials` so the sheet shows the right banner
-      // and the session is left alone.
+      // 422, not 401, so AuthHTTPClient does not treat a wrong password as an
+      // expired session.
       throw AppError.invalidCredentials
     case 429:
       throw AppError.tooManyRequests
@@ -152,9 +122,6 @@ final class HTTPProfileService: ProfileService {
     case 400:
       throw AppError.validationFailed
     case 422:
-      // Same overloading-resolved-by-status as `updateEmail`: 422
-      // means "current password incorrect", surface as
-      // `.invalidCredentials` for the banner.
       throw AppError.invalidCredentials
     case 429:
       throw AppError.tooManyRequests
@@ -220,10 +187,6 @@ final class HTTPProfileService: ProfileService {
 
 // MARK: - Wire types
 
-/// Response shape for `GET /auth/me`, `PATCH /auth/me`, and
-/// `POST /auth/me/email`. The BFF envelopes the user under a `user`
-/// key so future top-level fields (e.g. paginated event log) can land
-/// without breaking the client.
 private struct MeResponseBody: Decodable {
   let user: UserBody
 

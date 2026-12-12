@@ -7,7 +7,6 @@ extension SuggestedSurah {
 }
 
 extension MockBackend {
-  /// A backend that knows the surahs of `SuggestedSurah.ikhlas` and `.asr`.
   static func knowingSuggestedSurahs() -> MockBackend {
     let backend = MockBackend()
     backend.surahLookup = { id in

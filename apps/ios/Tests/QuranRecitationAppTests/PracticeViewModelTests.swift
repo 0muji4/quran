@@ -74,9 +74,8 @@ final class PracticeViewModelTests: XCTestCase {
     let telemetry = TelemetrySpy()
     let viewModel = makeViewModel(backend: backend, telemetry: telemetry)
 
-    // Drive the upload pipeline directly via the protected entry; the
-    // public toggle requires a real recording session which the test
-    // recorder cannot stand in for.
+    // The public toggle needs a real recording session, which the test recorder
+    // cannot provide.
     await viewModel.testProcessRecording(
       at: URL(fileURLWithPath: "/tmp/x.m4a"),
       durationMs: 1000
@@ -111,8 +110,6 @@ final class PracticeViewModelTests: XCTestCase {
   }
 
   func test_setReferenceRate_sameValue_doesNotEmitTelemetry() async {
-    // No-op rate change shouldn't generate noise on the events
-    // dashboard. The default rate is 1.0, so set it to 1.0 again.
     let telemetry = TelemetrySpy()
     let viewModel = makeViewModel(telemetry: telemetry)
     await viewModel.load()
@@ -158,9 +155,6 @@ final class PracticeViewModelTests: XCTestCase {
   }
 
   func test_setReferenceRate_unsupportedValueSnapsToNearest() async {
-    // Off-pill values (e.g. 0.6) must clamp to the nearest supported
-    // rate rather than reaching the player and producing undefined
-    // behaviour. 0.6 is closest to 0.75.
     let telemetry = TelemetrySpy()
     let viewModel = makeViewModel(telemetry: telemetry)
     await viewModel.load()
@@ -182,9 +176,6 @@ final class PracticeViewModelTests: XCTestCase {
   }
 
   func test_canGoToNextAyah_requiresSurahHeader() {
-    // Until the surah header has loaded we don't know the ayah count,
-    // so next must conservatively disable. The web client renders an
-    // empty href in the same situation; iOS gates the button instead.
     let viewModel = makeViewModel(surahId: "1", ayahNumber: 1)
     XCTAssertFalse(viewModel.canGoToNextAyah, "no header → no next")
   }
@@ -231,7 +222,6 @@ final class PracticeViewModelTests: XCTestCase {
     await viewModel.goToPreviousAyah()
     XCTAssertEqual(viewModel.currentAyahNumber, 1)
 
-    // Already on the first ayah — no-op.
     await viewModel.goToPreviousAyah()
     XCTAssertEqual(viewModel.currentAyahNumber, 1)
   }

@@ -2,7 +2,6 @@ import SwiftUI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Renders History in each state, in every `RenderVariant` (ADR 0027).
 @MainActor
 final class HistoryContentSnapshotTests: XCTestCase {
   func test_all() { snapshot(attempts: Self.attempts) }

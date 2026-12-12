@@ -1,19 +1,9 @@
 import Foundation
 
-/// Client for the BFF `/me/*` REST surface. Every endpoint here is
-/// gated by `requireAuth` on the BFF (`apps/bff/src/me/routes.ts`),
-/// so the underlying `AuthHTTPClient` attaches the Bearer header and
-/// handles the rotate-and-retry path on 401.
-///
-/// `@MainActor` mirrors the SwiftUI / ViewModel call sites: the
-/// Library / Profile view-models that consume this are themselves
-/// main-actor isolated, and `AuthHTTPClient` (used as the transport)
-/// is `@MainActor` for `TokenStore` / `TokenRefresher` access.
 @MainActor
 protocol MeClient {
-  // Practice history surface. The wire types match
-  // `apps/web/app/lib/storage-types.ts` exactly, so the Codable
-  // structs in `HistoryStore.swift` round-trip without an adapter.
+  // The wire types match apps/web/app/lib/storage-types.ts, so the Codable
+  // structs in HistoryStore.swift round-trip without an adapter.
 
   func lastPracticed() async throws -> LastPracticed?
   func putLastPracticed(_ entry: LastPracticed) async throws -> LastPracticed
@@ -24,9 +14,6 @@ protocol MeClient {
   func attempts(limit: Int) async throws -> [Attempt]
   func recordAttempt(_ attempt: Attempt) async throws -> Attempt
 
-  // Practice preferences. GET returns the full row (server substitutes
-  // defaults when the user has none); PATCH applies a partial update and
-  // echoes the merged result.
   func preferences() async throws -> PracticePreferences
   func updatePreferences(_ patch: PracticePreferencesPatch) async throws -> PracticePreferences
 
@@ -110,10 +97,8 @@ final class HTTPMeClient: MeClient {
     let (data, response) = try await http.send(request)
     switch response.statusCode {
     case 200..<300:
-      // Server applies MAX semantics and returns the stored row,
-      // which may differ from `entry` if a higher score was already
-      // on file — callers reconcile their local cache against the
-      // returned value rather than the input.
+      // The server keeps the higher score, so the returned row may differ from
+      // `entry`.
       return try Self.decode(BestScoreEntry.self, from: data, operation: "me.best-scores.put")
     default:
       throw AppError.backendUnavailable(operation: "me.best-scores.put")
@@ -218,9 +203,7 @@ final class HTTPMeClient: MeClient {
 
   private static func encoder() -> JSONEncoder {
     let encoder = JSONEncoder()
-    // Encode with fractional seconds — that's what Node's
-    // `Date.toISOString()` emits, and what the BFF (which the wire
-    // shape mirrors) accepts on the round-trip.
+    // With fractional seconds, as Node's `Date.toISOString()` emits.
     encoder.dateEncodingStrategy = .custom { date, encoder in
       var container = encoder.singleValueContainer()
       try container.encode(MeClientISO8601.fractional.string(from: date))
@@ -230,9 +213,8 @@ final class HTTPMeClient: MeClient {
 
   private static func decoder() -> JSONDecoder {
     let decoder = JSONDecoder()
-    // Accept both `2024-01-01T00:00:00.000Z` (Node default, what the
-    // BFF emits) and `2024-01-01T00:00:00Z` (UserDefaultsHistoryStore's
-    // `.iso8601` output, in case it ever lands here).
+    // Accepts both `…00.000Z` (the BFF) and `…00Z` (UserDefaultsHistoryStore's
+    // `.iso8601`).
     decoder.dateDecodingStrategy = .custom { decoder in
       let container = try decoder.singleValueContainer()
       let raw = try container.decode(String.self)
@@ -279,28 +261,20 @@ final class HTTPMeClient: MeClient {
 
 // MARK: - Wire types
 
-/// 2xx response shape for `GET /me/attempts`. BFF wraps the list in
-/// an `attempts` envelope so future fields (pagination cursors, total
-/// counts) can land without breaking clients.
 private struct AttemptsResponseBody: Decodable {
   let attempts: [Attempt]
 }
 
-/// 2xx response shape for `GET` / `PATCH /me/preferences` — the row in a
-/// `preferences` envelope.
 private struct PreferencesResponseBody: Decodable {
   let preferences: PracticePreferences
 }
 
-/// 2xx response shape for `GET /me/suggestions`.
 private struct SuggestionsResponseBody: Decodable {
   let suggested: SurahSuggestion
 }
 
-/// File-scoped formatters so the encoder / decoder closures (Sendable,
-/// nonisolated) can reach them without crossing the @MainActor
-/// boundary of `HTTPMeClient`. `ISO8601DateFormatter`'s instance
-/// methods are documented thread-safe.
+/// File-scoped, so the nonisolated encoder and decoder closures reach them
+/// without crossing `@MainActor`. `ISO8601DateFormatter` is thread-safe.
 private enum MeClientISO8601 {
   static let fractional: ISO8601DateFormatter = {
     let f = ISO8601DateFormatter()

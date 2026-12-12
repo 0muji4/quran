@@ -1,29 +1,18 @@
 import Foundation
 import Observation
 
-/// ViewModel for the Edit Profile sheet. Backs `displayName` and `level`
-/// inputs, owns the submit lifecycle, and propagates the BFF's
-/// refreshed user shape back into `SessionStore` so the header repaints
-/// without a re-sign-in.
 @MainActor
 @Observable
 final class EditProfileViewModel: Identifiable {
-  /// Stable per-instance id so `.sheet(item:)` can drive the modal off
-  /// "create a fresh ViewModel" rather than a bool — that pattern owns
-  /// ViewModel lifetime in the parent View, so the sheet never rebuilds
-  /// it when SwiftUI re-initialises the sheet View.
+  /// Lets `.sheet(item:)` own the view model's lifetime, so SwiftUI rebuilding
+  /// the sheet view does not rebuild it.
   let id = UUID()
 
-  /// Skill bucket options offered by the form. Mirrors the BFF zod
-  /// schema (`apps/bff/src/auth/users.ts:VALID_LEVELS`). Kept here as
-  /// raw strings so the wire mapping is one place and the SwiftUI
-  /// Picker can iterate them directly.
+  /// Must match VALID_LEVELS in apps/bff/src/auth/users.ts.
   static let levelOptions: [String] = ["beginner", "intermediate", "advanced"]
 
   var displayName: String
-  /// `nil` means "no skill bucket selected" — distinct from any string
-  /// value. Persisting `nil` is valid and clears the column server-
-  /// side.
+  /// Saving `nil` clears the column.
   var level: String?
   private(set) var status: Status = .idle
 
@@ -48,9 +37,6 @@ final class EditProfileViewModel: Identifiable {
     self.session = session
   }
 
-  /// True when the form has at least one delta vs. the initial user
-  /// snapshot. Drives the "Save" button's enabled state — the form
-  /// won't fire a no-op PATCH against the BFF.
   var hasChanges: Bool {
     let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
     return trimmed != initialDisplayName || level != initialLevel
@@ -61,12 +47,8 @@ final class EditProfileViewModel: Identifiable {
     return false
   }
 
-  /// `Save` is enabled when the form has a real delta vs. the initial
-  /// snapshot AND clearing a non-empty displayName isn't being
-  /// attempted (the BFF zod schema rejects an empty string; the
-  /// "remove your name" flow has no UX yet and would lock the form on
-  /// a 400). Initial-nil display names stay nullable until the user
-  /// types something.
+  /// Clearing a non-empty name is blocked: the BFF rejects an empty string and
+  /// there is no flow to remove a name.
   var canSubmit: Bool {
     if isSubmitting { return false }
     guard hasChanges else { return false }
@@ -77,16 +59,10 @@ final class EditProfileViewModel: Identifiable {
     return true
   }
 
-  /// Submit the diff to the BFF. Returns `true` on success so the
-  /// caller can dismiss the sheet. `false` leaves the sheet open with
-  /// the error banner.
   func submit() async -> Bool {
     status = .submitting
     let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-    // `displayName` and `level` are PATCHed only when changed —
-    // ProfileService treats nil here as "leave the column alone" so a
-    // user editing just their level doesn't bounce displayName through
-    // the form.
+    // `nil` leaves the column alone, so an unchanged value is never sent.
     let displayDelta = trimmed != initialDisplayName ? trimmed : nil
     let levelDelta = level != initialLevel ? level : nil
     do {
@@ -106,8 +82,6 @@ final class EditProfileViewModel: Identifiable {
     }
   }
 
-  /// Public so the sheet can reset its banner when the user edits a
-  /// field. Mirrors the Web pattern of clearing the error on input.
   func clearError() {
     if case .error = status {
       status = .idle
@@ -123,9 +97,6 @@ final class EditProfileViewModel: Identifiable {
     case .network:
       return "Network error. Check your connection and try again."
     case .invalidCredentials:
-      // Shouldn't reach here on the profile-update path (no current-
-      // password verification), but if AuthHTTPClient evicts the
-      // session mid-flight the sheet still shows a sensible string.
       return "Your session has expired. Sign in again."
     default:
       return fallbackMessage

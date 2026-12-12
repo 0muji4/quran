@@ -1,9 +1,9 @@
 import SwiftUI
 import XCTest
 
-/// Checks that snapshots are captured the way `assertSnapshot(of:in:)` relies on (ADR 0031):
-/// in the TestHost app's key window, through the render server, with animations stopped, and
-/// in the app's own layout direction.
+/// Checks that snapshots are captured the way `assertSnapshot(of:in:)` relies
+/// on: in the TestHost app's key window, through the render server, with
+/// animations stopped, and in the app's own layout direction.
 @MainActor
 final class SnapshotHarnessTests: XCTestCase {
   /// Without a host app there is no connected scene, and `drawHierarchy` returns a blank

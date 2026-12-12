@@ -95,7 +95,6 @@ final class AuthViewModelTests: XCTestCase {
     let viewModel = makeViewModel(service: service)
     viewModel.email = "noor@example.com"
     viewModel.password = "long-enough-pw"
-    // agreedToTerms stays false
 
     var succeeded = false
     await viewModel.signUp { succeeded = true }

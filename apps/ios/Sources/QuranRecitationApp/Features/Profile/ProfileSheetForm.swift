@@ -1,9 +1,5 @@
 import SwiftUI
 
-/// The frame every Profile sheet shares on `AppTheme` (ADR 0030): a form in a
-/// navigation stack with an inline title, Cancel, and the confirm action, which
-/// is prominent (red when `destructive`) and becomes a spinner while
-/// submitting. A failed save shows under the fields in the error colour.
 struct ProfileSheetForm<Fields: View>: View {
   let title: LocalizedStringKey
   let confirm: LocalizedStringKey
@@ -63,7 +59,6 @@ struct ProfileSheetForm<Fields: View>: View {
 }
 
 extension View {
-  /// The row background every Profile sheet field sits on.
   func profileSheetRow() -> some View {
     listRowBackground(AppTheme.Colors.surfaceContainer)
   }

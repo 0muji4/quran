@@ -1,11 +1,5 @@
 import Foundation
 
-/// Single error type that every layer (Backend, Audio, Storage) converts to
-/// before throwing across protocol boundaries. Centralising error vocabulary
-/// is what lets the View, telemetry, and retry policy share one switch.
-///
-/// See ADR 0006 (iOS Layer Boundaries) for the rationale and ADR 0009
-/// (iOS Internationalization) for the user-facing copy contract.
 enum AppError: LocalizedError {
   case network(underlying: Error)
   case backendUnavailable(operation: String)
@@ -37,9 +31,8 @@ enum AppError: LocalizedError {
     AppErrorStrings.recovery(for: self)
   }
 
-  /// Whether the action that produced this error can be retried as-is
-  /// (without user intervention beyond a button tap). Drives the choice
-  /// between "Replay" and "Record again" in the Practice error panel.
+  /// Drives the choice between "Replay" and "Record again" in the Practice
+  /// error panel.
   var isRetriable: Bool {
     switch self {
     case .network, .backendUnavailable, .scoringTimeout:
@@ -54,8 +47,8 @@ enum AppError: LocalizedError {
     }
   }
 
-  /// Stable identifier emitted as the `error_code` attribute on telemetry
-  /// events such as `practice.scoring.failed` (see ADR 0008).
+  /// The `error_code` attribute on telemetry events such as
+  /// `practice.scoring.failed`.
   var telemetryCode: String {
     switch self {
     case .network:               return "network"

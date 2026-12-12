@@ -1,11 +1,6 @@
 import Foundation
 import os
 
-/// Production telemetry implementation. Writes structured records to
-/// OSLog under the subsystem declared in `AppConfig`, and emits a
-/// signpost interval for each `measure(_:_:)` invocation so that
-/// Instruments shows the regions on the timeline. Zero per-event runtime
-/// cost when log levels are filtered out.
 final class OSLogTelemetry: Telemetry {
   private let eventLogger: Logger
   private let errorLogger: Logger

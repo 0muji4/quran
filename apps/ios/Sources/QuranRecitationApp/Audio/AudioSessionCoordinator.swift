@@ -1,11 +1,7 @@
 import AVFoundation
 
-/// Single owner of `AVAudioSession` configuration. Centralising the
-/// `setCategory(_:mode:options:)` and `setActive(_:)` calls prevents the
-/// classic bug where switching between record and playback leaves the
-/// session in an inconsistent state and audio routes to the wrong
-/// output. Callers ask for the mode they need; transitions are no-ops
-/// when the requested mode is already active.
+/// One owner for the session, so switching between record and playback never
+/// leaves audio routed to the wrong output.
 @MainActor
 final class AudioSessionCoordinator {
   static let shared = AudioSessionCoordinator()
@@ -21,10 +17,6 @@ final class AudioSessionCoordinator {
 
   private init() {}
 
-  /// Configure the audio session for the requested mode. Throws
-  /// `AppError.audioRecordingFailed` or `.audioPlaybackFailed` so the
-  /// View layer renders a localized message instead of an AVFoundation
-  /// `NSError`.
   func ensureMode(_ mode: Mode) throws {
     guard mode != activeMode else { return }
     do {

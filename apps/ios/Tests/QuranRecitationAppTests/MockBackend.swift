@@ -1,9 +1,6 @@
 import Foundation
 @testable import QuranRecitationApp
 
-/// Configurable `QuranBackend` test double. Each method returns the
-/// corresponding `Result` field, defaulting to a successful empty
-/// payload. Tests override only the methods they exercise.
 final class MockBackend: QuranBackend {
   var signedUploadResult: Result<SignedUploadPayload, AppError>?
   var uploadResult: Result<Void, AppError> = .success(())
@@ -46,11 +43,8 @@ final class MockBackend: QuranBackend {
     }
   }
 
-  // MARK: - Practice lookups (PR 12)
+  // MARK: - Practice lookups
 
-  /// Closure-based lookup so tests can vary behaviour per id without
-  /// stuffing every fixture into a `Result`. Throws fall through to
-  /// the caller untouched.
   var surahLookup: ((String) async throws -> SurahSummary?)?
   var ayahLookup: ((String, Int) async throws -> AyahDetail?)?
 

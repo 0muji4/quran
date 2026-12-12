@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Result screen: feeds `ResultDetailViewModel` into `ResultContent` and
-/// loads the result on first appearance.
 struct ResultDetailView: View {
   @State private var viewModel: ResultDetailViewModel
   let onClose: () -> Void
@@ -28,12 +26,6 @@ struct ResultDetailView: View {
   }
 }
 
-/// The Result screen on `AppTheme` and system controls (ADR 0030). The agreed
-/// mockup is the Result page of the canvas linked from #596. The screen is
-/// pushed onto the Practice stack, so the system back button returns to
-/// Practice. Once the result is in, Try again and Continue stay at the bottom
-/// while the score and its details scroll above them. Takes state rather than
-/// the ViewModel, so any state renders without one.
 struct ResultContent: View {
   let state: ResultDetailViewModel.LoadState
   let ayahNumber: Int
@@ -98,7 +90,6 @@ struct ResultContent: View {
     }
   }
 
-  /// "Result" with the ayah under it, in the navigation bar.
   private var titleView: some View {
     VStack(spacing: 0) {
       Text("result.title", bundle: .module)
@@ -130,9 +121,8 @@ struct ResultContent: View {
     }
   }
 
-  /// Try again and Continue, under a divider so they read as fixed below the
-  /// scrolling content. Continue takes the width Try again leaves, so its
-  /// longer label stays on one line.
+  /// Continue takes the width Try again leaves, so its longer label stays on
+  /// one line.
   private var actionBar: some View {
     VStack(spacing: 0) {
       Divider()

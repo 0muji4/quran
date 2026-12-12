@@ -1,9 +1,8 @@
 import XCTest
 @testable import QuranRecitationApp
 
-/// Mirrors `apps/web/app/(app)/practice/result/__tests__/verdict.test.ts`
-/// so a divergence between the two clients' verdict tables shows up as
-/// a failing test on the platform that drifted.
+/// Matches apps/web/app/(app)/practice/result/__tests__/verdict.test.ts, so a
+/// divergence fails on the platform that drifted.
 final class VerdictTests: XCTestCase {
   func test_nilScore_returnsAwaitingBadge() {
     XCTAssertEqual(verdictForScore(nil).badge, "Awaiting score")

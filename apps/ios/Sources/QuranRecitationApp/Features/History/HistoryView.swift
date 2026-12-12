@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// History tab: feeds `HistoryViewModel` into `HistoryContent` and reloads the
-/// attempts when they change or the user signs in or out.
 struct HistoryView: View {
   @State private var viewModel: HistoryViewModel
   let session: SessionStore
@@ -32,24 +30,13 @@ struct HistoryView: View {
   }
 }
 
-/// History on `AppTheme` and system controls (ADR 0030). The agreed mockup is
-/// the History page of the canvas linked from #596. A large title heads an
-/// inset grouped list: the four totals, then the attempts under a section
-/// header. The surah filter is a pull-down menu in the navigation bar. Takes
-/// state rather than the ViewModel, so any state renders without one.
-///
-/// History is an account feature (ADR 0021): signed out, the screen says so
-/// instead of showing totals. With no attempts, an empty state replaces the
-/// totals and the list.
 struct HistoryContent: View {
   /// Every attempt, newest first; the totals cover all of them.
   let attempts: [Attempt]
-  /// The attempts that pass `filter`.
   let visibleAttempts: [Attempt]
   @Binding var filter: HistoryViewModel.Filter
   let filterOptions: [HistoryViewModel.Filter]
   let isSignedIn: Bool
-  /// The time the totals and the "Today" / "Yesterday" labels count from.
   var now: Date = Date()
 
   var body: some View {

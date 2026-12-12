@@ -1,13 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// Profile tab: feeds the session, the practice preferences and the sheets
-/// into `ProfileContent`.
-///
-/// The auth screens are pushed onto this tab's own `NavigationStack`
-/// (`AuthRoute.signIn` / `.signUp`), so the rest of the app keeps
-/// working anonymously — there is no launch gate. Mirrors the Android
-/// `ProfileAuthHost` + `ProfileScreen` pair.
 struct ProfileView: View {
   private let session: SessionStore
   @State private var authViewModel: AuthViewModel
@@ -17,13 +10,8 @@ struct ProfileView: View {
   private let reminderSync: ReminderSync?
   private let historyStore: HistoryStore?
 
-  /// `profileService: nil` keeps the Profile tab in read-only mode
-  /// (every CTA in the cards stays disabled). Previews and the
-  /// signed-out flow can pass `nil`; production passes the live
-  /// service so the Edit / Change / Update / Delete sheets work.
-  /// `meClient: nil` likewise hides the Practice Preferences card,
-  /// which needs the `/me/preferences` transport. `historyStore`
-  /// feeds the header streak pill (local source, same as History).
+  /// `profileService: nil` disables the sheets, and `meClient: nil` hides
+  /// practice preferences.
   init(
     session: SessionStore,
     authService: AuthService,
@@ -93,17 +81,13 @@ struct ProfileView: View {
     }
   }
 
-  /// Consecutive-day streak from the local store, or 0 when unavailable
-  /// (read-only/preview paths). Reuses `HistoryStats` so the count
-  /// always matches the History tab to the day.
+  /// Uses `HistoryStats`, so the count matches the History tab.
   private static func streakDays(_ store: HistoryStore?) -> Int {
     guard let store else { return 0 }
     return HistoryStats.compute(from: store.recentAttempts(limit: 365)).streakDays
   }
 }
 
-/// Everything the Profile tab can ask its owner to do. A `nil` sheet action
-/// disables its button, the read-only default.
 struct ProfileActions {
   var onSignIn: () -> Void = {}
   var onSignUp: () -> Void = {}
@@ -121,18 +105,15 @@ struct ProfileActions {
   var onOpenNotificationSettings: () -> Void = {}
 }
 
-/// Owns the signed-in tab's practice preferences and sheets, and feeds them
-/// into `ProfileContent`.
 private struct ProfileSignedInScreen: View {
   let user: AuthenticatedUser
-  /// Observed so `pendingReactivationNotice` toggles re-render the message.
+  /// Observed so the welcome-back message re-renders.
   let session: SessionStore
   let profileService: ProfileService?
   let streakDays: Int
   let onSignOut: () -> Void
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.openURL) private var openURL
-  /// `nil` without a `MeClient`, which hides the preferences.
   @State private var preferencesViewModel: PreferencesViewModel?
   @State private var editViewModel: EditProfileViewModel?
   @State private var updatePasswordViewModel: UpdatePasswordViewModel?
@@ -220,22 +201,12 @@ private struct ProfileSignedInScreen: View {
   }
 }
 
-/// The Profile tab on `AppTheme` and system controls (ADR 0030). The agreed
-/// mockup is the Profile page of the canvas linked from #596. A large title
-/// heads an inset grouped list: the welcome-back message, the profile,
-/// practice preferences, account, Sign out, and Delete account with what
-/// deleting does. Signed out, a welcome offers Sign in and Create an account.
-/// Takes state rather than ViewModels, so any state renders without them.
 struct ProfileContent: View {
-  /// The signed-in user, or `nil` when signed out.
   let user: AuthenticatedUser?
-  /// `nil` hides practice preferences (no `MeClient`).
   let preferences: PracticePreferences?
-  /// A failed preference save, shown under the preferences.
   let preferencesError: String?
   let streakDays: Int
   let showReactivationBanner: Bool
-  /// Shown under the reminder rows when this device will not show it.
   var reminderPermissionNotice: ReminderPermissionNotice?
   var actions = ProfileActions()
 
@@ -424,8 +395,7 @@ struct ProfileContent: View {
     .buttonStyle(.borderless)
   }
 
-  /// Bridges the stored "HH:mm" and the picker's `Date`. Only the hour and
-  /// minute matter, so the date is anchored to today.
+  /// Only the hour and minute matter, so the date is anchored to today.
   private func reminderTime(_ hhmm: String) -> Binding<Date> {
     Binding(
       get: {
@@ -471,7 +441,6 @@ struct ProfileContent: View {
     }
   }
 
-  /// "Last changed Nov 2, 2026", or the general advice before any change.
   static func passwordHelper(_ iso: String?) -> Text {
     guard let iso, let date = parseISO(iso) else {
       return Text("profile.section.password.helper", bundle: .module)

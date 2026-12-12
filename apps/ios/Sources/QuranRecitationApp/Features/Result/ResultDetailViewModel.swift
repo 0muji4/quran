@@ -1,10 +1,6 @@
 import Foundation
 import SwiftUI
 
-/// State container for the Result detail screen. Initialised with the
-/// job metadata pushed from `PracticeViewModel.processRecording`; if a
-/// future deep-link wants to land on Result without going through
-/// Practice, the same ViewModel can refetch via `ScoringJobQuery`.
 @MainActor
 @Observable
 final class ResultDetailViewModel {

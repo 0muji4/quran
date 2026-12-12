@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The teacher recitation and the user's own recording, each with a play
-/// button and, when known, its length. The parent owns the players; this view
-/// only draws their state.
 struct ListenBackSection: View {
   let teacherDuration: TimeInterval?
   let youDuration: TimeInterval?

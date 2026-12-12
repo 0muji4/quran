@@ -78,9 +78,6 @@ final class UpdatePasswordViewModelTests: XCTestCase {
   }
 
   func test_submit_failedPreflight_doesNotCallService() async {
-    // Current password is missing — submit must short-circuit before
-    // touching the network so a wrong field doesn't waste a round
-    // trip (or worse, get logged in BFF telemetry as an auth attempt).
     let mock = MockProfileService()
     mock.updatePasswordResult = .success(())
     let (vm, _) = makeViewModel(service: mock)

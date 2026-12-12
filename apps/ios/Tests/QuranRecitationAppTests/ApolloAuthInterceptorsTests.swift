@@ -3,15 +3,8 @@ import ApolloAPI
 import XCTest
 @testable import QuranRecitationApp
 
-/// Verifies that `AuthInterceptorProvider` wires `BearerAuthInterceptor`
-/// and `RefreshOn401Interceptor` into the GraphQL request chain at the
-/// expected positions, and that the resulting `ApolloClient` actually
-/// stamps `Authorization: Bearer <token>` on outbound requests.
-///
-/// Mirrors Android PR #435's interceptor tests. Tests use a
-/// `URLProtocol`-based stub for the wire so they exercise the real
-/// `RequestChainNetworkTransport` end-to-end without touching the
-/// network, including the refresh-on-401 retry and sign-out paths.
+/// Uses a `URLProtocol` stub, so the real `RequestChainNetworkTransport` runs
+/// without the network.
 @MainActor
 final class ApolloAuthInterceptorsTests: XCTestCase {
 
@@ -297,13 +290,7 @@ final class ApolloAuthInterceptorsTests: XCTestCase {
 
 // MARK: - URLProtocol stub
 
-/// `URLProtocol` that lets tests intercept Apollo's outbound HTTP
-/// without touching the real network. Configured per test via the
-/// `handler` static, then injected into Apollo's `URLSessionClient`
-/// through `URLSessionConfiguration.protocolClasses`.
 final class FakeURLProtocol: URLProtocol {
-  /// Set by each test before firing requests. Receives the outbound
-  /// `URLRequest` and returns the canned response + body.
   static var handler: ((URLRequest) -> (HTTPURLResponse, Data))?
 
   static func reset() {
@@ -327,21 +314,18 @@ final class FakeURLProtocol: URLProtocol {
   override func stopLoading() {}
 }
 
-/// Reference cell so the `FakeURLProtocol` handler closure (running on
-/// the URL session's delegate queue) can hand a captured value back to
-/// the test on the main actor without crossing isolation domains.
+/// A reference cell, so the handler on the session's delegate queue can hand a
+/// value back to the main actor.
 final class AuthCaptureBox: @unchecked Sendable {
   var value: String?
 }
 
-/// Records the auth headers of each outbound request, for tests that
-/// fire more than one. Locked because the `FakeURLProtocol` handler
-/// runs on the URL session's delegate queue.
+/// Locked because the `FakeURLProtocol` handler runs on the URL session's
+/// delegate queue.
 final class RequestLog: @unchecked Sendable {
   private let lock = NSLock()
   private var requests: [URLRequest] = []
 
-  /// Returns how many requests have been recorded, including this one.
   @discardableResult
   func record(_ request: URLRequest) -> Int {
     lock.lock()
@@ -360,7 +344,6 @@ final class RequestLog: @unchecked Sendable {
   }
 }
 
-/// Counts `onSignOut` calls, which run on the main actor.
 @MainActor
 final class SignOutCounter {
   var count = 0

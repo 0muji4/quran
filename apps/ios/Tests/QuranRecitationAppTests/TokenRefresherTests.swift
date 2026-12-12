@@ -31,10 +31,8 @@ final class TokenRefresherTests: XCTestCase {
   }
 
   func test_refresh_whenAuthServiceRejects_throwsInvalidCredentials_andPreservesStoredTokens() async {
-    // BFF returns 401 for an unknown / revoked / replayed refresh token.
-    // The retry layer maps that to a sign-out — but the refresher itself
-    // must not clobber the stored tokens, so a transient bug elsewhere
-    // doesn't strand the user.
+    // The refresher must not clear the stored tokens: the retry layer decides
+    // on sign-out.
     let authService = MockAuthService(refreshResult: .failure(.invalidCredentials))
     let store = InMemoryTokenStore(tokens: original, user: nil)
     let refresher = TokenRefresher(authService: authService, tokenStore: store)
@@ -46,8 +44,6 @@ final class TokenRefresherTests: XCTestCase {
   }
 
   func test_refresh_whenBackendUnavailable_throwsAndPreservesStoredTokens() async {
-    // 5xx is transient; the caller should be able to retry on the next
-    // request without re-authenticating.
     let authService = MockAuthService(refreshResult: .failure(.backendUnavailable(operation: "auth.refresh")))
     let store = InMemoryTokenStore(tokens: original, user: nil)
     let refresher = TokenRefresher(authService: authService, tokenStore: store)
@@ -59,10 +55,8 @@ final class TokenRefresherTests: XCTestCase {
   }
 
   func test_refresh_concurrentCalls_coalesceToSingleAuthServiceCall() async throws {
-    // Three call sites get 401 at roughly the same moment (Apollo +
-    // AuthHTTPClient + the upload path). They must share one rotation
-    // so the BFF's replay-detection (apps/bff/src/rest/rest.ts:232)
-    // does not revoke every outstanding token.
+    // They must share one rotation: the BFF treats a second redemption as a
+    // replay.
     let authService = MockAuthService(refreshResult: .success(rotated))
     let store = InMemoryTokenStore(tokens: original, user: nil)
     let refresher = TokenRefresher(authService: authService, tokenStore: store)
@@ -87,8 +81,6 @@ final class TokenRefresherTests: XCTestCase {
   }
 
   func test_refresh_afterInFlightCompletes_startsFreshTask() async throws {
-    // Once the in-flight task settles, a subsequent refresh must mint
-    // a new task rather than re-yielding the cached result.
     let authService = MockAuthService(refreshResult: .success(rotated))
     let store = InMemoryTokenStore(tokens: original, user: nil)
     let refresher = TokenRefresher(authService: authService, tokenStore: store)
@@ -102,9 +94,6 @@ final class TokenRefresherTests: XCTestCase {
 
 // MARK: - Helpers
 
-/// One-shot async gate. `wait()` suspends until `signal()` (or earlier
-/// if `signal()` already fired). Used to hold a mock async call open
-/// while concurrent callers queue on its in-flight task.
 private final class AsyncGate: @unchecked Sendable {
   private let lock = NSLock()
   private var continuation: CheckedContinuation<Void, Never>?
@@ -133,8 +122,6 @@ private final class AsyncGate: @unchecked Sendable {
   }
 }
 
-/// Async equivalent of `XCTAssertThrowsError` so we don't have to
-/// hand-roll do/catch in every negative test.
 private func XCTAssertThrowsErrorAsync<T>(
   _ expression: @autoclosure () async throws -> T,
   file: StaticString = #filePath,
