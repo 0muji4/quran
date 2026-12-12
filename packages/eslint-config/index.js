@@ -8,15 +8,12 @@ import prettierPlugin from 'eslint-plugin-prettier';
 import globals from 'globals';
 
 export default [
-  // Global ignores
   {
     ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', '**/coverage/**', '**/src/gen/**']
   },
 
-  // Base ESLint recommended config
   js.configs.recommended,
 
-  // TypeScript configuration
   {
     files: ['**/*.{js,jsx,ts,tsx,cjs,mjs}'],
     languageOptions: {
@@ -37,7 +34,6 @@ export default [
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
-      // Google TypeScript Style Guide alignment
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/consistent-type-imports': [
         'error',
@@ -49,9 +45,8 @@ export default [
       eqeqeq: ['error', 'smart'],
       'no-var': 'error',
       'prefer-const': 'error',
-      // Forbid default exports (Google TypeScript Style Guide). Framework- or
-      // tool-mandated default exports (Next.js route files, Playwright global
-      // setup, codegen config) are re-enabled per-path in each package config.
+      // Forbid default exports. Packages re-enable them for files a framework
+      // or tool requires them in.
       'no-restricted-syntax': [
         'error',
         {
@@ -63,7 +58,6 @@ export default [
     }
   },
 
-  // React configuration. Hook rules come from eslint-plugin-react-hooks below.
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
     ...eslintReact.configs['recommended-typescript']
@@ -77,7 +71,6 @@ export default [
     )
   },
 
-  // React Hooks configuration
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
     plugins: {
@@ -88,7 +81,6 @@ export default [
     }
   },
 
-  // Prettier configuration
   {
     plugins: {
       prettier: prettierPlugin

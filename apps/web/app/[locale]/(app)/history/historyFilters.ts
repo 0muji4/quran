@@ -4,20 +4,15 @@ export type HistoryFilter = { kind: 'all' } | { kind: 'surah'; id: string; nameE
 
 export const ALL_FILTER: HistoryFilter = { kind: 'all' };
 
-// Cap the chip row so it doesn't overflow on narrow phones; same value
-// as iOS `HistoryViewModel.filterOptions` (which breaks at result.count
-// >= 5 — All + 4 surahs).
+// Fits the chip row on narrow phones. Matches iOS
+// HistoryViewModel.filterOptions.
 const MAX_SURAH_CHIPS = 4;
 
-// Stable identity for a filter, suitable as a React `key` and as the
-// equality test when comparing the currently selected filter against
-// the option list.
 export const filterKey = (filter: HistoryFilter): string =>
   filter.kind === 'all' ? 'all' : `surah:${filter.id}`;
 
-// Mirrors iOS `HistoryViewModel.filterOptions`: "All" plus up to four
-// distinct surahs, ordered by recency. Assumes `attempts` arrives
-// newest-first (which is how `getRecentAttempts` returns them).
+// `attempts` must be newest first, as getRecentAttempts returns them. Matches
+// iOS HistoryViewModel.filterOptions.
 export const historyFilterOptions = (attempts: Attempt[]): HistoryFilter[] => {
   const seen = new Set<string>();
   const result: HistoryFilter[] = [ALL_FILTER];

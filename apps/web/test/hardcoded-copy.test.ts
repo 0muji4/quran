@@ -3,11 +3,9 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-// Every string the user reads comes from the message catalogs, so the
-// Arabic pages can show it in Arabic (#694). This test fails when a
-// component writes copy into its markup: text between tags, or a string
-// literal in an attribute that the user reads or hears.
-// Vitest gives each test file its own __dirname.
+// Every string the user reads comes from the message catalogs, so the Arabic
+// pages can show it in Arabic. This fails when a component writes copy into its
+// markup: text between tags, or an attribute string the user reads or hears.
 const appRoot = join(__dirname, '..', 'app');
 
 const COPY_ATTRIBUTES = new Set([

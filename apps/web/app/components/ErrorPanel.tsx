@@ -19,7 +19,6 @@ const panelClass = css({
 
 const iconClass = css({ flexShrink: 0 });
 
-/** A message that something failed, announced when it appears. */
 export function ErrorPanel({ children }: Props) {
   return (
     <div className={panelClass} role="alert">

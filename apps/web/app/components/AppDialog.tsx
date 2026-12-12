@@ -10,7 +10,6 @@ interface Props {
   children: ReactNode;
 }
 
-// A Material 3 basic dialog on the dialog element.
 const dialogClass = css({
   width: '[calc(100% - 32px)]',
   maxWidth: '[480px]',
@@ -31,12 +30,7 @@ const contentClass = css({ display: 'flex', flexDirection: 'column', gap: '4', p
 
 const titleClass = css({ margin: '0', color: '[inherit]', textStyle: 'headlineSmall' });
 
-/**
- * A modal dialog. Render it to open it and remove it to close it. The browser
- * moves focus in when it opens and back out when it closes, keeps the page
- * behind it inert, and closes it on Escape or, where it supports `closedby`, on
- * a press outside.
- */
+/** Render it to open it and remove it to close it. */
 export function AppDialog({ title, onClose, children }: Props) {
   const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);

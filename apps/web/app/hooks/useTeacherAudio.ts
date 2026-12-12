@@ -74,13 +74,11 @@ export function useTeacherAudio(surahId: number, ayahNumber: number): UseTeacher
     };
   }, [surahId, ayahNumber]);
 
-  // Apply rate to the element.
   useEffect(() => {
     const a = audioRef.current;
     if (a) a.playbackRate = state.rate;
   }, [state.rate, state.url]);
 
-  // Wire DOM events to state.
   useEffect(() => {
     const a = audioRef.current;
     if (!a) return undefined;
@@ -101,7 +99,6 @@ export function useTeacherAudio(surahId: number, ayahNumber: number): UseTeacher
     const handlePlay = () => setState((prev) => ({ ...prev, isPlaying: true }));
     const handlePause = () => setState((prev) => ({ ...prev, isPlaying: false }));
     const handleEnded = () => {
-      // Manual loop so we can later add a small inter-loop gap if needed.
       setState((prev) => {
         if (prev.loop && a) {
           a.currentTime = 0;

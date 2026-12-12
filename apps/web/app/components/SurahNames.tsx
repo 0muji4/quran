@@ -23,11 +23,7 @@ interface NamedSurah {
   nameAr?: string;
 }
 
-/**
- * Names a surah in the page's language: the Arabic name on the Arabic pages,
- * the transliteration elsewhere. Without an Arabic name it falls back to the
- * transliteration.
- */
+/** Falls back to the transliteration when there is no Arabic name. */
 export function useSurahName(): (surah: NamedSurah) => string {
   const locale = useLocale();
   const arabicNames = use(ArabicNamesContext);

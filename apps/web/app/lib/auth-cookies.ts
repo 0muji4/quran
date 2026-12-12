@@ -1,10 +1,8 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 
-// Cookie names used by the Web layer. The BFF accepts an Authorization
-// bearer header (or its own cookie via SESSION_COOKIE_NAME); Server
-// Actions translate the access cookie into the bearer header so the
-// Web cookie surface is independent of the BFF's.
+// Server Actions turn the access cookie into a bearer header, so the Web's
+// cookies are independent of the BFF's.
 export const ACCESS_COOKIE = 'tilawah-access';
 export const REFRESH_COOKIE = 'tilawah-refresh';
 

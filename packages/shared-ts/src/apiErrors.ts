@@ -1,7 +1,6 @@
-// The codes the BFF returns with every error, beside its English `error`
-// message (#704). Clients name the error in their own language from the code
-// and never parse the message, which is for logs and developers. A code keeps
-// its meaning once released; a new case gets a new code.
+// Clients name the error in their own language from the code and never parse
+// the message, which is for logs and developers. A code keeps its meaning once
+// released; a new case gets a new code.
 export const API_ERROR_CODES = [
   'account_pending_deletion',
   'authentication_required',
@@ -24,7 +23,6 @@ export const API_ERROR_CODES = [
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
-/** The body of every BFF error response. */
 export interface ApiErrorBody {
   /** For logs and developers; clients do not show or parse it. */
   error: string;

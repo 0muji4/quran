@@ -1,8 +1,8 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    // dev で OTEL_EXPORTER_OTLP_ENDPOINT を設定しない限り SDK を読み込まない。
-    // NODE_ENV はコンパイル時に定数畳み込みされるため、dev ビルドからは
-    // `@opentelemetry/sdk-node` の依存ツリー全体が落ちる（webpack/Turbopack ともに）。
+    // In dev without OTEL_EXPORTER_OTLP_ENDPOINT the SDK is not loaded.
+    // NODE_ENV is constant-folded, so dev builds drop the
+    // @opentelemetry/sdk-node tree.
     if (process.env.NODE_ENV !== 'production' && !process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
       return;
     }

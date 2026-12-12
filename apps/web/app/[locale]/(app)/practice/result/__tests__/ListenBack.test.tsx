@@ -140,14 +140,11 @@ describe('ListenBack', () => {
       const [teacher, user] = Array.from(container.querySelectorAll('audio')) as HTMLAudioElement[];
 
       fireEvent.click(screen.getByRole('button', { name: /play both/i }));
-      // After the click the teacher audio should have been started.
       expect(playSpy).toHaveBeenCalledTimes(1);
       // Wait for the queued play() promise to flush before firing ended.
       await Promise.resolve();
 
-      // Simulate the teacher playback completing.
       teacher.dispatchEvent(new Event('ended'));
-      // The user audio is then played.
       expect(playSpy).toHaveBeenCalledTimes(2);
       expect(user.currentTime).toBe(0);
     });

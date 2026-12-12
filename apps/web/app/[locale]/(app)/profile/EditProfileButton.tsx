@@ -19,11 +19,6 @@ interface Props {
 
 const LEVELS: readonly UserLevel[] = ['beginner', 'intermediate', 'advanced'];
 
-// Inline "Edit profile" trigger + modal. Lives next to the header
-// card so the modal can read the current `displayName` / `level` and
-// pre-fill the fields — no extra fetch required. On save, we call
-// `updateProfileAction` (PATCH /auth/me) and refresh the route so
-// the Server Component re-fetches the latest profile.
 export function EditProfileButton({ displayName, email, level }: Props) {
   const t = useTranslations('profile.edit');
   const errorMessage = useProfileError();
@@ -57,9 +52,7 @@ export function EditProfileButton({ displayName, email, level }: Props) {
 
     startTransition(async () => {
       try {
-        // Send only the fields that actually changed so the BFF can
-        // log accurate audit lines and we don't churn the updated_at
-        // timestamp on a no-op edit.
+        // Only changed fields, so a no-op edit does not touch updated_at.
         const payload: { displayName?: string; level?: UserLevel } = {};
         if (trimmedName !== (displayName ?? email)) payload.displayName = trimmedName;
         if (levelValue !== (level ?? 'beginner')) payload.level = levelValue;
@@ -73,8 +66,6 @@ export function EditProfileButton({ displayName, email, level }: Props) {
           return;
         }
         setOpen(false);
-        // The Server Component re-fetches `/auth/me` on the next paint
-        // and re-renders the header card with the saved values.
         router.refresh();
       } catch {
         setError(t('failed'));

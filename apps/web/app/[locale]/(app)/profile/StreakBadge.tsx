@@ -8,11 +8,8 @@ import { badgeClass } from './badgeStyles';
 
 const readStreakDays = (): number => computeHistoryStats(getRecentAttempts()).streakDays;
 
-// Streak is computed on the client because the source data lives in
-// localStorage (`computeHistoryStats` is reused so the badge matches
-// the History tile to the day). Rendered as an empty span on first
-// paint to avoid hydration mismatches; once the effect runs and a
-// streak is found the badge appears.
+// Computed from localStorage with computeHistoryStats, so it matches the
+// History tile. Empty on first paint to avoid a hydration mismatch.
 export function StreakBadge() {
   const t = useTranslations('profile.header');
   const [days] = useStoredValue<number | null>(readStreakDays, null);

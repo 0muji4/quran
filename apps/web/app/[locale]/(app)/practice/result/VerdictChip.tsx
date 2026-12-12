@@ -7,7 +7,6 @@ interface Props {
   children: ReactNode;
 }
 
-// A non-interactive chip in the verdict's container colour.
 const chipClass = css({
   alignSelf: 'flex-start',
   display: 'inline-flex',
@@ -31,7 +30,6 @@ const ICON_PATHS: Record<VerdictTone, string[]> = {
   neutral: []
 };
 
-/** A verdict's label or score on its colour, with the icon that repeats the tone. */
 export function VerdictChip({ tone, children }: Props) {
   return (
     <span className={chipClass} data-tone={tone}>

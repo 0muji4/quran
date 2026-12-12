@@ -32,9 +32,6 @@ vi.mock('../../../../lib/storage', () => ({
   refreshAllFromBff: () => refreshAllFromBffMock()
 }));
 
-// next-intl reads messages + locale from context. Wrap every render with
-// the real en.json catalogue so existing English assertions ("Email",
-// "Sign in", etc.) keep working without per-string mocking.
 const renderForm = (props: React.ComponentProps<typeof AuthForm>) =>
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
@@ -42,8 +39,6 @@ const renderForm = (props: React.ComponentProps<typeof AuthForm>) =>
     </NextIntlClientProvider>
   );
 
-// Accept the sign-up terms gate so a submission can go through. Kept as a
-// helper because every sign-up flow now has to clear it first.
 const acceptTerms = (): void => {
   fireEvent.click(screen.getByRole('checkbox', { name: /terms of service/i }));
 };
@@ -171,8 +166,6 @@ describe('AuthForm', () => {
         email: 'a@b.co',
         password: 'hunter2hunter2',
         displayName: 'Aisha',
-        // The LevelSelector defaults its first option (`beginner`) to
-        // `defaultChecked`, so the form always submits a value.
         level: 'beginner'
       })
     );
@@ -212,8 +205,6 @@ describe('AuthForm', () => {
   });
 
   it('allows sign-in with any non-empty password regardless of length', async () => {
-    // Existing accounts may have been created before the 8-char rule landed,
-    // so sign-in must not enforce it client-side. The BFF lets them through.
     signInActionMock.mockResolvedValueOnce(signInOk());
     renderForm({ mode: 'signin' });
 
@@ -231,12 +222,10 @@ describe('AuthForm', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.co' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'hunter2hunter2' } });
 
-    // Submitting without accepting the terms is gated: no action, error shown.
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(signUpActionMock).not.toHaveBeenCalled();
     expect(await screen.findByRole('alert')).toHaveTextContent(/terms of service/i);
 
-    // Accepting the terms clears the gate and lets the submission through.
     acceptTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(signUpActionMock).toHaveBeenCalledTimes(1));

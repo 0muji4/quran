@@ -25,11 +25,8 @@ const actionsClass = css({
   gap: '2'
 });
 
-// Text on the error container takes the container's own colour.
 const replayClass = cx(appButton({ variant: 'text' }), css({ color: 'onErrorContainer' }));
 
-// The body of the "could not score" panel: why, what to do, and the two
-// actions. The panel's title and subtitle live in RecorderPanel.
 export function ScoringErrorCard({ reasons, hint, canReplay, onReplay, onRecordAgain }: Props) {
   const t = useTranslations('practice.scoringError');
   const resolvedHint = hint ?? t('defaultHint');

@@ -6,12 +6,8 @@ import type { BffSuggestionResponse } from '../../lib/classify';
 import type { SurahSummary } from '../../lib/types';
 
 export default async function HomePage() {
-  // The Library is unusable without a surah list, so on a fetch failure
-  // we surface an explicit error state with a Retry control rather than
-  // degrade to an empty grid that's indistinguishable from "your filter
-  // matched nothing." The page still returns 200 — the failure is in
-  // the body, not the response status — so e2e bring-up flows that
-  // expect `/` to be reachable before migrations run keep working.
+  // A failed fetch still returns 200 with an error state: e2e bring-up expects
+  // `/` to be reachable before migrations run.
   let surahs: SurahSummary[] = [];
   let loadError = false;
   try {
@@ -20,10 +16,7 @@ export default async function HomePage() {
     loadError = true;
   }
 
-  // Suggestion + difficulties are personalised per user. The action
-  // already swallows 401 / network errors and returns null, so the
-  // client falls back to the ayahCount heuristic without any extra
-  // guard here.
+  // The action returns null on 401 and network errors.
   let suggestion: BffSuggestionResponse | null;
   try {
     suggestion = await fetchSuggestionFromBff();
@@ -34,8 +27,7 @@ export default async function HomePage() {
   return (
     <>
       <LibraryClient surahs={surahs} suggestion={suggestion} loadError={loadError} />
-      {/* Suspense boundary required so useSearchParams in the toast doesn't
-          opt the whole page into client-side rendering. */}
+      {/* So useSearchParams in the toast does not make the whole page client-rendered. */}
       <Suspense fallback={null}>
         <CompletionToast />
       </Suspense>

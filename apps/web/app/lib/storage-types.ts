@@ -1,9 +1,5 @@
-// Shared types for the per-user practice state. Used by both the
-// Server Actions in actions.ts (which marshal them to / from the BFF)
-// and the localStorage cache layer in storage.ts.
-//
-// Kept in a separate module so actions.ts can be 'use server' and
-// storage.ts can be 'use client' without import cycles.
+// Apart from actions.ts ('use server') and storage.ts ('use client') to avoid
+// an import cycle.
 
 export interface LastPracticed {
   surahId: string;

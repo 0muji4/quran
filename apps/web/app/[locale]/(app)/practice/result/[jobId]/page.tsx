@@ -10,10 +10,8 @@ interface RouteParams {
   jobId: string;
 }
 
-// Backwards-compat shim for the old query-string format
-// `/practice/result/<jobId>?surah=1&ayah=2`. Anything else (no
-// surah/ayah hint) falls back to the library since we have no way to
-// reconstruct the canonical path from a bare jobId without a BFF call.
+// Redirects /practice/result/<jobId>?surah=1&ayah=2. Without surah and ayah
+// there is no way back to the canonical path, so it goes to the library.
 export default async function LegacyResultRedirect({
   params,
   searchParams

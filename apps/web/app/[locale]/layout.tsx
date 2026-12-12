@@ -11,12 +11,8 @@ import { getMetaTranslations } from '../lib/metadata';
 import '../../styled-system/styles.css';
 import '../globals.css';
 
-// Amiri for Quran text, self-hosted so the build does not depend on
-// fonts.googleapis.com. UI text uses the system font (ADR 0032).
-// Phase 4.3-D / ADR 0020. Amiri Regular + Bold pre-subsetted to the
-// Quran corpus (91 unique codepoints from db/seed_quran.sql + a UI
-// allow-list) and renamed per OFL §"Reserved Font Name". Halves the
-// Arabic font payload vs the previous next/font/google Amiri.
+// Self-hosted, subset to the Quran corpus and renamed per the OFL Reserved Font
+// Name. UI text uses the system font.
 const amiri = localFont({
   src: [
     { path: '../fonts/amiri-quran-subset-regular.woff2', weight: '400', style: 'normal' },
@@ -39,8 +35,6 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-// Root layout is intentionally thin: <html>/<body>, fonts, telemetry. The
-// persistent chrome (AppShell + session) lives in the (app) route group.
 export default async function LocaleLayout({
   children,
   params

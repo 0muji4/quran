@@ -29,7 +29,6 @@ const toScoreOutOf100 = (raw: number | null | undefined): number | null => {
   return Math.round(raw * 100);
 };
 
-// The page's main card: the score dial beside the verdict and the stats.
 const heroClass = cx(
   appCard({ variant: 'elevated' }),
   fullRowClass,
@@ -73,10 +72,8 @@ export async function ResultDetail({
   const score = toScoreOutOf100(job.score ?? job.feedback?.overall);
   const verdict = verdictForScore(score);
   const feedback = job.feedback;
-  // Prefer the BFF-supplied teacher URL when available (set by the result-page
-  // server component via fetchReferenceAudioUrl). Fall back to whatever the
-  // PronunciationFeedback carried, mainly for the freshly-created job path
-  // before getScoringJob's hand-rolled response zeroes it out.
+  // Prefer the URL the result page fetched; feedback carries one only on a
+  // freshly created job.
   const teacherUrl = teacherAudioUrl ?? feedback?.referenceAudioUrl ?? null;
   const userRecordingUrl = job.recordingUrl ?? null;
 

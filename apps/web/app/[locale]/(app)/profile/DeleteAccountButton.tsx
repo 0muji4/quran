@@ -28,10 +28,6 @@ const CONFIRM_PHRASE = 'DELETE';
 
 const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
 
-// Type-to-confirm modal for account deletion per ADR-0024. The 30-day
-// grace window message lives inline so the user can't miss it — and
-// the same copy doubles as the reactivation promise (sign in again to
-// restore).
 export function DeleteAccountButton() {
   const t = useTranslations('profile.delete');
   const errorMessage = useProfileError();
@@ -63,10 +59,7 @@ export function DeleteAccountButton() {
           setError(errorMessage(result.code, t('failed')));
           return;
         }
-        // The auth cookies are gone server-side; the local cache still
-        // holds the previous user's attempts / best scores. Drop it
-        // before navigating so the signed-out shell does not render
-        // stale data.
+        // The local cache still holds the deleted user's attempts.
         clearLocalCache();
         router.replace('/');
         router.refresh();

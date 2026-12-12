@@ -33,11 +33,8 @@ const ITEMS: Item[] = [
   }
 ];
 
-// A Material 3 navigation bar below the medium window size class (600px), and
-// a navigation rail from there up (ADR 0032). Both sit in the page flow rather
-// than being fixed: the bar sticks to the bottom of the window after the page
-// content, and the rail runs the page's full height with its destinations
-// sticking to the top. A full-page capture then draws them where they belong.
+// Both sit in the page flow rather than being fixed, so a full-page capture
+// draws them where they belong.
 const navClass = css({
   position: 'sticky',
   bottom: '0',
@@ -58,8 +55,8 @@ const navClass = css({
   }
 });
 
-// The rail's language switch stays at the bottom of the window. Below the
-// medium size class the page header carries it instead (PageFrame).
+// Below the medium size class the page header carries the language switch
+// instead.
 const languageClass = css({
   display: 'none',
   medium: {

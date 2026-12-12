@@ -5,7 +5,6 @@ import { css, cx } from '../../../../styled-system/css';
 import { appButton } from '../../../../styled-system/recipes';
 
 interface Props {
-  /** The paths of a 24px icon. */
   icon: ReactNode;
   title: string;
   body: string;
@@ -27,13 +26,11 @@ const titleClass = css({ margin: '0', color: 'onSurface', textStyle: 'titleMediu
 
 const bodyClass = css({ margin: '0', maxWidth: '[420px]', textStyle: 'bodyMedium' });
 
-// A label followed by an arrow takes less padding on that side.
 const ctaClass = cx(
   appButton({ variant: 'filled' }),
   css({ marginTop: '2', paddingInlineEnd: '4' })
 );
 
-/** What the page shows in place of the attempts, and where to go next. */
 export function HistoryMessage({ icon, title, body, href, cta }: Props) {
   return (
     <div className={messageClass}>

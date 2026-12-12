@@ -71,7 +71,6 @@ describe('HistoryList refresh behaviour', () => {
     renderList(true);
     const initialCalls = getRecentAttemptsMock.mock.calls.length;
 
-    // Simulate a tab-blur → tab-return without changing any props.
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       get: () => 'visible'
@@ -99,7 +98,6 @@ describe('HistoryList refresh behaviour', () => {
   });
 
   it('renders the latest attempt list after a re-read', () => {
-    // First read returns nothing; the second returns one attempt.
     getRecentAttemptsMock.mockReturnValueOnce([]).mockReturnValueOnce([attemptFixture('a1')]);
 
     const result = renderList(false);

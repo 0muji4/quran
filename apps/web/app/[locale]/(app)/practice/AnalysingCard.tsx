@@ -4,10 +4,8 @@ import { useTranslations } from 'next-intl';
 import { css } from '../../../../styled-system/css';
 import { appProgress } from '../../../../styled-system/recipes';
 
-// Time-based step progression. The BFF only exposes QUEUED / RUNNING /
-// COMPLETED so we cannot drive the checklist off real status. Instead the
-// three checklist labels advance on a soft timer that matches the average
-// scoring latency — purely for visual feedback that "things are happening".
+// The BFF reports only QUEUED, RUNNING and COMPLETED, so the checklist advances
+// on a timer near the average scoring time.
 const COMPARING_THRESHOLD_MS = 4_000;
 const CALCULATING_THRESHOLD_MS = 8_000;
 
@@ -132,7 +130,6 @@ function StepMarker({ status }: { status: StepStatus }) {
     );
   }
   if (status === 'active') {
-    // A Material 3 circular progress indicator.
     return (
       <svg className={spinnerClass} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <circle

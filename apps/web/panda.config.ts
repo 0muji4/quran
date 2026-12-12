@@ -20,16 +20,16 @@ export default defineConfig({
   include: ['./app/**/*.{ts,tsx}', '../../packages/ui/src/**/*.{ts,tsx}'],
   exclude: ['**/*.module.css'],
   outdir: 'styled-system',
-  // Colour roles take their `_dark` values when the operating system is in
-  // dark mode (ADR 0032).
+  // Colour roles take their `_dark` values when the operating system is in dark
+  // mode.
   conditions: {
     extend: {
       dark: '@media (prefers-color-scheme: dark)'
     }
   },
   theme: {
-    // The generated tokens (ADR 0026), with the values each platform keeps
-    // for itself: the fully rounded shape, elevation and type (ADR 0032).
+    // The generated tokens, plus the values each platform keeps for itself: the
+    // fully rounded shape, elevation and type.
     tokens: {
       spacing,
       radii: { ...shape, ...roundedShape },
@@ -39,8 +39,7 @@ export default defineConfig({
     semanticTokens: { colors: colorRoles },
     textStyles,
     recipes,
-    // Material 3 window size classes (ADR 0032): compact is the base, below
-    // 600px.
+    // Material 3 window size classes: compact is the base, below 600px.
     breakpoints: {
       medium: '600px',
       expanded: '840px',

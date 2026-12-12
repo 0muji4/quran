@@ -22,14 +22,7 @@ const triggerClass = cx(
   css({ flexShrink: 0, marginInlineEnd: '[-12px]' })
 );
 
-// Phase 2.C-lite: change email without a confirmation-email round-trip.
-// Two fields — new email + current password — submitted to
-// `updateEmailAction` → POST /auth/me/email. The BFF re-verifies the
-// current password server-side; client-side checks here are UX
-// guards, not security boundaries.
-//
-// No confirmation email is sent today. A future PR adds the
-// verification-link loop when the transactional-email infra lands.
+// Client checks are for UX only; the BFF re-verifies the current password.
 export function ChangeEmailButton({ currentEmail }: Props) {
   const t = useTranslations('profile.email');
   const errorMessage = useProfileError();
@@ -78,9 +71,6 @@ export function ChangeEmailButton({ currentEmail }: Props) {
           return;
         }
         setOpen(false);
-        // Server Component re-fetches `/auth/me` on the next paint
-        // and the header card / Account & data row show the new
-        // email.
         router.refresh();
       } catch {
         setError(t('failed'));

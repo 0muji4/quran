@@ -16,11 +16,8 @@ const attempt = (overrides: Partial<Attempt> & { createdAt: string }): Attempt =
   status: overrides.status ?? 'COMPLETED'
 });
 
-// `computeHistoryStats` uses the local time zone for day-bucketing
-// (matching iOS `Calendar.current.startOfDay`). Pick a NOW that sits
-// at UTC midday so the local-time "today" lines up across CI (UTC)
-// and dev (often JST/PDT). Attempt timestamps below are likewise
-// chosen so the local-time date never disagrees with the UTC date.
+// Day buckets use the local time zone. NOW is UTC noon, so its local date
+// matches the UTC date from UTC-12 to UTC+12.
 const NOW = new Date('2026-05-16T12:00:00Z');
 
 describe('computeHistoryStats', () => {
@@ -104,10 +101,6 @@ describe('computeHistoryStats', () => {
   });
 
   it('counts a streak of consecutive practice days ending today', () => {
-    // Pick times that land on the same calendar day in any reasonable
-    // local zone (we use local-zone day bucketing). NOW is UTC noon,
-    // so attempts within a few hours of UTC noon are also "today"
-    // everywhere from UTC-12 to UTC+12.
     const stats = computeHistoryStats(
       [
         attempt({ createdAt: '2026-05-16T11:00:00Z' }), // today

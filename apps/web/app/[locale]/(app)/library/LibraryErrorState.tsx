@@ -28,9 +28,6 @@ const recoveryClass = css({ margin: '0', textStyle: 'bodyMedium' });
 
 const actionsClass = css({ display: 'flex', justifyContent: 'flex-end' });
 
-// The Library is unusable without a surah list, so we surface the failure
-// explicitly instead of degrading to an empty grid that's
-// indistinguishable from "your filter matched nothing".
 export function LibraryErrorState() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();

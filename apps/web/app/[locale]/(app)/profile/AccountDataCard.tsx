@@ -33,7 +33,6 @@ const formatChangedDate = (iso: string, locale: string): string | null => {
   }).format(date);
 };
 
-// "Account & data": Email and Password rows, each with its own edit sheet.
 export function AccountDataCard({ email, passwordChangedAt }: Props) {
   const t = useTranslations('profile.account');
   const locale = useLocale();

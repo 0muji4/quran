@@ -18,31 +18,19 @@ const KEY_HIST = 'tilawah:recent-attempts';
 
 const HISTORY_LIMIT = 50;
 
-// Throttle background refreshes per storage key. The BFF is the source
-// of truth, but a render-time getter that fires a fetch on every call
-// would saturate the network. 30 s is enough to pick up cross-device
-// updates within a session without flooding.
+// Getters run on render, so refreshes are throttled per key.
 const REFRESH_INTERVAL_MS = 30_000;
 const lastRefreshedAt = new Map<string, number>();
 
-// Surface fire-and-forget BFF failures to the browser console
-// instead of silently swallowing them. A previous version used
-// `.catch(() => {})`, which masked a multi-hour outage where the
-// BFF rejected every `POST /me/attempts` with a 400 (Web sent
-// fractional-second `durationMs`). Logging keeps the failure
-// recoverable on the next refresh while still being visible to
-// the developer.
+// Logged, so a BFF that rejects every write is visible.
 const logBffFailure =
   (operation: string) =>
   (error: unknown): void => {
     console.error(`[storage] ${operation} BFF write failed`, error);
   };
 
-// Module-level signed-in gate. `StorageSessionBridge` (mounted by
-// AppShell) keeps this in sync with the server-rendered session;
-// every read returns null / empty and every write drops on the
-// floor while it is false. `refreshAllFromBff` and `clearLocalCache`
-// bypass the gate — they are the auth-transition tools.
+// While false, reads return empty and writes are dropped. refreshAllFromBff and
+// clearLocalCache bypass it.
 let _signedIn = false;
 
 export const setSignedInGate = (signedIn: boolean): void => {
@@ -90,8 +78,7 @@ const markRefreshed = (key: string): void => {
   lastRefreshedAt.set(key, Date.now());
 };
 
-// Fire-and-forget refresh. Errors are swallowed because the cache is
-// the user-facing fallback; the next call will re-attempt anyway.
+// Errors are ignored: the cache is the fallback and the next call retries.
 const refreshLastPracticed = async (): Promise<void> => {
   if (!_signedIn) return;
   if (!shouldRefresh(KEY_LAST)) return;
@@ -129,20 +116,15 @@ const refreshRecentAttempts = async (): Promise<void> => {
   }
 };
 
-// Eager pull of all three keys, used by the auth transition handler
-// right after sign-in / sign-up succeeds and again on mount. Flips
-// the gate to true up-front because the React tree hasn't re-
-// rendered yet, and bypasses the per-key throttle so the first
-// paint after authenticating sees fresh data.
+// Sets the gate before the React tree re-renders and skips the throttle, so the
+// first paint after sign-in has fresh data.
 export const refreshAllFromBff = async (): Promise<void> => {
   setSignedInGate(true);
   lastRefreshedAt.clear();
   await Promise.allSettled([refreshLastPracticed(), refreshBestScores(), refreshRecentAttempts()]);
 };
 
-// Wipe every cache key. Called on sign-in / sign-up / sign-out so the
-// previous identity's last-practiced and best-scores never bleed into
-// the next session.
+// So one account's data never shows in the next session.
 export const clearLocalCache = (): void => {
   removeKey(KEY_LAST);
   removeKey(KEY_BEST);

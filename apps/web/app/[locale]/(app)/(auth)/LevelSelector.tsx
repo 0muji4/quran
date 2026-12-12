@@ -26,7 +26,6 @@ const legendClass = css({
   color: 'onSurface'
 });
 
-// The options as a filled card of radio list items.
 const listClass = css({
   display: 'flex',
   flexDirection: 'column',
@@ -61,7 +60,6 @@ const optionClass = css({
 });
 
 const radioClass = css({
-  // The browser draws the control; it follows the system colour scheme.
   colorScheme: 'light dark',
   flexShrink: 0,
   width: '[20px]',
@@ -84,9 +82,6 @@ const descriptionClass = css({ textStyle: 'bodyMedium', color: 'onSurfaceVariant
 
 const helperClass = css({ textStyle: 'bodySmall', color: 'onSurfaceVariant' });
 
-// The sign-up level picker: native radios in a fieldset, posted through
-// `name="level"`. It takes `'use client'` so AuthForm (`'use client'`) can
-// render it directly and so the translation hook works.
 export function LevelSelector({ disabled }: Props) {
   const t = useTranslations('auth.level');
 

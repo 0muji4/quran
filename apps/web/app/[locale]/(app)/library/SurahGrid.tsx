@@ -19,8 +19,8 @@ interface Snapshot {
 
 const EMPTY_SNAPSHOT: Snapshot = { bestScores: {}, lastPracticedSurahId: null };
 
-// One column, and two in expanded windows. The rows' padding reaches into the
-// page's gutter, so their content lines up with the cards above.
+// The rows' padding reaches into the page's gutter, so their content lines up
+// with the cards above.
 const listClass = css({
   listStyle: 'none',
   margin: '0',

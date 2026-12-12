@@ -16,9 +16,8 @@ interface Props {
   helperText?: string;
 }
 
-// A password field with a Show password icon button at its end. The button
-// is a toggle: its name stays and aria-pressed says whether the password
-// shows, so assistive tech hears the state rather than a silent type swap.
+// The button's name stays and aria-pressed carries the state, so assistive tech
+// hears it rather than a silent type swap.
 export function PasswordField({
   id,
   name,
@@ -60,7 +59,6 @@ export function PasswordField({
   );
 }
 
-/** The eye, struck through while the password shows. */
 function EyeIcon({ crossed }: { crossed: boolean }) {
   return (
     <svg

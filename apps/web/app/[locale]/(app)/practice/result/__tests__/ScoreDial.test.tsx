@@ -35,8 +35,7 @@ describe('ScoreDial', () => {
 
   it('hides the inner number+unit text from screen readers (covered by the wrapper label)', () => {
     renderDial({ score: 58 });
-    // The visual center text is duplicated info; aria-hidden on the center
-    // prevents AT from announcing "58 out of 100" twice.
+    // aria-hidden, so the score is not announced twice.
     const center = screen.getByText('58').parentElement;
     expect(center).toHaveAttribute('aria-hidden', 'true');
   });

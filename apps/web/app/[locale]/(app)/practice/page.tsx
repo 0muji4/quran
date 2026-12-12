@@ -6,13 +6,8 @@ interface SearchParams {
   ayah?: string;
 }
 
-// Backwards-compat shim. Old links / bookmarks of the form
-// `/practice?surah=1&ayah=2` are 308-redirected to the canonical
-// `/practice/1/2`. Bare `/practice` falls back to Al-Fatihah 1:1 to
-// match the iOS Practice tab default (AppRoot.swift PracticeContext).
-// The navigation's Practice link normally bypasses this route for
-// users with a LastPracticed entry; this fallback exists for no-JS,
-// SSR pre-hydration, and legacy bookmark access.
+// Redirects /practice?surah=1&ayah=2 links to /practice/1/2. Bare /practice
+// opens Al-Fatihah 1:1, as on iOS.
 export default async function LegacyPracticeRedirect({
   searchParams
 }: {

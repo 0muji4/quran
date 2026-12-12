@@ -44,9 +44,7 @@ const rowLabelClass = css({ textStyle: 'bodyLarge' });
 
 const missingClass = css({ paddingBlock: '2' });
 
-// Side-by-side playback so the user can compare their recitation against the
-// teacher's reference. Both URLs are presigned and short-lived (~1h); if one
-// is missing we hide that side rather than rendering a broken control.
+// A missing URL hides its side rather than rendering a broken control.
 export function ListenBack({ teacherUrl, userRecordingUrl, teacherLabel }: Props) {
   const t = useTranslations('result.listenBack');
   const teacherRef = useRef<HTMLAudioElement>(null);
@@ -58,7 +56,6 @@ export function ListenBack({ teacherUrl, userRecordingUrl, teacherLabel }: Props
     const teacher = teacherRef.current;
     const user = userRef.current;
     if (!teacher || !user) return;
-    // Reset both players so a second click restarts cleanly.
     user.pause();
     user.currentTime = 0;
     teacher.pause();
@@ -180,7 +177,6 @@ function ListenBackRow({
         <span className={rowLabelClass}>{title}</span>
         <span className={subtleClass}>{subtitle}</span>
       </div>
-      {/* The duration appears once the audio's metadata loads. */}
       <span className={subtleClass} data-testid="listen-back-duration">
         {duration === null ? '–:--' : numbers.duration(Number.isFinite(duration) ? duration : 0)}
       </span>

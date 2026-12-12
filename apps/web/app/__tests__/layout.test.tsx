@@ -13,18 +13,11 @@ vi.mock('../../i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() })
 }));
 
-// AppShell renders WelcomeBackToast, which reads `?welcome-back=1`
-// via `useSearchParams` from next/navigation. Stub it to an empty
-// URLSearchParams so the layout suite stays focused on the navigation
-// rather than the toast itself.
+// AppShell renders WelcomeBackToast, which reads useSearchParams.
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams()
 }));
 
-// AppShell renders <StorageSessionBridge> which writes to the shared
-// storage module's signed-in gate. Stub the call so the layout test
-// stays focused on the navigation and doesn't pull the Server
-// Actions module in for nothing.
 const getLastPracticedMock = vi.fn(() => null as null | { surahId: string; ayahNumber: number });
 vi.mock('../lib/storage', () => ({
   setSignedInGate: vi.fn(),

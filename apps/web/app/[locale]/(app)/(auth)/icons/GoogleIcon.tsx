@@ -3,9 +3,8 @@ interface Props {
   className?: string;
 }
 
-// Google "G" brand mark. Brand colours are fixed (not themable) per
-// Google's brand guidelines. Decorative — the button label carries the
-// accessible name.
+// Google's brand guidelines fix the colours. Decorative: the button label
+// carries the accessible name.
 export function GoogleIcon({ size = 18, className }: Props) {
   return (
     <svg width={size} height={size} viewBox="0 0 18 18" className={className} aria-hidden="true">

@@ -106,13 +106,8 @@ describe('Surah library', () => {
   it('renders an explicit error state when the surah fetch failed', () => {
     renderLibrary({ surahs: [], loadError: true });
 
-    // The page no longer pretends the library is just empty; the failure
-    // is announced and a recovery affordance is offered.
     expect(screen.getByRole('alert')).toHaveTextContent(/Couldn't load the surah list/i);
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
-    // Continue / Suggested / search / filter / grid are suppressed in
-    // the error state so the user isn't presented with controls that
-    // can't do anything until the underlying fetch succeeds.
     expect(
       screen.queryByPlaceholderText('Search by surah name or number…')
     ).not.toBeInTheDocument();

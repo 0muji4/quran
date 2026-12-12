@@ -1,7 +1,4 @@
-// Per ADR 0023 Phase 2 the auth copy now lives in `messages/{en,ar}.json`
-// under `auth.*` and is read via `useTranslations` / `getTranslations`.
-// This module keeps only the mode discriminator + the level radio values,
-// which remain code-side because they are form-state keys, not display copy.
+// Display copy lives in messages/{en,ar}.json; these are form-state keys.
 
 export type AuthMode = 'signin' | 'signup';
 

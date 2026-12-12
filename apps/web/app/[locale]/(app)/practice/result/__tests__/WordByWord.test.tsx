@@ -69,7 +69,6 @@ describe('WordByWord', () => {
     expect(
       screen.getByText(/Word-level alignment is not available for this attempt yet/)
     ).toBeInTheDocument();
-    // Neither tiles nor the legend are rendered in the empty branch.
     expect(screen.queryByRole('list', { name: 'Legend' })).not.toBeInTheDocument();
   });
 });

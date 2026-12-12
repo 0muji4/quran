@@ -51,7 +51,6 @@ describe('pickSuggestion', () => {
   });
 
   it('falls back to the local heuristic when BFF suggestion is missing', () => {
-    // No BFF input → previous behaviour: short Meccan, skipping continuing surah.
     const result = pickSuggestion(baseSurahs, null);
     expect(result?.id).toBe('112'); // Al-Ikhlas preferred amongst short Meccans
   });

@@ -1,7 +1,6 @@
 import winston from 'winston';
 import { trace } from '@opentelemetry/api';
 
-// Custom format to inject trace context
 const traceContextFormat = winston.format((info) => {
   const span = trace.getActiveSpan();
   if (span) {

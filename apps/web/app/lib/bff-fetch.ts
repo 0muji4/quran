@@ -8,20 +8,12 @@ import {
   setAuthCookies
 } from './auth-cookies';
 
-// Inlined to keep this module independent of `actions.ts` (which is
-// `'use server'`). Matches the value used there.
+// Not imported from actions.ts, which is 'use server'.
 const BFF_BASE_URL = process.env.BFF_BASE_URL ?? 'http://localhost:4000';
 
-// Wraps fetchWithTracing so every BFF call automatically forwards the
-// access cookie as an `Authorization: Bearer` header. On a 401 we
-// attempt the `/auth/refresh` flow exactly once: if it succeeds we
-// retry the original request with the new access token, otherwise we
-// clear the auth cookies so subsequent server renders see the user as
-// signed out instead of looping on stale credentials.
-//
-// `/auth/*` endpoints are skipped from the refresh path — a 401 from
-// `/auth/login` is the "wrong password" signal, not "session expired",
-// and `/auth/refresh` itself must never recurse through bffFetch.
+// On a 401, refreshes once and retries; if that fails, clears the auth cookies
+// so renders stop looping on stale credentials. Skips /auth/*: a 401 from
+// /auth/login means a wrong password, and /auth/refresh must not recurse.
 export const bffFetch = async (
   url: string,
   options?: Parameters<typeof fetch>[1]
@@ -32,9 +24,6 @@ export const bffFetch = async (
 
   const refreshed = await tryRefreshAccessToken();
   if (!refreshed) {
-    // Refresh missing or rejected — drop the stale cookies. The next
-    // server render will flip the session UI to signed-out rather than
-    // silently 401-looping on every BFF call.
     await clearAuthCookies();
     return initial;
   }
@@ -57,11 +46,7 @@ const fetchWithBearer = async (
 
 const isAuthEndpoint = (url: string): boolean => url.includes('/auth/');
 
-// Exchange the refresh cookie for a fresh access + refresh pair and
-// persist both back to the cookie store. Returns the new access token,
-// or `null` if no refresh cookie is set or the BFF rejected it. The BFF
-// rotates the refresh token on every successful call — see the
-// refresh-token rotation flow in apps/bff/src/rest/rest.ts.
+// The BFF rotates the refresh token on every call, so both cookies are written.
 const tryRefreshAccessToken = async (): Promise<string | null> => {
   const refreshToken = await readRefreshToken();
   if (!refreshToken) return null;

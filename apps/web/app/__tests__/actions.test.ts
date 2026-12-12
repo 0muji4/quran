@@ -25,7 +25,6 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from '../lib/auth-cookies';
 import { cookies } from 'next/headers';
 import { __resetCookies } from '../../test/mocks/next-headers';
 
-// Mock global fetch
 global.fetch = vi.fn();
 
 describe('Server Actions', () => {
