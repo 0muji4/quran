@@ -1,4 +1,3 @@
-// Package minio adapts an S3-compatible object store to storage.ObjectStore.
 package minio
 
 import (
@@ -50,7 +49,6 @@ func NewStore(cfg Config) (*Store, error) {
 	return &Store{client: client, bucket: cfg.Bucket}, nil
 }
 
-// Get returns a ReadCloser the caller must Close, or storage.ErrObjectNotFound.
 func (s *Store) Get(ctx context.Context, key string) (io.ReadCloser, error) {
 	obj, err := s.client.GetObject(ctx, s.bucket, key, minioclient.GetObjectOptions{})
 	if err != nil {
@@ -66,7 +64,6 @@ func (s *Store) Get(ctx context.Context, key string) (io.ReadCloser, error) {
 	return obj, nil
 }
 
-// EnsureBucket creates the bucket if absent.
 func (s *Store) EnsureBucket(ctx context.Context) error {
 	exists, err := s.client.BucketExists(ctx, s.bucket)
 	if err != nil {
@@ -81,7 +78,6 @@ func (s *Store) EnsureBucket(ctx context.Context) error {
 	return nil
 }
 
-// Put uploads a blob at key.
 func (s *Store) Put(ctx context.Context, key string, body io.Reader, size int64, contentType string) error {
 	if _, err := s.client.PutObject(ctx, s.bucket, key, body, size, minioclient.PutObjectOptions{
 		ContentType: contentType,

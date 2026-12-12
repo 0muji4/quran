@@ -66,7 +66,7 @@ func TestScoreHappyPath(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "بسم الله الرحمن الرحيم", res.Transcript)
 	require.Equal(t, float64(0), res.WER)
-	require.Equal(t, float64(1), res.Score.Accuracy) // 1 - 0
+	require.Equal(t, float64(1), res.Score.Accuracy)
 	require.InDelta(t, (0.95+0.92+0.90+0.88)/4.0, res.Score.Fluency, 1e-9)
 	require.Equal(t, float64(1), res.Score.Completeness)
 	require.Len(t, res.Alignments, 4)

@@ -20,7 +20,6 @@ func TestDirectoryLoader_List(t *testing.T) {
 		t.Skip("skipping integration test in short mode")
 	}
 
-	// Create temporary directory with migration files
 	tmpDir := t.TempDir()
 
 	migrations := map[string]string{
@@ -42,18 +41,15 @@ func TestDirectoryLoader_List(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, migs, 3)
 
-		// Verify ordering
 		require.Equal(t, "001_create_users.sql", migs[0].Name)
 		require.Equal(t, "002_create_posts.sql", migs[1].Name)
 		require.Equal(t, "003_create_comments.sql", migs[2].Name)
 
-		// Verify content
 		require.Contains(t, migs[0].Content, "CREATE TABLE users")
 		require.Contains(t, migs[1].Content, "CREATE TABLE posts")
 	})
 
 	t.Run("ignores non-sql files", func(t *testing.T) {
-		// Add non-SQL files
 		err := os.WriteFile(filepath.Join(tmpDir, "README.md"), []byte("# Migrations"), 0644)
 		require.NoError(t, err)
 
@@ -63,7 +59,7 @@ func TestDirectoryLoader_List(t *testing.T) {
 		migs, err := loader.List(context.Background())
 
 		require.NoError(t, err)
-		require.Len(t, migs, 3) // Should still only have 3 SQL files
+		require.Len(t, migs, 3)
 	})
 
 	t.Run("ignores subdirectories", func(t *testing.T) {
@@ -77,7 +73,7 @@ func TestDirectoryLoader_List(t *testing.T) {
 		migs, err := loader.List(context.Background())
 
 		require.NoError(t, err)
-		require.Len(t, migs, 3) // Should still only have 3 SQL files in root
+		require.Len(t, migs, 3)
 	})
 
 	t.Run("returns error for non-existent directory", func(t *testing.T) {
@@ -91,7 +87,7 @@ func TestDirectoryLoader_List(t *testing.T) {
 
 	t.Run("respects context cancellation", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
-		cancel() // Cancel immediately
+		cancel()
 
 		_, err := loader.List(ctx)
 
@@ -118,11 +114,9 @@ func TestStaticLoader_List(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, migs, 2)
 
-		// Verify ordering
 		require.Equal(t, "001_init.sql", migs[0].Name)
 		require.Equal(t, "002_update.sql", migs[1].Name)
 
-		// Verify content
 		require.Equal(t, "CREATE TABLE test1;", migs[0].Content)
 		require.Equal(t, "CREATE TABLE test2;", migs[1].Content)
 	})
@@ -161,7 +155,6 @@ func TestApplyMigrations(t *testing.T) {
 		err := db.ApplyMigrations(context.Background(), conn, loader)
 		require.NoError(t, err)
 
-		// Verify tables exist
 		var tableName string
 		err = conn.QueryRow("SELECT table_name FROM information_schema.tables WHERE table_name = 'users'").Scan(&tableName)
 		require.NoError(t, err)
@@ -173,14 +166,13 @@ func TestApplyMigrations(t *testing.T) {
 	})
 
 	t.Run("rolls back on error", func(t *testing.T) {
-		// New connection to avoid table conflicts
 		conn2, err := db.Connect(context.Background(), db.Config{DSN: dsn})
 		require.NoError(t, err)
 		defer conn2.Close()
 
 		mapFS := fstest.MapFS{
 			"001_valid.sql":   {Data: []byte("CREATE TABLE valid_table (id SERIAL PRIMARY KEY);")},
-			"002_invalid.sql": {Data: []byte("CREATE TABLE invalid SYNTAX ERROR;")}, // Invalid SQL
+			"002_invalid.sql": {Data: []byte("CREATE TABLE invalid SYNTAX ERROR;")},
 		}
 
 		loader := db.StaticLoader{FS: mapFS, Root: "."}
@@ -189,7 +181,6 @@ func TestApplyMigrations(t *testing.T) {
 		require.Error(t, err)
 		require.Contains(t, err.Error(), "apply migration")
 
-		// Verify rollback - valid_table should NOT exist
 		var count int
 		err = conn2.QueryRow("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'valid_table'").Scan(&count)
 		require.NoError(t, err)
@@ -205,7 +196,7 @@ func TestApplyMigrations(t *testing.T) {
 		loader := db.StaticLoader{FS: mapFS, Root: "."}
 
 		err = db.ApplyMigrations(context.Background(), conn3, loader)
-		require.NoError(t, err) // Empty migration list should succeed
+		require.NoError(t, err)
 	})
 
 	t.Run("respects context cancellation", func(t *testing.T) {
@@ -214,7 +205,7 @@ func TestApplyMigrations(t *testing.T) {
 		defer conn4.Close()
 
 		ctx, cancel := context.WithCancel(context.Background())
-		cancel() // Cancel immediately
+		cancel()
 
 		mapFS := fstest.MapFS{
 			"001_test.sql": {Data: []byte("CREATE TABLE test (id SERIAL);")},
@@ -287,11 +278,9 @@ func TestMigrationIdempotency(t *testing.T) {
 
 		loader := db.StaticLoader{FS: mapFS, Root: "."}
 
-		// First application
 		err := db.ApplyMigrations(context.Background(), conn, loader)
 		require.NoError(t, err)
 
-		// Second application - should succeed due to IF NOT EXISTS
 		err = db.ApplyMigrations(context.Background(), conn, loader)
 		require.NoError(t, err)
 	})

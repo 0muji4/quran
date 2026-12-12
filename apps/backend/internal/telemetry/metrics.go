@@ -13,13 +13,11 @@ var (
 	queueDepthGauge          metric.Int64ObservableGauge
 )
 
-// InitMetrics initializes custom business metrics.
 func InitMetrics() error {
 	meter := Meter()
 
 	var err error
 
-	// Session metrics
 	sessionsCreatedCounter, err = meter.Int64Counter(
 		"quran.sessions.created.total",
 		metric.WithDescription("Total number of pronunciation sessions created"),
@@ -39,7 +37,6 @@ func InitMetrics() error {
 	return nil
 }
 
-// RecordSessionCreated increments the session created counter.
 func RecordSessionCreated(ctx context.Context, userID string) {
 	if sessionsCreatedCounter != nil {
 		sessionsCreatedCounter.Add(ctx, 1,
@@ -50,7 +47,6 @@ func RecordSessionCreated(ctx context.Context, userID string) {
 	}
 }
 
-// RecordSessionCompleted increments the session completed counter.
 func RecordSessionCompleted(ctx context.Context, userID string, score float64) {
 	if sessionsCompletedCounter != nil {
 		sessionsCompletedCounter.Add(ctx, 1,

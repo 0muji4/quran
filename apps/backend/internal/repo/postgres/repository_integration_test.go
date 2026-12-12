@@ -38,7 +38,6 @@ func TestPostgresRepository_List(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, surahs, 5)
 
-		// Verify ordering
 		require.Equal(t, int32(1), surahs[0].ID)
 		require.Equal(t, "Al-Fatiha", surahs[0].NameEn)
 		require.Equal(t, int32(2), surahs[1].ID)
@@ -54,7 +53,6 @@ func TestPostgresRepository_List(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, surahs, 1)
 
-		// Verify metadata was unmarshaled correctly
 		require.NotNil(t, surahs[0].Metadata)
 		require.Contains(t, surahs[0].Metadata, "translation")
 		require.Equal(t, "The Opening", surahs[0].Metadata["translation"])
@@ -63,7 +61,6 @@ func TestPostgresRepository_List(t *testing.T) {
 	t.Run("handles NULL metadata gracefully", func(t *testing.T) {
 		testutil.CleanupTables(t, db)
 
-		// Insert surah with NULL metadata
 		_, err := db.Exec(`
 			INSERT INTO surahs (id, name_ar, name_en, revelation_place, ayah_count, metadata)
 			VALUES ($1, $2, $3, $4, $5, NULL)
@@ -144,7 +141,6 @@ func TestPostgresRepository_ListBySurah(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, ayahs, 7)
 
-		// Verify ordering
 		for i, ayah := range ayahs {
 			require.Equal(t, int32(i+1), ayah.AyahNumber)
 			require.Equal(t, int32(1), ayah.SurahID)
@@ -154,7 +150,6 @@ func TestPostgresRepository_ListBySurah(t *testing.T) {
 	t.Run("returns empty list when surah has no ayahs", func(t *testing.T) {
 		testutil.CleanupTables(t, db)
 
-		// Insert surah without ayahs
 		testutil.SeedMultipleSurahs(t, db, 1)
 
 		ayahs, err := repository.ListBySurah(context.Background(), 1)
@@ -167,7 +162,6 @@ func TestPostgresRepository_ListBySurah(t *testing.T) {
 		testutil.CleanupTables(t, db)
 		testutil.SeedStandardData(t, db)
 
-		// Update one ayah to have NULL fields
 		_, err := db.Exec(`
 			UPDATE ayahs SET text_en = NULL, transliteration = NULL WHERE ayah_number = 1
 		`)
@@ -178,11 +172,9 @@ func TestPostgresRepository_ListBySurah(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, ayahs, 7)
 
-		// First ayah should have empty strings for NULL fields
 		require.Empty(t, ayahs[0].TextEn)
 		require.Empty(t, ayahs[0].Transliteration)
 
-		// Other ayahs should have values
 		require.NotEmpty(t, ayahs[1].TextEn)
 		require.NotEmpty(t, ayahs[1].Transliteration)
 	})
@@ -196,7 +188,6 @@ func TestPostgresRepository_ListBySurah(t *testing.T) {
 		require.NoError(t, err)
 		require.NotEmpty(t, ayahs)
 
-		// Verify metadata
 		require.NotNil(t, ayahs[0].Metadata)
 		require.Contains(t, ayahs[0].Metadata, "juz")
 	})
@@ -238,7 +229,6 @@ func TestPostgresRepository_GetAyah(t *testing.T) {
 		testutil.CleanupTables(t, db)
 		testutil.SeedStandardData(t, db)
 
-		// Update ayah to have NULL text_en
 		_, err := db.Exec(`UPDATE ayahs SET text_en = NULL WHERE id = 1`)
 		require.NoError(t, err)
 
@@ -246,7 +236,7 @@ func TestPostgresRepository_GetAyah(t *testing.T) {
 
 		require.NoError(t, err)
 		require.Empty(t, ayah.TextEn)
-		require.NotEmpty(t, ayah.TextAr) // Arabic text should still exist
+		require.NotEmpty(t, ayah.TextAr)
 	})
 
 	t.Run("correctly unmarshals JSONB metadata", func(t *testing.T) {
@@ -273,7 +263,6 @@ func TestPostgresRepository_ConcurrentAccess(t *testing.T) {
 	testutil.SeedStandardData(t, db)
 
 	t.Run("handles concurrent reads safely", func(t *testing.T) {
-		// Run 10 concurrent queries
 		done := make(chan bool, 10)
 		for i := 0; i < 10; i++ {
 			go func() {
@@ -284,7 +273,6 @@ func TestPostgresRepository_ConcurrentAccess(t *testing.T) {
 			}()
 		}
 
-		// Wait for all goroutines to complete
 		for i := 0; i < 10; i++ {
 			<-done
 		}
@@ -304,7 +292,7 @@ func TestPostgresRepository_ContextCancellation(t *testing.T) {
 
 	t.Run("respects context cancellation", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
-		cancel() // Cancel immediately
+		cancel()
 
 		_, err := repository.ListSurahs(ctx)
 

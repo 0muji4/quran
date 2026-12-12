@@ -28,7 +28,6 @@ import (
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-// startServer serves gRPC and REST from one cleartext port, as cmd/server does.
 func startServer(t *testing.T, svc service.SurahService, jobs *scoring.JobService) (string, *grpc.ClientConn) {
 	t.Helper()
 

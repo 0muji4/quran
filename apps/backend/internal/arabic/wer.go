@@ -1,8 +1,5 @@
 package arabic
 
-// WER returns the Word Error Rate between reference and hypothesis after
-// diacritic normalization. The denominator is the reference token count; an
-// empty reference returns 0 (or 1 if the hypothesis is non-empty).
 func WER(reference, hypothesis string) float64 {
 	ref := tokenize(Normalize(reference))
 	hyp := tokenize(Normalize(hypothesis))
@@ -18,7 +15,6 @@ func WER(reference, hypothesis string) float64 {
 	return float64(dp[len(ref)][len(hyp)]) / float64(len(ref))
 }
 
-// levenshteinMatrix computes the standard edit-distance DP table on token slices.
 func levenshteinMatrix(ref, hyp []string) [][]int {
 	rows, cols := len(ref)+1, len(hyp)+1
 	dp := make([][]int, rows)

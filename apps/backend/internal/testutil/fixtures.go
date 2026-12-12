@@ -11,10 +11,8 @@ import (
 	"quran-project/apps/backend/internal/domain"
 )
 
-// SurahOption is a functional option for customizing Surah test data.
 type SurahOption func(*domain.Surah)
 
-// BuildSurah creates a test Surah with sensible defaults and optional overrides.
 func BuildSurah(opts ...SurahOption) domain.Surah {
 	s := domain.Surah{
 		ID:              1,
@@ -37,14 +35,12 @@ func BuildSurah(opts ...SurahOption) domain.Surah {
 	return s
 }
 
-// WithSurahID sets the surah ID.
 func WithSurahID(id int32) SurahOption {
 	return func(s *domain.Surah) {
 		s.ID = id
 	}
 }
 
-// WithSurahName sets both Arabic and English names.
 func WithSurahName(ar, en string) SurahOption {
 	return func(s *domain.Surah) {
 		s.NameAr = ar
@@ -52,24 +48,20 @@ func WithSurahName(ar, en string) SurahOption {
 	}
 }
 
-// WithRevelationPlace sets the revelation place.
 func WithRevelationPlace(place string) SurahOption {
 	return func(s *domain.Surah) {
 		s.RevelationPlace = place
 	}
 }
 
-// WithAyahCount sets the ayah count.
 func WithAyahCount(count int32) SurahOption {
 	return func(s *domain.Surah) {
 		s.AyahCount = count
 	}
 }
 
-// AyahOption is a functional option for customizing Ayah test data.
 type AyahOption func(*domain.Ayah)
 
-// BuildAyah creates a test Ayah with sensible defaults and optional overrides.
 func BuildAyah(opts ...AyahOption) domain.Ayah {
 	a := domain.Ayah{
 		ID:              1,
@@ -94,52 +86,42 @@ func BuildAyah(opts ...AyahOption) domain.Ayah {
 	return a
 }
 
-// WithAyahID sets the ayah ID.
 func WithAyahID(id int64) AyahOption {
 	return func(a *domain.Ayah) {
 		a.ID = id
 	}
 }
 
-// WithSurahIDForAyah sets the surah ID for an ayah.
 func WithSurahIDForAyah(surahID int32) AyahOption {
 	return func(a *domain.Ayah) {
 		a.SurahID = surahID
 	}
 }
 
-// WithAyahNumber sets the ayah number.
 func WithAyahNumber(num int32) AyahOption {
 	return func(a *domain.Ayah) {
 		a.AyahNumber = num
 	}
 }
 
-// WithTextAr sets the Arabic text.
 func WithTextAr(text string) AyahOption {
 	return func(a *domain.Ayah) {
 		a.TextAr = text
 	}
 }
 
-// WithTextEn sets the English translation.
 func WithTextEn(text string) AyahOption {
 	return func(a *domain.Ayah) {
 		a.TextEn = text
 	}
 }
 
-// WithTransliteration sets the transliteration.
 func WithTransliteration(text string) AyahOption {
 	return func(a *domain.Ayah) {
 		a.Transliteration = text
 	}
 }
 
-// mustMarshalMetadata serialises test metadata to JSON or fails the
-// test loudly. Replaces the prior pattern of dropping the marshal
-// error which masked regressions when a new metadata type stops
-// satisfying json.Marshaler.
 func mustMarshalMetadata(t *testing.T, v map[string]any) []byte {
 	t.Helper()
 	b, err := json.Marshal(v)
@@ -149,11 +131,9 @@ func mustMarshalMetadata(t *testing.T, v map[string]any) []byte {
 	return b
 }
 
-// SeedStandardData inserts a standard set of test data (Al-Fatiha) into the database.
 func SeedStandardData(t *testing.T, db *sql.DB) {
 	t.Helper()
 
-	// Insert Al-Fatiha
 	surah := BuildSurah()
 	metadataJSON := mustMarshalMetadata(t, surah.Metadata)
 
@@ -165,7 +145,6 @@ func SeedStandardData(t *testing.T, db *sql.DB) {
 		t.Fatalf("failed to seed surah: %v", err)
 	}
 
-	// Insert 7 ayahs of Al-Fatiha
 	ayahTexts := []struct {
 		ar, en, trans string
 	}{
@@ -199,7 +178,6 @@ func SeedStandardData(t *testing.T, db *sql.DB) {
 	}
 }
 
-// SeedMultipleSurahs inserts multiple surahs for pagination testing.
 func SeedMultipleSurahs(t *testing.T, db *sql.DB, count int) {
 	t.Helper()
 

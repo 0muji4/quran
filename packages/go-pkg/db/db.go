@@ -8,12 +8,9 @@ import (
 	"time"
 )
 
-// Config captures database connection tuning knobs for Postgres.
 type Config struct {
-	// DSN is a postgres connection string, e.g. postgres://user:pass@host:5432/dbname
 	DSN string
 
-	// DriverName allows callers to specify a database/sql driver (e.g. "pgx" or "postgres").
 	DriverName string
 
 	MaxOpenConns    int
@@ -21,7 +18,6 @@ type Config struct {
 	ConnMaxLifetime time.Duration
 }
 
-// Connect opens a Postgres connection using the pgx stdlib driver and applies basic pooling settings.
 func Connect(ctx context.Context, cfg Config) (*sql.DB, error) {
 	if cfg.DSN == "" {
 		return nil, errors.New("db: DSN is required")

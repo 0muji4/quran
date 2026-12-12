@@ -11,7 +11,6 @@ import (
 	"quran-project/apps/backend/internal/repo"
 )
 
-// Start upserts the RUNNING scoring_jobs row and returns its created_at.
 func (r *Repository) Start(ctx context.Context, p repo.StartScoringJobParams) (time.Time, error) {
 	var userID sql.NullString
 	if p.UserID != "" {
@@ -43,7 +42,6 @@ func (r *Repository) Start(ctx context.Context, p repo.StartScoringJobParams) (t
 	return createdAt, err
 }
 
-// Complete marks the job COMPLETED with the score and evaluation JSON.
 func (r *Repository) Complete(ctx context.Context, sessionID string, score float64, evaluation json.RawMessage) error {
 	_, err := r.db.ExecContext(
 		ctx,
@@ -55,7 +53,6 @@ func (r *Repository) Complete(ctx context.Context, sessionID string, score float
 	return err
 }
 
-// MarkFailed marks the job FAILED.
 func (r *Repository) MarkFailed(ctx context.Context, sessionID string) error {
 	_, err := r.db.ExecContext(
 		ctx,
@@ -65,7 +62,6 @@ func (r *Repository) MarkFailed(ctx context.Context, sessionID string) error {
 	return err
 }
 
-// Get returns the job or domain.ErrScoringJobNotFound.
 func (r *Repository) Get(ctx context.Context, sessionID string) (domain.ScoringJob, error) {
 	const query = `
 		SELECT session_id, upload_key, status, score, verdict, evaluation, segments, created_at

@@ -10,7 +10,6 @@ import (
 
 var logger *slog.Logger
 
-// InitLogger initializes the structured logger with OTEL context injection.
 func InitLogger() {
 	logLevel := os.Getenv("LOG_LEVEL")
 	logFormat := os.Getenv("LOG_FORMAT")
@@ -38,14 +37,12 @@ func InitLogger() {
 		})
 	}
 
-	// Wrap handler to inject OTEL context
 	handler = &otelContextHandler{Handler: handler}
 
 	logger = slog.New(handler)
 	slog.SetDefault(logger)
 }
 
-// Logger returns the global logger.
 func Logger() *slog.Logger {
 	if logger == nil {
 		InitLogger()
@@ -53,13 +50,11 @@ func Logger() *slog.Logger {
 	return logger
 }
 
-// otelContextHandler wraps slog.Handler to inject trace/span IDs from context.
 type otelContextHandler struct {
 	slog.Handler
 }
 
 func (h *otelContextHandler) Handle(ctx context.Context, r slog.Record) error {
-	// Extract trace context
 	spanCtx := trace.SpanContextFromContext(ctx)
 	if spanCtx.IsValid() {
 		r.AddAttrs(

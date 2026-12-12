@@ -26,7 +26,6 @@ import (
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-// NewGRPCServer builds the gRPC server for the surah and scoring services.
 func NewGRPCServer(surahs service.SurahService, jobs *scoring.JobService) *grpc.Server {
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
@@ -37,7 +36,6 @@ func NewGRPCServer(surahs service.SurahService, jobs *scoring.JobService) *grpc.
 	return server
 }
 
-// logUnary logs each call with its status code and duration.
 func logUnary(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 	start := time.Now()
 	resp, err := next(ctx, req)
@@ -49,7 +47,6 @@ func logUnary(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grp
 	return resp, err
 }
 
-// recoverUnary converts a handler panic into an INTERNAL status.
 func recoverUnary(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (resp any, err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -64,7 +61,6 @@ func recoverUnary(ctx context.Context, req any, info *grpc.UnaryServerInfo, next
 	return next(ctx, req)
 }
 
-// Multiplex sends gRPC requests to grpcHandler and all other requests to next.
 func Multiplex(grpcHandler, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.ProtoMajor == 2 && strings.HasPrefix(r.Header.Get("Content-Type"), "application/grpc") {
@@ -205,7 +201,6 @@ func (s scoringServer) GetScoringJob(ctx context.Context, req *quranpb.GetScorin
 	return &quranpb.GetScoringJobResponse{Job: job}, nil
 }
 
-// scoringFailure is a known JobService.Create error and its status per transport.
 type scoringFailure struct {
 	err        error
 	httpStatus int
@@ -219,7 +214,6 @@ var scoringFailures = []scoringFailure{
 	{transcribe.ErrUnavailable, http.StatusServiceUnavailable, codes.Unavailable, "transcriber not configured (CHIRP_PROJECT)"},
 }
 
-// findScoringFailure returns the known failure matching err, if any.
 func findScoringFailure(err error) (scoringFailure, bool) {
 	for _, failure := range scoringFailures {
 		if errors.Is(err, failure.err) {
@@ -229,7 +223,6 @@ func findScoringFailure(err error) (scoringFailure, bool) {
 	return scoringFailure{}, false
 }
 
-// scoringError maps a JobService.Create failure to a gRPC status.
 func scoringError(ctx context.Context, err error) error {
 	if failure, ok := findScoringFailure(err); ok {
 		return status.Error(failure.grpcCode, failure.message)
@@ -244,7 +237,6 @@ func scoringError(ctx context.Context, err error) error {
 	}
 }
 
-// internalError logs err and returns a sanitized INTERNAL status.
 func internalError(ctx context.Context, msg string, err error) error {
 	telemetry.Logger().ErrorContext(ctx, msg, "error", err)
 	return status.Error(codes.Internal, msg)
@@ -285,7 +277,6 @@ func toProtoAyah(a domain.Ayah) (*quranpb.Ayah, error) {
 	}, nil
 }
 
-// protoScoringStatus maps each domain status to its wire value.
 var protoScoringStatus = map[domain.ScoringStatus]quranpb.ScoringStatus{
 	domain.ScoringStatusQueued:    quranpb.ScoringStatus_SCORING_STATUS_QUEUED,
 	domain.ScoringStatusRunning:   quranpb.ScoringStatus_SCORING_STATUS_RUNNING,

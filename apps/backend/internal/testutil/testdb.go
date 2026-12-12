@@ -19,23 +19,12 @@ import (
 	migrate "quran-project/packages/go-pkg/db"
 )
 
-// SetupTestDB starts a PostgreSQL testcontainer, applies the canonical
-// `db/migrations/*.up.sql` set, and returns a ready-to-use connection
-// plus a cleanup function that should be deferred.
-//
-// The same migration files run against dev / prod via `make db-migrate`
-// run here, so a new migration cannot land without the test schema
-// catching up. This replaced a hand-rolled schema list that drifted from
-// production and broke CI in PR #454.
 func SetupTestDB(t *testing.T) (*sql.DB, func()) {
 	t.Helper()
 
 	ctx := context.Background()
 
-	// Pin the test container to the same Postgres major as Neon dev and
-	// the local docker-compose stack (PR #451). Matching the prod major
-	// avoids version-skew bugs (JSONB / numeric / window-function edge
-	// cases) only surfacing post-deploy.
+	// The same Postgres major as Neon and docker-compose.
 	pgContainer, err := postgres.Run(ctx,
 		"docker.io/postgres:18-alpine",
 		postgres.WithDatabase("testdb"),
@@ -82,10 +71,6 @@ func SetupTestDB(t *testing.T) (*sql.DB, func()) {
 	return db, cleanup
 }
 
-// CleanupTables truncates every user table in the public schema for test
-// isolation. Discovering the table set at runtime keeps the cleanup in
-// step with the migrations automatically — adding a new table no longer
-// requires updating a hand-maintained list.
 func CleanupTables(t *testing.T, db *sql.DB) {
 	t.Helper()
 
@@ -104,7 +89,6 @@ func CleanupTables(t *testing.T, db *sql.DB) {
 		if err := rows.Scan(&name); err != nil {
 			t.Fatalf("failed to scan table name: %v", err)
 		}
-		// Quote each identifier so reserved words and mixed case both work.
 		tables = append(tables, fmt.Sprintf("%q", name))
 	}
 	if err := rows.Err(); err != nil {
@@ -114,16 +98,12 @@ func CleanupTables(t *testing.T, db *sql.DB) {
 		return
 	}
 
-	// One TRUNCATE statement is cheaper than per-table, and RESTART
-	// IDENTITY keeps SERIAL sequences predictable between tests.
 	stmt := fmt.Sprintf("TRUNCATE TABLE %s RESTART IDENTITY CASCADE", strings.Join(tables, ", "))
 	if _, err := db.Exec(stmt); err != nil {
 		t.Fatalf("failed to truncate tables: %v", err)
 	}
 }
 
-// WithTransaction wraps a test in a transaction that's rolled back after the test.
-// This provides test isolation without requiring full table truncation.
 func WithTransaction(t *testing.T, db *sql.DB, fn func(*sql.Tx)) {
 	t.Helper()
 

@@ -1,4 +1,3 @@
-// Package storage defines the object-storage port.
 package storage
 
 import (

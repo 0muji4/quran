@@ -7,7 +7,6 @@ import (
 	"quran-project/apps/backend/internal/repo"
 )
 
-// SurahService reads surahs and ayahs.
 type SurahService struct {
 	SurahRepo repo.SurahRepository
 	AyahRepo  repo.AyahRepository

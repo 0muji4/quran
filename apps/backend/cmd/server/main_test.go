@@ -67,8 +67,6 @@ func TestEnvBool(t *testing.T) {
 	require.False(t, envBool("ENVBOOL", false))
 }
 
-// Without CHIRP_PROJECT the backend still boots — scoring errors at request
-// time, not startup.
 func TestNewTranscriberUnavailableWhenChirpUnset(t *testing.T) {
 	t.Setenv("CHIRP_PROJECT", "")
 
@@ -80,8 +78,6 @@ func TestNewTranscriberUnavailableWhenChirpUnset(t *testing.T) {
 	require.ErrorIs(t, scoreErr, transcribe.ErrUnavailable)
 }
 
-// blockingServer starts serve with a handler that blocks until release is
-// closed. started is closed once a request reaches the handler.
 func blockingServer(t *testing.T, timeout time.Duration) (srv *http.Server, addr string, started, release chan struct{}, cancel context.CancelFunc, served chan error) {
 	t.Helper()
 	started = make(chan struct{})

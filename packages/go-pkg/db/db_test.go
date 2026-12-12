@@ -71,11 +71,9 @@ func TestConnect_ValidDSN(t *testing.T) {
 	require.NotNil(t, conn)
 	defer conn.Close()
 
-	// Verify connection is working
 	err = conn.PingContext(context.Background())
 	require.NoError(t, err)
 
-	// Verify pool settings were applied (these are internal, but we can verify connection works)
 	stats := conn.Stats()
 	require.Equal(t, 10, stats.MaxOpenConnections)
 }
@@ -145,7 +143,6 @@ func TestConnect_DefaultDriver(t *testing.T) {
 
 	cfg := db.Config{
 		DSN: dsn,
-		// DriverName not set, should default to "postgres"
 	}
 
 	conn, err := db.Connect(context.Background(), cfg)
@@ -195,18 +192,15 @@ func TestConnect_ContextCancellation(t *testing.T) {
 		DSN: dsn,
 	}
 
-	// Start connection in a goroutine
 	errChan := make(chan error, 1)
 	go func() {
 		_, err := db.Connect(ctx, cfg)
 		errChan <- err
 	}()
 
-	// Cancel context immediately
 	cancel()
 
-	// The connection should eventually fail or succeed quickly
-	// We can't guarantee it will fail because the connection might succeed before cancellation
+	// The connection can succeed before the cancellation reaches it.
 	select {
 	case err := <-errChan:
 		if err != nil {
@@ -222,7 +216,6 @@ func TestConnect_PingFailure(t *testing.T) {
 		t.Skip("skipping integration test in short mode")
 	}
 
-	// Use a port that's definitely not listening
 	cfg := db.Config{
 		DSN: "postgres://user:pass@localhost:54321/db?sslmode=disable&connect_timeout=1",
 	}
@@ -250,7 +243,6 @@ func TestConnect_MultipleConnections(t *testing.T) {
 		MaxIdleConns: 2,
 	}
 
-	// Create multiple connections to verify pool works correctly
 	connections := make([]*sql.DB, 3)
 	for i := 0; i < 3; i++ {
 		conn, err := db.Connect(context.Background(), cfg)
@@ -259,7 +251,6 @@ func TestConnect_MultipleConnections(t *testing.T) {
 		connections[i] = conn
 	}
 
-	// Cleanup all connections
 	for i, conn := range connections {
 		err := conn.Close()
 		require.NoError(t, err, "closing connection %d failed", i)

@@ -1,5 +1,3 @@
-// Package scoring composes storage, transcription, and Arabic scoring into a
-// single "score one recitation" operation.
 package scoring
 
 import (
@@ -12,7 +10,6 @@ import (
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-// Result is the per-recitation scoring output.
 type Result struct {
 	Transcript string
 	Alignments []arabic.Alignment
@@ -21,13 +18,11 @@ type Result struct {
 	Score      arabic.PronunciationScore
 }
 
-// Engine scores one recitation.
 type Engine struct {
 	store       storage.ObjectStore
 	transcriber transcribe.Transcriber
 }
 
-// NewEngine constructs an Engine; store and transcriber are required.
 func NewEngine(store storage.ObjectStore, transcriber transcribe.Transcriber) (*Engine, error) {
 	if store == nil {
 		return nil, errors.New("scoring: store is required")
@@ -38,7 +33,6 @@ func NewEngine(store storage.ObjectStore, transcriber transcribe.Transcriber) (*
 	return &Engine{store: store, transcriber: transcriber}, nil
 }
 
-// Score fetches the audio at audioKey, transcribes it, and scores it against expectedText.
 func (e *Engine) Score(ctx context.Context, audioKey, expectedText string) (Result, error) {
 	audio, err := e.store.Get(ctx, audioKey)
 	if err != nil {

@@ -2,7 +2,6 @@ package domain
 
 import "time"
 
-// Surah is metadata about a chapter of the Quran.
 type Surah struct {
 	ID              int32
 	NameAr          string
@@ -14,7 +13,6 @@ type Surah struct {
 	UpdatedAt       time.Time
 }
 
-// Ayah represents a verse with multilingual content.
 type Ayah struct {
 	ID              int64
 	SurahID         int32

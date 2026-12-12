@@ -1,4 +1,3 @@
-// Package postgres is the PostgreSQL adapter for the repo ports.
 package postgres
 
 import (
@@ -10,7 +9,6 @@ import (
 	"quran-project/apps/backend/internal/domain"
 )
 
-// Repository implements the repo.* repositories using PostgreSQL.
 type Repository struct {
 	db *sql.DB
 }
@@ -19,7 +17,6 @@ func NewRepository(db *sql.DB) *Repository {
 	return &Repository{db: db}
 }
 
-// ListSurahs returns all surahs ordered by ID.
 func (r *Repository) ListSurahs(ctx context.Context) ([]domain.Surah, error) {
 	query := `
 		SELECT id, name_ar, name_en, revelation_place, ayah_count, metadata, created_at, updated_at
@@ -68,7 +65,6 @@ func (r *Repository) ListSurahs(ctx context.Context) ([]domain.Surah, error) {
 	return surahs, nil
 }
 
-// GetSurah returns a single surah by ID.
 func (r *Repository) GetSurah(ctx context.Context, id int32) (domain.Surah, error) {
 	query := `
 		SELECT id, name_ar, name_en, revelation_place, ayah_count, metadata, created_at, updated_at
@@ -106,7 +102,6 @@ func (r *Repository) GetSurah(ctx context.Context, id int32) (domain.Surah, erro
 	return s, nil
 }
 
-// ListBySurah returns all ayahs for a given surah, ordered by ayah number.
 func (r *Repository) ListBySurah(ctx context.Context, surahID int32) ([]domain.Ayah, error) {
 	query := `
 		SELECT id, surah_id, ayah_number, text_ar, text_en, transliteration, metadata, created_at, updated_at
@@ -165,7 +160,6 @@ func (r *Repository) ListBySurah(ctx context.Context, surahID int32) ([]domain.A
 	return ayahs, nil
 }
 
-// GetByNumber returns the ayah for (surahID, ayahNumber), or domain.ErrAyahNotFound.
 func (r *Repository) GetByNumber(ctx context.Context, surahID, ayahNumber int32) (domain.Ayah, error) {
 	query := `
 		SELECT id, surah_id, ayah_number, text_ar, text_en, transliteration, metadata, created_at, updated_at
@@ -212,7 +206,6 @@ func (r *Repository) GetByNumber(ctx context.Context, surahID, ayahNumber int32)
 	return a, nil
 }
 
-// GetAyah returns a single ayah by ID.
 func (r *Repository) GetAyah(ctx context.Context, id int64) (domain.Ayah, error) {
 	query := `
 		SELECT id, surah_id, ayah_number, text_ar, text_en, transliteration, metadata, created_at, updated_at

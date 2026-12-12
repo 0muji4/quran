@@ -1,4 +1,3 @@
-// Package chirp adapts Google Cloud Speech-to-Text v2 to transcribe.Transcriber.
 package chirp
 
 import (
@@ -14,7 +13,6 @@ import (
 	"quran-project/apps/backend/internal/transcribe"
 )
 
-// Config configures the Speech v2 recognizer.
 type Config struct {
 	Project            string
 	Location           string
@@ -41,14 +39,12 @@ func (c *Config) applyDefaults() {
 
 type recognizeFunc func(context.Context, *speechpb.RecognizeRequest) (*speechpb.RecognizeResponse, error)
 
-// Transcriber is a Speech v2-backed transcribe.Transcriber.
 type Transcriber struct {
 	cfg       Config
 	recognize recognizeFunc
 	close     func() error
 }
 
-// NewTranscriber opens a Speech v2 client via ADC; the caller must Close it.
 func NewTranscriber(ctx context.Context, cfg Config) (*Transcriber, error) {
 	if cfg.Project == "" {
 		return nil, fmt.Errorf("transcribe: Config.Project is required")
@@ -74,7 +70,6 @@ func NewTranscriber(ctx context.Context, cfg Config) (*Transcriber, error) {
 	}, nil
 }
 
-// Close releases the underlying client.
 func (t *Transcriber) Close() error {
 	if t.close == nil {
 		return nil

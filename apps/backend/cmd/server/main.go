@@ -131,8 +131,6 @@ func main() {
 	logger.Info("backend stopped")
 }
 
-// serve runs srv on ln until ctx is done. It then stops accepting connections
-// and waits up to timeout for in-flight requests to finish.
 func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.Duration) error {
 	served := make(chan error, 1)
 	go func() { served <- srv.Serve(ln) }()
@@ -154,9 +152,6 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.
 	return nil
 }
 
-// objectStoreConfig reads the object store settings from env. The endpoint,
-// credentials and bucket are required, so a missing one stops startup instead
-// of pointing the backend at a store it cannot read.
 func objectStoreConfig() (minio.Config, error) {
 	required := map[string]string{}
 	var missing []string
@@ -185,7 +180,6 @@ func objectStoreConfig() (minio.Config, error) {
 	}, nil
 }
 
-// newObjectStore builds the object store from env.
 func newObjectStore(ctx context.Context, logger interface {
 	Info(msg string, args ...any)
 }) (*minio.Store, error) {
@@ -206,7 +200,6 @@ func newObjectStore(ctx context.Context, logger interface {
 	return store, nil
 }
 
-// newTranscriber builds the Chirp transcriber, or the unavailable one when CHIRP_PROJECT is unset.
 func newTranscriber(ctx context.Context, logger *slog.Logger) (transcribe.Transcriber, error) {
 	cfg := chirp.Config{
 		Project:      os.Getenv("CHIRP_PROJECT"),

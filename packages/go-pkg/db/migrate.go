@@ -10,26 +10,20 @@ import (
 	"sort"
 )
 
-// MigrationLoader describes a source of migrations, enabling tests and CLI tools to share logic.
 type MigrationLoader interface {
 	List(ctx context.Context) ([]Migration, error)
 }
 
-// Migration represents a single SQL migration file.
 type Migration struct {
-	// Name is the filename of the migration (e.g. "20260102_init.up.sql").
-	// Migrations are applied in lexicographic order by Name.
-	Name string
-	// Content is the raw SQL body executed inside the apply transaction.
+	// Migrations are applied in lexicographic order of Name.
+	Name    string
 	Content string
 }
 
-// DirectoryLoader loads migrations from a directory on disk.
 type DirectoryLoader struct {
 	Dir string
 }
 
-// List scans the directory for .sql files and returns them ordered by filename.
 func (l DirectoryLoader) List(ctx context.Context) ([]Migration, error) {
 	entries, err := os.ReadDir(l.Dir)
 	if err != nil {
@@ -67,8 +61,7 @@ func (l DirectoryLoader) List(ctx context.Context) ([]Migration, error) {
 	return migrations, nil
 }
 
-// ApplyMigrations executes each migration sequentially in a single transaction.
-// It intentionally stays minimal: callers can provide their own tracking table if needed.
+// ApplyMigrations runs every migration in one transaction and records none of them.
 func ApplyMigrations(ctx context.Context, conn *sql.DB, loader MigrationLoader) error {
 	migrations, err := loader.List(ctx)
 	if err != nil {
@@ -94,22 +87,17 @@ func ApplyMigrations(ctx context.Context, conn *sql.DB, loader MigrationLoader) 
 	return nil
 }
 
-// MustApplyMigrations is a convenience wrapper that panics if migrations fail.
 func MustApplyMigrations(ctx context.Context, conn *sql.DB, loader MigrationLoader) {
 	if err := ApplyMigrations(ctx, conn, loader); err != nil {
 		panic(err)
 	}
 }
 
-// StaticLoader builds a MigrationLoader from an fs.FS, enabling embedding via go:embed.
 type StaticLoader struct {
-	// FS holds the migration source, typically constructed via go:embed.
-	FS fs.FS
-	// Root scopes the walk to this subdirectory of FS.
+	FS   fs.FS
 	Root string
 }
 
-// List walks the provided fs and loads SQL files relative to Root.
 func (l StaticLoader) List(ctx context.Context) ([]Migration, error) {
 	var migrations []Migration
 
