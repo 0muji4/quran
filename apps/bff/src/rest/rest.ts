@@ -159,7 +159,6 @@ restRouter.post('/scoring-jobs', async (req: AuthedRequest, res) => {
     return;
   }
 
-  // Record session created metric
   recordSessionCreated(session.id);
 
   res.status(201).json(job);
@@ -212,7 +211,6 @@ restRouter.get('/scoring-jobs/:jobId', async (req: AuthedRequest, res) => {
     return;
   }
 
-  // Record session completed metric if job is completed
   if (job.status === 'COMPLETED' && job.feedback?.accuracy !== undefined) {
     recordSessionCompleted(session.id, job.feedback.accuracy);
   }
@@ -241,9 +239,7 @@ restRouter.post('/auth/refresh', async (req: AuthedRequest, res) => {
     return sendError(res, 500, 'server_error', 'Server configuration error');
   }
 
-  // Stateless verify first (defense in depth): a forged token is
-  // rejected without a DB round-trip. The DB row is then authoritative
-  // for "has this exact token been redeemed or revoked".
+  // Verify the signature before the DB lookup, so a forged token costs no query.
   let payload: jwt.JwtPayload;
   try {
     payload = jwt.verify(refreshToken, refreshSecret) as jwt.JwtPayload;
@@ -258,9 +254,7 @@ restRouter.post('/auth/refresh', async (req: AuthedRequest, res) => {
       return sendError(res, 401, 'refresh_token_invalid', 'invalid refresh token');
     }
     if (row.usedAt) {
-      // Replay: the same token is being redeemed twice. We can't tell
-      // which holder is legitimate, so revoke every outstanding token
-      // for the user and force a fresh /auth/login.
+      // Either holder may be the attacker, so revoke every token for the user.
       logger.warn('refresh token replay detected', { user_id: row.userId });
       await revokeAllRefreshTokensForUser(row.userId);
       return sendError(res, 401, 'refresh_token_invalid', 'invalid refresh token');

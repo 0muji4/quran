@@ -68,7 +68,6 @@ export const resolvers: Resolvers<GraphQLContext> = {
     createScoringJob: async (_parent, { input }, context) => {
       const session = requireSession(context);
 
-      // Validate surahId
       const surahIdValidation = surahIdSchema.safeParse(input.surahId);
       if (!surahIdValidation.success) {
         throw new GraphQLError('Invalid surahId', {
@@ -79,7 +78,6 @@ export const resolvers: Resolvers<GraphQLContext> = {
         });
       }
 
-      // Validate ayahNumber if provided
       if (input.ayahNumber !== null && input.ayahNumber !== undefined) {
         const ayahNumberValidation = ayahNumberSchema.safeParse(input.ayahNumber);
         if (!ayahNumberValidation.success) {

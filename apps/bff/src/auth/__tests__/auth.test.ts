@@ -290,11 +290,6 @@ describe('authenticateRequest', () => {
   });
 
   it('returns null on an invalid Bearer token even when MOCK_SESSION is enabled', () => {
-    // The mock-session fallback is for *anonymous* dev traffic. A
-    // failed decode means the caller did present credentials and
-    // they were rejected — surfacing that as 401 lets the Web client
-    // trigger /auth/refresh, instead of being silently absorbed as
-    // the mock user.
     process.env.MOCK_SESSION = 'true';
     process.env.NODE_ENV = 'test';
 
@@ -308,10 +303,6 @@ describe('authenticateRequest', () => {
   });
 
   it('returns null on an expired Bearer token even when MOCK_SESSION is enabled', () => {
-    // Same invariant as the invalid-token case — exercised against
-    // the realistic scenario (token decoded but `exp` in the past)
-    // because the wire-level failure mode is identical to the
-    // tampered-signature case but the trigger path is different.
     process.env.MOCK_SESSION = 'true';
     process.env.NODE_ENV = 'test';
 

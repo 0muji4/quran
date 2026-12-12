@@ -241,11 +241,7 @@ describe('GET /me/* read endpoints', () => {
     });
 
     it('surfaces the stored row, not the request body, so callers see the MAX outcome', async () => {
-      // Storage applies MAX semantics: a lower-score upload from a
-      // device with a stale local cache must not surface as the new
-      // value to the caller. Simulate the case where the server
-      // already has a 95 and the client tried to write 70 — the
-      // response carries the stored 95 so the client converges on it.
+      // The server already holds 95, so the response carries it rather than the 70 sent.
       const stored = { score: 95, achievedAt: '2026-05-08T10:00:00.000Z' };
       vi.mocked(upsertBestScore).mockResolvedValue(stored);
 

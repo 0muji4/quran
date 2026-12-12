@@ -11,10 +11,7 @@ import { meRouter } from '../me/index.js';
 import { rscRouter, restRouter } from '../rest/index.js';
 import { otelMiddleware } from '../telemetry/index.js';
 
-// Navigate up from bff app to project root for schema file
-// In dev: __dirname is apps/bff/dist/server (go up 4 levels)
-// In test: __dirname is apps/bff/src/server (go up 4 levels)
-// But process.cwd() might be apps/bff, so go up 2 from there
+// The schema lives at the repo root; cwd is the root or apps/bff.
 const projectRoot = process.cwd().endsWith('apps/bff')
   ? path.resolve(process.cwd(), '../..')
   : process.cwd();
@@ -26,7 +23,7 @@ export const schema = makeExecutableSchema({ typeDefs, resolvers });
 export const createApp = () => {
   const app = express();
 
-  // Apply OTEL middleware first to trace all requests
+  // First, so every request is traced.
   app.use(otelMiddleware);
 
   app.use(

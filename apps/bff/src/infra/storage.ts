@@ -22,8 +22,7 @@ const getPool = (): Pool | null => {
 
 export const getDatabasePool = (): Pool | null => getPool();
 
-// Closes the cached pool so the next getPool() call rebuilds it.
-// Used by integration tests to release connections before dropping the test DB.
+// Lets tests release connections before dropping the test database.
 export const resetDatabasePool = async (): Promise<void> => {
   if (!pool) return;
   const current = pool;

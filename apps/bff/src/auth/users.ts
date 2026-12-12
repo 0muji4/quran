@@ -1,8 +1,5 @@
 import { getDatabasePool } from '../infra/storage.js';
 
-// Subset of `PracticeLevel` that the auth layer is willing to persist.
-// Kept narrow so the BFF rejects garbage values at the API boundary
-// rather than at the DB CHECK constraint.
 export const VALID_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export type UserLevel = (typeof VALID_LEVELS)[number];
 
@@ -12,16 +9,9 @@ export interface UserRow {
   displayName: string | null;
   passwordHash: string | null;
   createdAt: Date;
-  // Skill level chosen on sign-up. `null` for accounts created before
-  // the column existed and for clients (currently iOS) that don't send
-  // the field on sign-up. Clients render the badge conditionally so
-  // null does not produce an empty pill.
   level: UserLevel | null;
   passwordChangedAt: Date | null;
-  // Soft-delete marker per ADR-0024. `null` = live; non-null = the
-  // account is in the 30-day grace window. Live reads filter this
-  // out at the SQL layer; the only callers that see a non-null
-  // value are the ones that opt in via `{ includeDeleted: true }`.
+  // Non-null while the account is in the 30-day grace window.
   deletedAt: Date | null;
 }
 
@@ -51,12 +41,7 @@ export const mapRow = (row: Record<string, unknown>): UserRow => ({
 const isUserLevel = (value: unknown): value is UserLevel =>
   typeof value === 'string' && (VALID_LEVELS as readonly string[]).includes(value);
 
-// ADR-0024 read gating. `deleted_at IS NOT NULL` is treated as
-// "user not found" by every authenticated path so a soft-deleted
-// account behaves identically to a never-existed one until the
-// purge job removes the row. The sign-in path passes
-// `{ includeDeleted: true }` to find the row anyway and reactivate
-// it on a correct password (PR-E5).
+// Soft-deleted accounts read as not found unless includeDeleted is set.
 interface LookupOptions {
   includeDeleted?: boolean;
 }
@@ -92,20 +77,14 @@ export const findUserById = async (
   return mapRow(result.rows[0]);
 };
 
-// Partial-update helper. `undefined` keeps the column as-is so the
-// caller can update one field without clobbering the other. `null` is
-// distinct from `undefined`: `displayName: null` clears the column
-// (rare — the web form forbids it today — but accepted for symmetry
-// with the create path) and `level: null` clears the skill bucket.
+// `undefined` leaves a column unchanged; `null` clears it.
 export const updateUserProfile = async (
   id: string,
   updates: { displayName?: string | null; level?: UserLevel | null }
 ): Promise<UserRow | null> => {
   const pool = getDatabasePool();
   if (!pool) return null;
-  // Build SET clause dynamically so we don't overwrite a column that
-  // wasn't sent. COALESCE is wrong here: it would treat an explicit
-  // null as "no update".
+  // Not COALESCE: it would treat an explicit null as no update.
   const sets: string[] = ['updated_at = NOW()'];
   const values: unknown[] = [];
   if (Object.prototype.hasOwnProperty.call(updates, 'displayName')) {
@@ -116,16 +95,11 @@ export const updateUserProfile = async (
     values.push(updates.level ?? null);
     sets.push(`level = $${values.length}`);
   }
-  // Nothing to update? Treat as a read so the caller still gets a
-  // current snapshot to refresh its UI with.
   if (values.length === 0) {
     return findUserById(id);
   }
   values.push(id);
-  // `deleted_at IS NULL` is defense-in-depth: the read gating in
-  // findUserById already returns 404 for soft-deleted accounts, but
-  // adding the filter here means an UPDATE racing with a soft delete
-  // can't resurrect column values onto a deleted row.
+  // So an UPDATE racing a soft delete cannot write to the deleted row.
   const result = await pool.query(
     `UPDATE users SET ${sets.join(', ')} WHERE id = $${values.length} AND deleted_at IS NULL RETURNING ${USER_COLUMNS}`,
     values
@@ -134,19 +108,7 @@ export const updateUserProfile = async (
   return mapRow(result.rows[0]);
 };
 
-// Targeted email rotation. Distinct from `updateUserProfile` because
-// the caller must verify the current password before reaching here —
-// bundling email into the generic partial update would invite the
-// same caller to skip the verify. Returns `null` if no live row
-// matched (already deleted / id mismatch), `'conflict'` if another
-// user already holds `newEmail` (the DB UNIQUE constraint raised
-// 23505), or the refreshed row on success.
-//
-// `Phase 2.C-lite`: no confirmation email is sent — the BFF accepts
-// the new address as-is and trusts that the client (and the
-// re-verified password) prove intent. Adding an email-verification
-// loop is tracked separately for when transactional email infra
-// lands.
+// Separate from updateUserProfile because the caller must verify the current password first.
 export type UpdateEmailOutcome = UserRow | 'conflict' | null;
 
 export const updateUserEmail = async (
@@ -163,10 +125,7 @@ export const updateUserEmail = async (
     if (!result.rowCount) return null;
     return mapRow(result.rows[0]);
   } catch (error: unknown) {
-    // 23505 = `unique_violation` from the `users.email` UNIQUE index.
-    // We surface this as a structured value rather than letting the
-    // PostgresError bubble up unrecognised; the route maps it to a
-    // 409 with a friendly message.
+    // 23505: the users.email UNIQUE index.
     if (
       typeof error === 'object' &&
       error !== null &&
@@ -179,17 +138,9 @@ export const updateUserEmail = async (
   }
 };
 
-// Targeted password rotation. Kept separate from `updateUserProfile`
-// because the caller will always have done a `verifyPassword` round
-// trip before reaching here, and bundling password into the generic
-// partial update would invite the same caller to skip the verify.
 export const updateUserPassword = async (id: string, passwordHash: string): Promise<boolean> => {
   const pool = getDatabasePool();
   if (!pool) return false;
-  // Soft-deleted accounts cannot have their password rotated; the
-  // sign-in flow reactivates them with the existing hash. The
-  // `deleted_at IS NULL` filter is the safety net in case the
-  // upstream read gating is bypassed.
   const result = await pool.query(
     `UPDATE users SET password_hash = $1, password_changed_at = NOW(), updated_at = NOW() WHERE id = $2 AND deleted_at IS NULL`,
     [passwordHash, id]
@@ -197,14 +148,9 @@ export const updateUserPassword = async (id: string, passwordHash: string): Prom
   return (result.rowCount ?? 0) > 0;
 };
 
-// Daily purge step per ADR-0024 §5. Hard-deletes every user whose
-// `deleted_at` is older than the configured grace window. FK
-// CASCADE on attempts / last_practiced / best_scores /
-// refresh_tokens means the associated rows are removed in the same
-// statement. Returns the number of rows purged so the caller can
-// log it to OTel for support visibility.
 export const SOFT_DELETE_GRACE_DAYS = 30;
 
+// FK CASCADE deletes the user's attempts, scores and refresh tokens with the row.
 export const purgeExpiredSoftDeletedUsers = async (
   graceDays: number = SOFT_DELETE_GRACE_DAYS
 ): Promise<number> => {
@@ -217,12 +163,7 @@ export const purgeExpiredSoftDeletedUsers = async (
   return result.rowCount ?? 0;
 };
 
-// Flip a soft-deleted row back to live per ADR-0024 §4. Called by
-// the sign-in path when the user authenticates against a row whose
-// `deleted_at` is non-NULL within the grace window. Returns `true`
-// if the row was actually reactivated, `false` if it was already
-// live (in which case the caller should not log a reactivation
-// event).
+// False when the row was already live.
 export const reactivateUser = async (id: string): Promise<boolean> => {
   const pool = getDatabasePool();
   if (!pool) return false;
@@ -233,11 +174,7 @@ export const reactivateUser = async (id: string): Promise<boolean> => {
   return (result.rowCount ?? 0) > 0;
 };
 
-// Flip a live row into the soft-deleted state per ADR-0024. Returns
-// false if the row was already soft-deleted (so the caller can
-// short-circuit a redundant token-revocation pass), `true` on the
-// first delete. Hard deletion happens via the purge job (PR-E8)
-// after the 30-day grace window expires.
+// False when the row was already soft-deleted.
 export const softDeleteUser = async (id: string): Promise<boolean> => {
   const pool = getDatabasePool();
   if (!pool) return false;

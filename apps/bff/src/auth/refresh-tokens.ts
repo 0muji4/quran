@@ -1,10 +1,7 @@
 import { createHash } from 'crypto';
 import { getDatabasePool } from '../infra/storage.js';
 
-// SHA-256 of the JWT string. We never persist the raw refresh token —
-// only its hash — so a DB leak does not yield usable session tokens.
-// Verification still goes through `jwt.verify` first (defense in depth):
-// the DB row only proves the token was issued and not yet redeemed.
+// Only the hash is stored, so a DB leak yields no usable tokens.
 export const hashRefreshToken = (token: string): string =>
   createHash('sha256').update(token).digest('hex');
 
@@ -61,9 +58,6 @@ export const markRefreshTokenUsed = async (tokenHash: string): Promise<void> => 
   );
 };
 
-// Invalidate every outstanding refresh token for a user. Called when we
-// detect a token being redeemed twice — the legitimate session and any
-// attacker copies are both forced back through /auth/login.
 export const revokeAllRefreshTokensForUser = async (userId: string): Promise<void> => {
   const pool = getDatabasePool();
   if (!pool) return;

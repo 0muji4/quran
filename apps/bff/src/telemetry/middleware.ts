@@ -16,7 +16,6 @@ import { logger } from './logger.js';
 const tracer = telemetry.tracer;
 const meter = telemetry.meter;
 
-// Create metrics
 const httpRequestDuration = meter.createHistogram('bff.http.request.duration', {
   description: 'Duration of HTTP requests in milliseconds',
   unit: 'ms'
@@ -26,20 +25,11 @@ const httpRequestsTotal = meter.createCounter('bff.http.requests.total', {
   description: 'Total number of HTTP requests'
 });
 
-/**
- * Express middleware for OpenTelemetry instrumentation
- * - Extracts trace context from incoming requests
- * - Creates spans for each request
- * - Records metrics
- * - Logs structured request information
- */
 export const otelMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const startTime = Date.now();
 
-  // Extract trace context from incoming request headers
   const extractedContext = propagation.extract(context.active(), req.headers);
 
-  // Start a new span within the extracted context
   const span = tracer.startSpan(
     `${req.method} ${req.route?.path || req.path}`,
     {
@@ -57,19 +47,15 @@ export const otelMiddleware = (req: Request, res: Response, next: NextFunction):
     extractedContext
   );
 
-  // Set the span as active in the current context
   const activeContext = trace.setSpan(extractedContext, span);
 
-  // Override res.end to capture response information
   const originalEnd = res.end.bind(res);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Express end has overloaded signatures; spreading typed args back into originalEnd requires `any[]` here
   res.end = function (this: Response, ...args: any[]): Response {
     const duration = Date.now() - startTime;
 
-    // Set span attributes for response
     span.setAttribute(ATTR_HTTP_RESPONSE_STATUS_CODE, res.statusCode);
 
-    // Set span status based on HTTP status code
     if (res.statusCode >= 400) {
       span.setStatus({
         code: SpanStatusCode.ERROR,
@@ -79,7 +65,6 @@ export const otelMiddleware = (req: Request, res: Response, next: NextFunction):
       span.setStatus({ code: SpanStatusCode.OK });
     }
 
-    // Record metrics
     const labels = {
       method: req.method,
       route: req.route?.path || req.path,
@@ -89,7 +74,6 @@ export const otelMiddleware = (req: Request, res: Response, next: NextFunction):
     httpRequestDuration.record(duration, labels);
     httpRequestsTotal.add(1, labels);
 
-    // Log request details within the active context
     context.with(activeContext, () => {
       logger.info('http request', {
         method: req.method,
@@ -99,13 +83,10 @@ export const otelMiddleware = (req: Request, res: Response, next: NextFunction):
       });
     });
 
-    // End the span
     span.end();
 
-    // Call original end function
     return originalEnd(...args);
   };
 
-  // Run the next middleware
   next();
 };

@@ -3,13 +3,10 @@ import { OAuth2Client } from 'google-auth-library';
 export interface GoogleIdentity {
   subject: string;
   email: string;
-  // Load-bearing for the account-link decision (DD Q4): an unverified
-  // Google email must not auto-link to an existing account.
+  // An unverified Google email must not link to an existing account.
   emailVerified: boolean;
   name: string | null;
-  // Present on the native ID-token path (the SDK embeds the nonce we
-  // issued); the caller consumes it for replay protection (DD Q3). Absent
-  // on the web code-exchange path.
+  // Set on the native ID-token path; null on the web code-exchange path.
   nonce: string | null;
 }
 
@@ -35,10 +32,7 @@ const toIdentity = (
   };
 };
 
-// Verifies a native-obtained ID token directly (no code exchange) and
-// returns the identity, including the `nonce` claim for replay checking.
-// Returns null on any verification failure. Throws only when Google sign-in
-// is not configured (caller → 503).
+// Null when the token fails verification. Throws only when Google sign-in is not configured.
 export const verifyGoogleIdToken = async (idToken: string): Promise<GoogleIdentity | null> => {
   const clientId = getClientId();
   if (!clientId) throw new Error('Google sign-in is not configured');
@@ -52,11 +46,7 @@ export const verifyGoogleIdToken = async (idToken: string): Promise<GoogleIdenti
   }
 };
 
-// Exchanges the browser-obtained auth code for tokens, verifies the
-// returned ID token, and returns the identity. Returns null on any failure
-// (invalid/expired code, missing id_token). Throws only when Google sign-in
-// is not configured (caller → 503). The exchange needs the client secret,
-// so this is a confidential-client flow run only on the BFF.
+// Null on any failure. Throws only when Google sign-in is not configured.
 export const exchangeGoogleCode = async (code: string): Promise<GoogleIdentity | null> => {
   const clientId = getClientId();
   const clientSecret = getClientSecret();

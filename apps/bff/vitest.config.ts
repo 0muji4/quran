@@ -17,12 +17,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
       include: ['src/**/*.ts'],
-      exclude: [
-        'src/**/__tests__/**',
-        'src/**/*.test.ts',
-        'src/gen/**', // Exclude protoc-generated code
-        'src/server/**' // Exclude server entry points
-      ],
+      exclude: ['src/**/__tests__/**', 'src/**/*.test.ts', 'src/gen/**', 'src/server/**'],
       // TODO(#567): Restore the 80% thresholds by adding tests. Until then, do
       // not lower these values; ratchet them up as coverage improves.
       thresholds: {

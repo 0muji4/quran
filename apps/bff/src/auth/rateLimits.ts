@@ -51,17 +51,13 @@ const userKey = (req: Request): string => {
   return userId ? `user:${userId}` : ipKey(req);
 };
 
-/** Account creation per client IP. */
 export const signupLimiter = limiter(60 * MINUTE_MS, 5);
 
-/** Sign-in attempts per client IP. */
 export const loginIpLimiter = limiter(15 * MINUTE_MS, 20);
 
 /** Sign-in attempts per account, so one password cannot be guessed from many IPs. */
 export const loginAccountLimiter = limiter(15 * MINUTE_MS, 10, emailKey);
 
-/** Google sign-in calls per client IP. */
 export const googleLimiter = limiter(15 * MINUTE_MS, 30);
 
-/** Email and password changes per signed-in user. */
 export const credentialChangeLimiter = limiter(15 * MINUTE_MS, 10, userKey);

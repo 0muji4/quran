@@ -25,15 +25,10 @@ vi.mock('../users.js', () => ({
   updateUserPassword: vi.fn(),
   updateUserEmail: vi.fn(),
   softDeleteUser: vi.fn(),
-  // Default to "row was already live" so the existing login tests
-  // — which never simulate a soft-deleted account — keep passing.
   reactivateUser: vi.fn().mockResolvedValue(false),
   VALID_LEVELS: ['beginner', 'intermediate', 'advanced'] as const
 }));
 
-// Frozen account-creation timestamp so the JSON response asserts can
-// match exactly. Real users get NOW() from the DB, but the tests mock
-// the storage layer, so we just pick a deterministic moment.
 const TEST_CREATED_AT = new Date('2026-01-15T12:00:00Z');
 const TEST_PASSWORD_CHANGED_AT = new Date('2026-03-20T09:30:00Z');
 
@@ -132,7 +127,7 @@ describe('POST /auth/signup and /auth/login', () => {
       expect(createUserWithPassword).not.toHaveBeenCalled();
     });
 
-    it('points soft-deleted emails to sign-in instead of "in use" (ADR-0024 §7)', async () => {
+    it('points soft-deleted emails to sign-in instead of "in use"', async () => {
       vi.mocked(findUserByEmail).mockResolvedValue({
         id: 'u',
         email: 'comeback@example.com',
@@ -149,9 +144,7 @@ describe('POST /auth/signup and /auth/login', () => {
         .send({ email: 'comeback@example.com', password: 'long-enough-pw' });
 
       expect(res.status).toBe(409);
-      // The error must mention restoration via sign-in so the client
-      // can route the user to /sign-in instead of giving up with a
-      // "email already in use" dead end.
+      // Points the user to sign-in, which restores the account.
       expect(String(res.body.error)).toMatch(/sign in/i);
       expect(createUserWithPassword).not.toHaveBeenCalled();
     });
@@ -239,7 +232,7 @@ describe('POST /auth/signup and /auth/login', () => {
       expect(res.status).toBe(401);
     });
 
-    it('reactivates a soft-deleted account on a correct password (ADR-0024 §4)', async () => {
+    it('reactivates a soft-deleted account on a correct password', async () => {
       const hash = await hashPassword('still-knows-the-password');
       vi.mocked(findUserByEmail).mockResolvedValue({
         id: 'user-9',
@@ -257,10 +250,6 @@ describe('POST /auth/signup and /auth/login', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.reactivated).toBe(true);
-      // `findUserByEmail` must be invoked with includeDeleted so the
-      // soft-deleted row is found in the first place. The mocked
-      // implementation does not enforce this, but we can assert the
-      // call shape.
       expect(findUserByEmail).toHaveBeenCalledWith(
         'comeback@example.com',
         expect.objectContaining({ includeDeleted: true })
@@ -278,9 +267,7 @@ describe('POST /auth/signup and /auth/login', () => {
         createdAt: TEST_CREATED_AT,
         level: null
       });
-      // `clearAllMocks` does not reset implementations, so the earlier
-      // test's mockResolvedValue(true) would carry over. Pin it back to
-      // false to model "this row was already live."
+      // clearAllMocks keeps implementations, so the previous test's `true` would carry over.
       vi.mocked(reactivateUser).mockResolvedValue(false);
 
       const res = await request(app)
@@ -335,7 +322,6 @@ describe('POST /auth/signup and /auth/login', () => {
       // SHA-256 hex digest is 64 chars and is not the raw JWT.
       expect(call.tokenHash).toHaveLength(64);
       expect(call.tokenHash).not.toBe(res.body.refreshToken);
-      // 30d ± 5s window from the moment we made the request.
       const thirtyDays = 30 * 24 * 60 * 60 * 1000;
       expect(call.expiresAt.getTime()).toBeGreaterThanOrEqual(before + thirtyDays - 5000);
       expect(call.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + thirtyDays + 5000);
@@ -379,8 +365,6 @@ describe('POST /auth/signup and /auth/login', () => {
         passwordChangedAt: TEST_PASSWORD_CHANGED_AT
       });
 
-      // Mint an access token the same way the production code path does
-      // so the auth middleware accepts it.
       const token = jwt.sign({ sub: 'user-5', email: 'me@example.com' }, 'test-access-secret');
 
       const res = await request(app).get('/auth/me').set('Authorization', `Bearer ${token}`);
@@ -536,9 +520,6 @@ describe('POST /auth/signup and /auth/login', () => {
     });
 
     it('returns 422 when the current password is wrong', async () => {
-      // 422 (not 401) so the iOS / web client doesn't mistake a
-      // re-verification failure for an expired access token and sign
-      // the user out for mistyping their password.
       const currentHash = await hashPassword('correct-horse-battery-staple');
       vi.mocked(findUserById).mockResolvedValue({
         id: 'user-7',
@@ -642,9 +623,6 @@ describe('POST /auth/signup and /auth/login', () => {
     });
 
     it('returns 422 on a wrong current password', async () => {
-      // 422 (not 401) — same reasoning as the /auth/me/password
-      // test above. A re-verification failure must not look like an
-      // expired access token to the client.
       const hash = await hashPassword('correct-horse');
       vi.mocked(findUserById).mockResolvedValue({
         id: 'user-11',
@@ -701,8 +679,6 @@ describe('POST /auth/signup and /auth/login', () => {
       const res = await request(app)
         .post('/auth/me/email')
         .set('Authorization', `Bearer ${token}`)
-        // Different case to confirm we treat email comparison case-
-        // insensitively (CITEXT in PG, but we keep parity here).
         .send({ currentPassword: 'correct-horse', newEmail: 'SAME@example.com' });
 
       expect(res.status).toBe(200);
@@ -747,16 +723,11 @@ describe('POST /auth/signup and /auth/login', () => {
       const res = await request(app).delete('/auth/me').set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(404);
-      // Don't double-revoke on an already-deleted account — the
-      // earlier delete already revoked, and a second pass would
-      // mask a logic error.
       expect(revokeAllRefreshTokensForUser).not.toHaveBeenCalled();
     });
   });
 });
 
-// Sanity check the credential helper itself, since many other tests rely
-// on hashPassword + verifyPassword round-tripping correctly.
 describe('credentials', () => {
   it('verifyPassword round-trips a hash', async () => {
     const hash = await hashPassword('s3cretP@ss');

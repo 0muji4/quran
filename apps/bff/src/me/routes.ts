@@ -15,11 +15,6 @@ import { KNOWN_RECITER_IDS, getUserPreferences, upsertUserPreferences } from './
 import { getSuggestion } from './suggestions.js';
 import { sendError } from '../server/errors.js';
 
-// All handlers gate on requireAuth. Under MOCK_SESSION=true (dev / CI)
-// the session resolves to MOCK_SESSION_USER_ID, which is seeded in the
-// users table by db/seed.sql so writes satisfy the FK constraint.
-// Under real auth the session id is the authenticated user UUID.
-
 export const meRouter = Router();
 
 const attemptsQuerySchema = z.object({
@@ -46,7 +41,6 @@ const lastPracticedBodySchema = z.object({
 
 const bestScoreParamsSchema = z.object({
   params: z.object({
-    // Composite key surahId:ayahNumber, e.g. "2:255".
     key: z.string().regex(/^[A-Za-z0-9-]+:\d+$/, 'expected "<surahId>:<ayahNumber>"')
   }),
   body: z.object({
